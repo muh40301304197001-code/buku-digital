@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perpustakaan Digital - LP Maarif NU Silanggaya</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b6e4f" />
+  <style>
+    :root {
+      --hijau-nu: #0b6e4f;
+      --hijau-gelap: #074e38;
+      --hijau-muda: #e6f4ef;
+      --teks: #1f2937;
+      --abu: #6b7280;
+      --latar: #f4f7f5;
+      --putih: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--latar);
+      color: var(--teks);
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--hijau-nu), var(--hijau-gelap));
+      color: var(--putih);
+      padding: 20px 16px 24px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .controls {
+      background: var(--putih);
+      padding: 14px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .controls {
+        grid-template-columns: 2fr 1fr 1fr;
+      }
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--hijau-nu);
+      box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.15);
+    }
+
+    .status {
+      text-align: center;
+      padding: 30px;
+      color: var(--abu);
+      font-size: 0.95rem;
+    }
+
+    .grid-buku {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .kartu {
+      background: var(--putih);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease;
+    }
+
+    .kartu:hover {
+      transform: translateY(-3px);
+    }
+
+    .cover {
+      height: 150px;
+      background: var(--hijau-muda);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--hijau-nu);
+      font-size: 2.5rem;
+      font-weight: bold;
+      overflow: hidden;
+    }
+
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .isi {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .badge-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--hijau-muda);
+      color: var(--hijau-nu);
+      font-weight: 600;
+    }
+
+    .judul {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.35;
+      flex: 1;
+    }
+
+    .tombol-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn-baca {
+      background: var(--hijau-nu);
+      color: var(--putih);
+    }
+
+    .btn-baca:hover {
+      background: var(--hijau-gelap);
+    }
+
+    .btn-unduh {
+      background: #eef2f6;
+      color: var(--teks);
+    }
+
+    .btn-unduh:hover {
+      background: #dde4ec;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 999;
+      flex-direction: column;
+    }
+
+    .modal.aktif {
+      display: flex;
+    }
+
+    .modal-header {
+      background: var(--hijau-gelap);
+      color: var(--putih);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-right: 12px;
+    }
+
+    .btn-tutup {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .modal iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Perpustakaan Digital</h1>
+    <p>LP Maarif NU Silanggaya</p>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <input type="text" id="cari" placeholder="Cari judul buku..." />
+      <select id="filterKategori">
+        <option value="">Semua Kategori</option>
+      </select>
+      <select id="filterKelas">
+        <option value="">Semua Kelas</option>
+      </select>
+    </section>
+
+    <div id="status" class="status">Memuat katalog buku...</div>
+    <section id="daftarBuku" class="grid-buku"></section>
+  </main>
+
+  <div id="modalPdf" class="modal">
+    <div class="modal-header">
+      <h2 id="judulModal">Membaca Buku</h2>
+      <button class="btn-tutup" onclick="tutupModal()">Tutup</button>
+    </div>
+    <iframe id="framePdf" src="" allow="autoplay"></iframe>
+  </div>
+
+  <script>
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjZ17aALqx-5qcoIXijQpWQD7L33jjk1hj-dc8BnF9URAQDt3iXw8abbcVETr6mNMxbuJyzHpoAKIe/pub?output=csv";
+
+    let semuaBuku = [];
+
+    function ekstrakIdDrive(url) {
+      if (!url) return "";
+      const match1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match1) return match1[1];
+      const match2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match2) return match2[1];
+      return "";
+    }
+
+    function parseCSV(text) {
+      const baris = text.trim().split(/\r?\n/);
+      if (baris.length < 2) return [];
+
+      const hasil = [];
+      for (let i = 1; i < baris.length; i++) {
+        const kolom = baris[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || baris[i].split(",");
+        const bersih = (val) => (val || "").replace(/^"|"$/g, "").trim();
+
+        const buku = {
+          judul: bersih(kolom[0]),
+          kategori: bersih(kolom[1]),
+          kelas: bersih(kolom[2]),
+          cover: bersih(kolom[3]),
+          link_pdf: bersih(kolom[4])
+        };
+
+        if (buku.judul) hasil.push(buku);
+      }
+      return hasil;
+    }
+
+    function isiFilter(data) {
+      const kategoriSet = new Set();
+      const kelasSet = new Set();
+
+      data.forEach(b => {
+        if (b.kategori) kategoriSet.add(b.kategori);
+        if (b.kelas) kelasSet.add(b.kelas);
+      });
+
+      const selKat = document.getElementById("filterKategori");
+      kategoriSet.forEach(k => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = k;
+        selKat.appendChild(opt);
+      });
+
+      const selKls = document.getElementById("filterKelas");
+      kelasSet.forEach(k => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = k;
+        selKls.appendChild(opt);
+      });
+    }
+
+    function tampilkanBuku(data) {
+      const wadah = document.getElementById("daftarBuku");
+      const status = document.getElementById("status");
+      wadah.innerHTML = "";
+
+      if (data.length === 0) {
+        status.style.display = "block";
+        status.textContent = "Buku tidak ditemukan.";
+        return;
+      }
+
+      status.style.display = "none";
+
+      data.forEach(buku => {
+        const idDrive = ekstrakIdDrive(buku.link_pdf);
+        const linkUnduh = idDrive
+          ? `https://drive.google.com/uc?export=download&id=${idDrive}`
+          : buku.link_pdf;
+
+        const kartu = document.createElement("div");
+        kartu.className = "kartu";
+
+        const coverHtml = buku.cover
+          ? `<img src="${buku.cover}" alt="${buku.judul}" />`
+          : `📘`;
+
+        kartu.innerHTML = `
+          <div class="cover">${coverHtml}</div>
+          <div class="isi">
+            <div class="badge-wrap">
+              ${buku.kategori ? `<span class="badge">${buku.kategori}</span>` : ""}
+              ${buku.kelas ? `<span class="badge">${buku.kelas}</span>` : ""}
+            </div>
+            <div class="judul">${buku.judul}</div>
+            <div class="tombol-wrap">
+              <button class="btn btn-baca" onclick="bukaModal('${buku.judul.replace(/'/g, "\\'")}', '${buku.link_pdf}')">Baca</button>
+              <a class="btn btn-unduh" href="${linkUnduh}" target="_blank" rel="noopener">Unduh</a>
+            </div>
+          </div>
+        `;
+        wadah.appendChild(kartu);
+      });
+    }
+
+    function saringBuku() {
+      const q = document.getElementById("cari").value.toLowerCase();
+      const kat = document.getElementById("filterKategori").value;
+      const kls = document.getElementById("filterKelas").value;
+
+      const hasil = semuaBuku.filter(b => {
+        const cocokJudul = b.judul.toLowerCase().includes(q);
+        const cocokKat = !kat || b.kategori === kat;
+        const cocokKls = !kls || b.kelas === kls;
+        return cocokJudul && cocokKat && cocokKls;
+      });
+
+      tampilkanBuku(hasil);
+    }
+
+    function bukaModal(judul, urlPdf) {
+      const idDrive = ekstrakIdDrive(urlPdf);
+      const urlPreview = idDrive
+        ? `https://drive.google.com/file/d/${idDrive}/preview`
+        : urlPdf;
+
+      document.getElementById("judulModal").textContent = judul;
+      document.getElementById("framePdf").src = urlPreview;
+      document.getElementById("modalPdf").classList.add("aktif");
+    }
+
+    function tutupModal() {
+      document.getElementById("modalPdf").classList.remove("aktif");
+      document.getElementById("framePdf").src = "";
+    }
+
+    async function muatData() {
+      const status = document.getElementById("status");
+      try {
+        const respon = await fetch(SHEET_CSV_URL);
+        if (!respon.ok) throw new Error("Gagal mengambil data");
+        const teksCsv = await respon.text();
+        semuaBuku = parseCSV(teksCsv);
+        isiFilter(semuaBuku);
+        tampilkanBuku(semuaBuku);
+      } catch (err) {
+        status.textContent = "Gagal memuat katalog buku. Pastikan koneksi internet aktif dan Google Sheets sudah dipublikasikan.";
+        console.error(err);
+      }
+    }
+
+    document.getElementById("cari").addEventListener("input", saringBuku);
+    document.getElementById("filterKategori").addEventListener("change", saringBuku);
+    document.getElementById("filterKelas").addEventListener("change", saringBuku);
+
+    muatData();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
