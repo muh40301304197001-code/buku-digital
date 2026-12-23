@@ -316,8 +316,40 @@
       flex: 1;
       width: 100%;
       border: none;
-      background: #fff;
-    }
+      background: #fff;}
+
+    .penanda-bar {
+  background: #f0fdf4;
+  border-bottom: 1px solid #bbf7d0;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--hijau-gelap);
+}
+.penanda-kontrol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.penanda-kontrol input {
+  width: 72px;
+  padding: 5px 8px;
+  font-size: 0.85rem;
+}
+.btn-simpan-hal {
+  background: var(--hijau-nu);
+  color: #fff;
+border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
   </style>
 </head>
 <body>
@@ -345,9 +377,15 @@
     <div class="modal-header">
       <h2 id="judulModal">Membaca Buku</h2>
       <button class="btn-tutup" onclick="tutupModal()">Tutup</button>
+</div>
+    <div class="penanda-bar">
+      <span id="infoHalaman">Belum ada halaman tersimpan</span>
+      <div class="penanda-kontrol">
+        <input type="number" id="inputHalaman" min="1" placeholder="Hal." />
+        <button class="btn-simpan-hal" onclick="simpanHalaman()">Simpan</button>
+      </div>
     </div>
     <iframe id="framePdf" src="" allow="autoplay"></iframe>
-  </div>
 
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjZ17aALqx-5qcoIXijQpWQD7L33jjk1hj-dc8BnF9URAQDt3iXw8abbcVETr6mNMxbuJyzHpoAKIe/pub?output=csv";
@@ -507,19 +545,43 @@ kelompok[namaKelas].sort((a, b) => a.judul.localeCompare(b.judul, 'id'));
       tampilkanBuku(hasil);
     }
 
+let kunciBukuAktif = "";
+
     function bukaModal(judul, urlPdf) {
       const idDrive = ekstrakIdDrive(urlPdf);
       const urlPreview = idDrive ? `https://drive.google.com/file/d/${idDrive}/preview` : urlPdf;
+      kunciBukuAktif = "hal_terakhir_" + (idDrive || judul);
+
       document.getElementById("judulModal").textContent = judul;
       document.getElementById("framePdf").src = urlPreview;
+
+      const tersimpan = localStorage.getItem(kunciBukuAktif);
+      const info = document.getElementById("infoHalaman");
+      const input = document.getElementById("inputHalaman");
+
+      if (tersimpan) {
+        info.textContent = "Terakhir dibaca: Halaman " + tersimpan;
+        input.value = tersimpan;
+      } else {
+        info.textContent = "Belum ada halaman tersimpan";
+        input.value = "";
+      }
+
       document.getElementById("modalPdf").classList.add("aktif");
+    }
+
+    function simpanHalaman() {
+      const hal = document.getElementById("inputHalaman").value.trim();
+      if (!hal || !kunciBukuAktif) return;
+      localStorage.setItem(kunciBukuAktif, hal);
+      document.getElementById("infoHalaman").textContent = "Tersimpan: Halaman " + hal;
     }
 
     function tutupModal() {
       document.getElementById("modalPdf").classList.remove("aktif");
       document.getElementById("framePdf").src = "";
+      kunciBukuAktif = "";
     }
-
     async function muatData() {
       const status = document.getElementById("status");
       try {
