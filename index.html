@@ -103,9 +103,8 @@
       font-size: 0.95rem;
     }
 
-    /* Kerangka Desain 1: Kelompok Kelas & Header Lencana Meta */
     .kelompok-kelas {
-      margin-bottom: 28px;
+      margin-bottom: 16px;
     }
 
     .judul-kelas {
@@ -113,7 +112,7 @@
       font-weight: 700;
       color: var(--hijau-gelap);
       background: rgba(255, 255, 255, 0.92);
-      padding: 8px 14px;
+      padding: 10px 14px;
       border-left: 5px solid var(--hijau-nu);
       border-radius: 8px;
       margin-bottom: 12px;
@@ -122,6 +121,19 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s ease;
+    }
+
+    .judul-kelas:hover {
+      background: var(--putih);
+    }
+
+    .judul-kanan {
+      display: flex;
+      align-items: center;
       gap: 8px;
     }
 
@@ -134,10 +146,24 @@
       border-radius: 999px;
     }
 
+    .panah-kelas {
+      font-size: 0.85rem;
+      color: var(--hijau-nu);
+      transition: transform 0.2s ease;
+    }
+
+    .kelompok-kelas.terbuka .panah-kelas {
+      transform: rotate(180deg);
+    }
+
     .grid-buku {
-      display: grid;
+      display: none;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 16px;
+    }
+
+    .kelompok-kelas.terbuka .grid-buku {
+      display: grid;
     }
 
     .kartu {
@@ -406,17 +432,28 @@
         return ambilAngkaKelas(a) - ambilAngkaKelas(b);
       });
 
+      const sedangFilter =
+        document.getElementById("cari").value.trim() !== "" ||
+        document.getElementById("filterKategori").value !== "" ||
+        document.getElementById("filterKelas").value !== "";
+
       daftarKelas.forEach(namaKelas => {
         const seksi = document.createElement("div");
-        seksi.className = "kelompok-kelas";
+        seksi.className = "kelompok-kelas" + (sedangFilter ? " terbuka" : "");
 
         const jumlahBuku = kelompok[namaKelas].length;
         const headerKelas = document.createElement("div");
         headerKelas.className = "judul-kelas";
         headerKelas.innerHTML = `
           <span>${namaKelas}</span>
-          <span class="judul-meta">${jumlahBuku} Buku</span>
+          <span class="judul-kanan">
+            <span class="judul-meta">${jumlahBuku} Buku</span>
+            <span class="panah-kelas">▼</span>
+          </span>
         `;
+        headerKelas.addEventListener("click", () => {
+          seksi.classList.toggle("terbuka");
+        });
         seksi.appendChild(headerKelas);
 
         const grid = document.createElement("div");
