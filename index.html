@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Perpustakaan Digital - LP Maarif NU Silanggaya</title><link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#0b6e4f" />
- <link rel="icon" type="image/png" href="logo.png" />
-<link rel="apple-touch-icon" href="logo.png" />
+  <title>Perpustakaan Digital - LP Maarif NU Silanggaya</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b6e4f" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <style>
     :root {
       --hijau-nu: #0b6e4f;
@@ -25,28 +26,29 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-body {
-  background-color: var(--latar);
-  background-image: linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72)), url('background.jpeg');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  color: var(--teks);
-  padding-bottom: 40px;
-}
+    body {
+      background-color: var(--latar);
+      background-image: linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72)), url('background.jpeg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--teks);
+      padding-bottom: 40px;
+    }
 
-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: linear-gradient(rgba(7, 78, 56, 0.45), rgba(7, 78, 56, 0.45)), url('header.jpeg');
-  background-size: cover;
-  background-position: center;
-  color: var(--putih);
-  padding: 20px 16px 22px;
-  text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(rgba(7, 78, 56, 0.45), rgba(7, 78, 56, 0.45)), url('header.jpeg');
+      background-size: cover;
+      background-position: center;
+      color: var(--putih);
+      padding: 20px 16px 22px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
     header h1 {
       font-size: 1.4rem;
       margin-bottom: 4px;
@@ -101,6 +103,37 @@ header {
       font-size: 0.95rem;
     }
 
+    /* Kerangka Desain 1: Kelompok Kelas & Header Lencana Meta */
+    .kelompok-kelas {
+      margin-bottom: 28px;
+    }
+
+    .judul-kelas {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--hijau-gelap);
+      background: rgba(255, 255, 255, 0.92);
+      padding: 8px 14px;
+      border-left: 5px solid var(--hijau-nu);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .judul-meta {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--hijau-nu);
+      background: rgba(11, 110, 79, 0.1);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
     .grid-buku {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -108,7 +141,8 @@ header {
     }
 
     .kartu {
-      background: var(--putih);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(11, 110, 79, 0.14);
       border-radius: 12px;
       overflow: hidden;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
@@ -254,7 +288,6 @@ header {
   </style>
 </head>
 <body>
-
   <header>
     <h1>Perpustakaan Digital</h1>
     <p>LP Maarif NU Silanggaya</p>
@@ -272,7 +305,7 @@ header {
     </section>
 
     <div id="status" class="status">Memuat katalog buku...</div>
-    <section id="daftarBuku" class="grid-buku"></section>
+    <section id="daftarBuku"></section>
   </main>
 
   <div id="modalPdf" class="modal">
@@ -285,7 +318,6 @@ header {
 
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjZ17aALqx-5qcoIXijQpWQD7L33jjk1hj-dc8BnF9URAQDt3iXw8abbcVETr6mNMxbuJyzHpoAKIe/pub?output=csv";
-
     let semuaBuku = [];
 
     function ekstrakIdDrive(url) {
@@ -297,15 +329,18 @@ header {
       return "";
     }
 
+    function ambilAngkaKelas(teks) {
+      const cocok = (teks || "").match(/\d+/);
+      return cocok ? parseInt(cocok[0], 10) : 999;
+    }
+
     function parseCSV(text) {
       const baris = text.trim().split(/\r?\n/);
       if (baris.length < 2) return [];
-
       const hasil = [];
       for (let i = 1; i < baris.length; i++) {
         const kolom = baris[i].split(",");
         const bersih = (val) => (val || "").replace(/^"|"$/g, "").trim();
-
         const buku = {
           judul: bersih(kolom[0]),
           kategori: bersih(kolom[1]),
@@ -313,7 +348,6 @@ header {
           cover: bersih(kolom[3]),
           link_pdf: bersih(kolom[4])
         };
-
         if (buku.judul) hasil.push(buku);
       }
       return hasil;
@@ -322,14 +356,13 @@ header {
     function isiFilter(data) {
       const kategoriSet = new Set();
       const kelasSet = new Set();
-
       data.forEach(b => {
         if (b.kategori) kategoriSet.add(b.kategori);
         if (b.kelas) kelasSet.add(b.kelas);
       });
 
       const selKat = document.getElementById("filterKategori");
-      kategoriSet.forEach(k => {
+      Array.from(kategoriSet).sort().forEach(k => {
         const opt = document.createElement("option");
         opt.value = k;
         opt.textContent = k;
@@ -337,12 +370,14 @@ header {
       });
 
       const selKls = document.getElementById("filterKelas");
-      kelasSet.forEach(k => {
-        const opt = document.createElement("option");
-        opt.value = k;
-        opt.textContent = k;
-        selKls.appendChild(opt);
-      });
+      Array.from(kelasSet)
+        .sort((a, b) => ambilAngkaKelas(a) - ambilAngkaKelas(b))
+        .forEach(k => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = k;
+          selKls.appendChild(opt);
+        });
     }
 
     function tampilkanBuku(data) {
@@ -358,34 +393,60 @@ header {
 
       status.style.display = "none";
 
+      // Kelompokkan buku berdasarkan kelas
+      const kelompok = {};
       data.forEach(buku => {
-        const idDrive = ekstrakIdDrive(buku.link_pdf);
-        const linkUnduh = idDrive
-          ? `https://drive.google.com/uc?export=download&id=${idDrive}`
-          : buku.link_pdf;
+        const namaKelas = buku.kelas ? buku.kelas.trim() : "Lainnya";
+        if (!kelompok[namaKelas]) kelompok[namaKelas] = [];
+        kelompok[namaKelas].push(buku);
+      });
 
-        const kartu = document.createElement("div");
-        kartu.className = "kartu";
+      // Urutkan otomatis dari Kelas 1 sampai Kelas 12
+      const daftarKelas = Object.keys(kelompok).sort((a, b) => {
+        return ambilAngkaKelas(a) - ambilAngkaKelas(b);
+      });
 
-        const coverHtml = buku.cover
-          ? `<img src="${buku.cover}" alt="${buku.judul}" />`
-          : `📘`;
+      daftarKelas.forEach(namaKelas => {
+        const seksi = document.createElement("div");
+        seksi.className = "kelompok-kelas";
 
-        kartu.innerHTML = `
-          <div class="cover">${coverHtml}</div>
-          <div class="isi">
-            <div class="badge-wrap">
-              ${buku.kategori ? `<span class="badge">${buku.kategori}</span>` : ""}
-              ${buku.kelas ? `<span class="badge">${buku.kelas}</span>` : ""}
-            </div>
-            <div class="judul">${buku.judul}</div>
-            <div class="tombol-wrap">
-              <button class="btn btn-baca" onclick="bukaModal('${buku.judul.replace(/'/g, "\\'")}', '${buku.link_pdf}')">Baca</button>
-              <a class="btn btn-unduh" href="${linkUnduh}" target="_blank" rel="noopener">Unduh</a>
-            </div>
-          </div>
+        const jumlahBuku = kelompok[namaKelas].length;
+        const headerKelas = document.createElement("div");
+        headerKelas.className = "judul-kelas";
+        headerKelas.innerHTML = `
+          <span>${namaKelas}</span>
+          <span class="judul-meta">${jumlahBuku} Buku</span>
         `;
-        wadah.appendChild(kartu);
+        seksi.appendChild(headerKelas);
+
+        const grid = document.createElement("div");
+        grid.className = "grid-buku";
+
+        kelompok[namaKelas].forEach(buku => {
+          const idDrive = ekstrakIdDrive(buku.link_pdf);
+          const linkUnduh = idDrive ? `https://drive.google.com/uc?export=download&id=${idDrive}` : buku.link_pdf;
+          const kartu = document.createElement("div");
+          kartu.className = "kartu";
+          const coverHtml = buku.cover ? `<img src="${buku.cover}" alt="${buku.judul}" />` : `📘`;
+          kartu.innerHTML = `
+            <div class="cover">${coverHtml}</div>
+            <div class="isi">
+              <div class="badge-wrap">
+                ${buku.kategori ? `<span class="badge">${buku.kategori}</span>` : ""}
+                ${buku.kelas ? `<span class="badge">${buku.kelas}</span>` : ""}
+              </div>
+              <div class="judul">${buku.judul}</div>
+              <div class="tombol-wrap">
+                <button class="btn btn-baca" onclick="bukaModal('${buku.judul.replace(/'/g, "\\'")}', '${buku.link_pdf}')">Baca</button>
+                <a class="btn btn-unduh" href="${linkUnduh}" target="_blank" rel="noopener">Unduh</a>
+              </div>
+            </div>
+          `;
+          grid.appendChild(kartu);
+        });
+
+        seksi.appendChild(grid);
+        wadah.appendChild(seksi);
       });
     }
 
@@ -393,23 +454,18 @@ header {
       const q = document.getElementById("cari").value.toLowerCase();
       const kat = document.getElementById("filterKategori").value;
       const kls = document.getElementById("filterKelas").value;
-
       const hasil = semuaBuku.filter(b => {
         const cocokJudul = b.judul.toLowerCase().includes(q);
         const cocokKat = !kat || b.kategori === kat;
         const cocokKls = !kls || b.kelas === kls;
         return cocokJudul && cocokKat && cocokKls;
       });
-
       tampilkanBuku(hasil);
     }
 
     function bukaModal(judul, urlPdf) {
       const idDrive = ekstrakIdDrive(urlPdf);
-      const urlPreview = idDrive
-        ? `https://drive.google.com/file/d/${idDrive}/preview`
-        : urlPdf;
-
+      const urlPreview = idDrive ? `https://drive.google.com/file/d/${idDrive}/preview` : urlPdf;
       document.getElementById("judulModal").textContent = judul;
       document.getElementById("framePdf").src = urlPreview;
       document.getElementById("modalPdf").classList.add("aktif");
@@ -438,7 +494,6 @@ header {
     document.getElementById("cari").addEventListener("input", saringBuku);
     document.getElementById("filterKategori").addEventListener("change", saringBuku);
     document.getElementById("filterKelas").addEventListener("change", saringBuku);
-
     muatData();
 
     if ('serviceWorker' in navigator) {
