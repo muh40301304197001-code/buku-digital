@@ -294,7 +294,7 @@
 
       const hasil = [];
       for (let i = 1; i < baris.length; i++) {
-        const kolom = baris[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || baris[i].split(",");
+        const kolom = baris[i].split(",");
         const bersih = (val) => (val || "").replace(/^"|"$/g, "").trim();
 
         const buku = {
