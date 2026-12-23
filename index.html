@@ -458,7 +458,7 @@
 
         const grid = document.createElement("div");
         grid.className = "grid-buku";
-
+kelompok[namaKelas].sort((a, b) => a.judul.localeCompare(b.judul, 'id'));
         kelompok[namaKelas].forEach(buku => {
           const idDrive = ekstrakIdDrive(buku.link_pdf);
           const linkUnduh = idDrive ? `https://drive.google.com/uc?export=download&id=${idDrive}` : buku.link_pdf;
