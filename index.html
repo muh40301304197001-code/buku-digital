@@ -570,6 +570,7 @@ let kunciBukuAktif = "";
       }
 
       document.getElementById("modalPdf").classList.add("aktif");
+history.pushState({ modalTerbuka: true }, "");
     }
 
     function simpanHalaman() {
@@ -579,11 +580,20 @@ let kunciBukuAktif = "";
       document.getElementById("infoHalaman").textContent = "Tersimpan: Halaman " + hal;
     }
 
-    function tutupModal() {
-      document.getElementById("modalPdf").classList.remove("aktif");
+    function tutupModal(dariBack = false) {
+      const modal = document.getElementById("modalPdf");
+      if (!modal.classList.contains("aktif")) return;
+      modal.classList.remove("aktif");
       document.getElementById("framePdf").src = "";
       kunciBukuAktif = "";
+      if (!dariBack && history.state && history.state.modalTerbuka) {
+        history.back();
+      }
     }
+
+    window.addEventListener("popstate", () => {
+      tutupModal(true);
+    });
     async function muatData() {
       const status = document.getElementById("status");
       try {
