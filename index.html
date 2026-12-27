@@ -509,7 +509,9 @@ kelompok[namaKelas].sort((a, b) => a.judul.localeCompare(b.judul, 'id'));
           const linkUnduh = idDrive ? `https://drive.google.com/uc?export=download&id=${idDrive}` : buku.link_pdf;
           const kartu = document.createElement("div");
           kartu.className = "kartu";
-          const coverHtml = buku.cover ? `<img src="${buku.cover}" alt="${buku.judul}" />` : `📘`;
+          const idCover = ekstrakIdDrive(buku.cover);
+const urlCover = idCover ? `https://drive.google.com/thumbnail?id=${idCover}&sz=w500` : buku.cover;
+const coverHtml = urlCover ? `<img src="${urlCover}" alt="${buku.judul}" />` : `📘`;
           kartu.innerHTML = `
             <div class="cover">${coverHtml}</div>
             <div class="isi">
