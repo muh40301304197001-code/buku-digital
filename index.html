@@ -501,7 +501,7 @@ function catatLog(aksi, judul, kelas) {
       "Jaliluddin,S.Pd.I,M.Pd.I,Gr",
       "Nawir,S.Pd.I",
       "Hatijah,SE.S.Pd.I,M.Pd.I",
-     "Muh Akbar Jaliluddin,S.Pd,Gr".
+     "Muh Akbar Jaliluddin,S.Pd,Gr"
     ];
 
     function isiDropdownGuru() {
@@ -686,7 +686,7 @@ kelompok[namaKelas].sort((a, b) => a.judul.localeCompare(b.judul, 'id'));
           kartu.className = "kartu";
           const idCover = ekstrakIdDrive(buku.cover);
 const urlCover = idCover ? `https://drive.google.com/thumbnail?id=${idCover}&sz=w500` : buku.cover;
-const coverHtml = urlCover ? `<img src="${urlCover}" alt="${buku.judul}" />` : `📘`;
+const coverHtml = urlCover ? `<img src="${urlCover}" alt="${buku.judul}" loading="lazy" decoding="async" />` : `📘`;
           kartu.innerHTML = `
             <div class="cover">${coverHtml}</div>
             <div class="isi">
@@ -820,26 +820,35 @@ let kunciBukuAktif = "";
         history.pushState({ halamanUtama: true }, "");
       }
     });
-    async function muatData() {
+ async function muatData() {
   const status = document.getElementById("status");
+  const csvCache = localStorage.getItem("cache_katalog_csv");
+
+  if (csvCache) {
+    semuaBuku = parseCSV(csvCache);
+    isiFilter(semuaBuku);
+    tampilkanBuku(semuaBuku);
+  }
+
   try {
-    const respon = await fetch(SHEET_CSV_URL);
+    const respon = await fetch(SHEET_CSV_URL, { cache: "no-store" });
     if (!respon.ok) throw new Error("Gagal mengambil data");
     const teksCsv = await respon.text();
-    localStorage.setItem("cache_katalog_csv", teksCsv);
-    semuaBuku = parseCSV(teksCsv);
+    if (teksCsv !== csvCache) {
+      localStorage.setItem("cache_katalog_csv", teksCsv);
+      semuaBuku = parseCSV(teksCsv);
+      document.getElementById("filterKategori").length = 1;
+      document.getElementById("filterKelas").length = 1;
+      isiFilter(semuaBuku);
+      tampilkanBuku(semuaBuku);
+    }
   } catch (err) {
-    const csvLama = localStorage.getItem("cache_katalog_csv");
-    if (csvLama) {
-      semuaBuku = parseCSV(csvLama);
-      status.textContent = "Mode Offline: Menampilkan katalog tersimpan.";
-    } else {
+    if (!csvCache) {
       status.textContent = "Tidak ada internet dan belum ada katalog tersimpan.";
-      return;
+    } else {
+      status.textContent = "Mode Offline: Menampilkan katalog tersimpan.";
     }
   }
-  isiFilter(semuaBuku);
-  tampilkanBuku(semuaBuku);
 }
 
     document.getElementById("cari").addEventListener("input", saringBuku);
