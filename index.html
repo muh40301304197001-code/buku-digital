@@ -532,9 +532,8 @@ const coverHtml = urlCover ? `<img src="${urlCover}" alt="${buku.judul}" />` : `
               </div>
               <div class="judul">${buku.judul}</div>
               <div class="tombol-wrap">
-                <button class="btn btn-baca" onclick="bukaModal('${buku.judul.replace(/'/g, "\\'")}', '${buku.link_pdf}')">Baca</button>
-                <a class="btn btn-unduh" href="${linkUnduh}" target="_blank" rel="noopener">Unduh</a>
-              </div>
+                <button class="btn btn-baca" onclick="catatLog('Baca', '${buku.judul.replace(/'/g, "\\'")}', '${buku.kelas}'); bukaModal('${buku.judul.replace(/'/g, "\\'")}', '${buku.link_pdf}')">Baca</button>
+            <a class="btn btn-unduh" href="${linkUnduh}" target="_blank" rel="noopener" onclick="catatLog('Unduh', '${buku.judul.replace(/'/g, "\\'")}', '${buku.kelas}')">Unduh</a>              </div>
             </div>
           `;
           grid.appendChild(kartu);
@@ -658,7 +657,7 @@ history.pushState({ modalTerbuka: true }, "");
     document.getElementById("filterKategori").addEventListener("change", saringBuku);
     document.getElementById("filterKelas").addEventListener("change", saringBuku);
     muatData();
-
+catatLog("Kunjungan", "-", "-");
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
     }
