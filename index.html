@@ -408,6 +408,8 @@ border: none;
         <option value="">-- Pilih Nama Guru --</option>
       </select>
       <input type="text" id="inputKelasPengunjung" placeholder="Kelas (Contoh: Kelas 7A)" style="display: none;" />
+      <label for="inputTanggalLahir" style="display: block; font-size: 0.82rem; color: #4b5563; margin-bottom: 4px; font-weight: 600;">Konfirmasi Tanggal Lahir</label>
+      <input type="date" id="inputTanggalLahir" />
       <button class="btn-masuk" onclick="simpanIdentitas()">Masuk Perpustakaan</button>
     </div>
   </div>
@@ -550,34 +552,65 @@ function catatLog(aksi, judul, kelas) {
       }
     }
 
-    function simpanIdentitas() {
-      const peran = document.getElementById("inputPeranPengunjung").value;
-      const nama = peran === "Guru"
-        ? document.getElementById("pilihNamaGuru").value
-        : document.getElementById("inputNamaPengunjung").value.trim();
-      const kelas = peran === "Guru"
-        ? "Guru"
-        : document.getElementById("inputKelasPengunjung").value.trim();
+  async function simpanIdentitas() {
+  const peran = document.getElementById("inputPeranPengunjung").value;
+  const nama = peran === "Guru"
+    ? document.getElementById("pilihNamaGuru").value
+    : document.getElementById("inputNamaPengunjung").value.trim();
+  const kelas = peran === "Guru"
+    ? "Guru"
+    : document.getElementById("inputKelasPengunjung").value.trim();
+  const tglLahir = document.getElementById("inputTanggalLahir").value;
 
-      if (!peran || !nama) {
-        alert(peran === "Guru"
-          ? "Harap pilih Nama Guru dari daftar."
-          : "Harap isi Status dan Nama lengkap Anda.");
-        return;
-      }
-      if (peran === "Siswa" && !kelas) {
-        alert("Harap isi Kelas Anda.");
-        return;
-      }
+  if (!peran || !nama || !tglLahir || (peran === "Siswa" && !kelas)) {
+    alert("Harap lengkapi status, nama, kelas untuk siswa, dan tanggal lahir.");
+    return;
+  }
 
-      namaPengunjung = nama;
-      kelasPengunjung = peran === "Guru" ? "Guru" : `Siswa - ${kelas}`;
-      localStorage.setItem("nama_pengunjung", namaPengunjung);
-      localStorage.setItem("kelas_pengunjung", kelasPengunjung);
-      document.getElementById("modalNama").classList.remove("aktif");
-      catatLog("Kunjungan", "-", "-");
+  if (!navigator.onLine) {
+    alert("Verifikasi tanggal lahir membutuhkan koneksi internet.");
+    return;
+  }
+
+  const btnMasuk = document.querySelector(".btn-masuk");
+  const teksAsli = btnMasuk.textContent;
+  btnMasuk.textContent = "Memverifikasi...";
+  btnMasuk.disabled = true;
+
+  try {
+    const res = await fetch(LOG_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        aksi: "verifikasi_login",
+        peran,
+        nama,
+        kelas,
+        tanggalLahir: tglLahir
+      })
+    });
+    const hasil = await res.json();
+    if (!hasil.valid) {
+      alert("Tanggal lahir tidak sesuai dengan data terdaftar.");
+      return;
     }
+  } catch (err) {
+    alert("Gagal memverifikasi tanggal lahir. Silakan coba lagi.");
+    return;
+  } finally {
+    btnMasuk.textContent = teksAsli;
+    btnMasuk.disabled = false;
+  }
 
+  namaPengunjung = nama;
+  kelasPengunjung = peran === "Guru" ? "Guru" : `Siswa - ${kelas}`;
+
+  localStorage.setItem("nama_pengunjung", namaPengunjung);
+  localStorage.setItem("kelas_pengunjung", kelasPengunjung);
+
+  document.getElementById("modalNama").classList.remove("aktif");
+  catatLog("Kunjungan", "-", "-");
+}
       function ekstrakIdDrive(url) {
       if (!url) return "";
       const match1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
@@ -888,6 +921,7 @@ function tampilkanKonfirmasiIdentitas() {
     aturPilihanKelas();
   }
 
+  document.getElementById("inputTanggalLahir").value = "";
   document.getElementById("modalNama").classList.add("aktif");
 }
 
