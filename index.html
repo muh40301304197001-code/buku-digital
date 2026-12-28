@@ -663,12 +663,12 @@ function aturPilihanKelas() {
 }
   async function simpanIdentitas() {
   const peran = document.getElementById("inputPeranPengunjung").value;
-  const nama = peran === "Guru"
+ const nama = peran === "Guru"
     ? document.getElementById("pilihNamaGuru").value
-    : document.getElementById("inputNamaPengunjung").value.trim();
+    : document.getElementById("pilihNamaSiswa").value;
   const kelas = peran === "Guru"
     ? "Guru"
-    : document.getElementById("inputKelasPengunjung").value.trim();
+    : document.getElementById("pilihKelasSiswa").value;
   const tglLahir = document.getElementById("inputTanggalLahir").value;
 
   if (!peran || !nama || !tglLahir || (peran === "Siswa" && !kelas)) {
@@ -1010,9 +1010,7 @@ let kunciBukuAktif = "";
     muatData();
 function tampilkanKonfirmasiIdentitas() {
   const selPeran = document.getElementById("inputPeranPengunjung");
-  const inputNama = document.getElementById("inputNamaPengunjung");
   const selGuru = document.getElementById("pilihNamaGuru");
-  const inputKelas = document.getElementById("inputKelasPengunjung");
 
   if (kelasPengunjung === "Guru") {
     selPeran.value = "Guru";
@@ -1021,8 +1019,6 @@ function tampilkanKonfirmasiIdentitas() {
   } else if (kelasPengunjung.startsWith("Siswa - ")) {
     selPeran.value = "Siswa";
     aturPilihanKelas();
-    inputNama.value = namaPengunjung;
-    inputKelas.value = kelasPengunjung.replace(/^Siswa - /, "");
   } else {
     selPeran.value = "";
     aturPilihanKelas();
@@ -1031,7 +1027,6 @@ function tampilkanKonfirmasiIdentitas() {
   document.getElementById("inputTanggalLahir").value = "";
   document.getElementById("modalNama").classList.add("aktif");
 }
-
 tampilkanKonfirmasiIdentitas();    if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
     }
