@@ -855,12 +855,30 @@ let kunciBukuAktif = "";
     document.getElementById("filterKategori").addEventListener("change", saringBuku);
     document.getElementById("filterKelas").addEventListener("change", saringBuku);
     muatData();
-if (!namaPengunjung || !kelasPengunjung) {
+function tampilkanKonfirmasiIdentitas() {
+  const selPeran = document.getElementById("inputPeranPengunjung");
+  const inputNama = document.getElementById("inputNamaPengunjung");
+  const selGuru = document.getElementById("pilihNamaGuru");
+  const inputKelas = document.getElementById("inputKelasPengunjung");
+
+  if (kelasPengunjung === "Guru") {
+    selPeran.value = "Guru";
+    aturPilihanKelas();
+    selGuru.value = namaPengunjung;
+  } else if (kelasPengunjung.startsWith("Siswa - ")) {
+    selPeran.value = "Siswa";
+    aturPilihanKelas();
+    inputNama.value = namaPengunjung;
+    inputKelas.value = kelasPengunjung.replace(/^Siswa - /, "");
+  } else {
+    selPeran.value = "";
+    aturPilihanKelas();
+  }
+
   document.getElementById("modalNama").classList.add("aktif");
-} else {
-  catatLog("Kunjungan", "-", "-");
 }
-    if ('serviceWorker' in navigator) {
+
+tampilkanKonfirmasiIdentitas();    if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
     }
   </script>
