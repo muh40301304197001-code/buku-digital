@@ -407,16 +407,30 @@ border: none;
     let semuaBuku = [];
     const LOG_URL = "https://script.google.com/macros/s/AKfycbyZPiyPH5vOHRBQhC_RAtPLOxP5cP5cjdnUZEfbN0qGxyfwDp_6DQiaS8jxhaC5bGf6/exec";
 
+let namaPengunjung = localStorage.getItem("nama_pengunjung") || "";
+let kelasPengunjung = localStorage.getItem("kelas_pengunjung") || "";
+
 function catatLog(aksi, judul, kelas) {
   if (!LOG_URL) return;
   fetch(LOG_URL, {
     method: "POST",
     mode: "no-cors",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ aksi, judul, kelas })
+    body: JSON.stringify({ aksi, judul, kelas, namaPengunjung, kelasPengunjung })
   }).catch(() => {});
 }
 
+function simpanIdentitas() {
+  const nama = document.getElementById("inputNamaPengunjung").value.trim();
+  const kelas = document.getElementById("inputKelasPengunjung").value.trim();
+  if (!nama || !kelas) { alert("Harap isi Nama dan Kelas terlebih dahulu."); return; }
+  namaPengunjung = nama;
+  kelasPengunjung = kelas;
+  localStorage.setItem("nama_pengunjung", nama);
+  localStorage.setItem("kelas_pengunjung", kelas);
+  document.getElementById("modalNama").classList.remove("aktif");
+  catatLog("Kunjungan", "-", "-");
+}
     function ekstrakIdDrive(url) {
       if (!url) return "";
       const match1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
