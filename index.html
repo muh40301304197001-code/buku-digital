@@ -395,15 +395,23 @@ border: none;
     <iframe id="framePdf" src="" allow="autoplay"></iframe>
     </div>
 <div id="modalNama" class="modal-nama">
-  <div class="kotak-nama">
-    <h3>Selamat Datang!</h3>
-    <p>Silakan isi identitas singkat sebelum membaca buku.</p>
-    <input type="text" id="inputNamaPengunjung" placeholder="Nama lengkap Anda..." required />
-    <input type="text" id="inputKelasPengunjung" placeholder="Kelas (Contoh: Kelas 7A / Guru)" required />
-    <button class="btn-masuk" onclick="simpanIdentitas()">Masuk Perpustakaan</button>
+    <div class="kotak-nama">
+      <h3>Selamat Datang!</h3>
+      <p>Silakan isi identitas singkat sebelum membaca buku.</p>
+      <select id="inputPeranPengunjung" onchange="aturPilihanKelas()" style="margin-bottom: 12px;">
+        <option value="">-- Pilih Status Pengunjung --</option>
+        <option value="Siswa">Siswa</option>
+        <option value="Guru">Guru</option>
+      </select>
+      <input type="text" id="inputNamaPengunjung" placeholder="Nama lengkap Siswa..." />
+      <select id="pilihNamaGuru" style="display: none; margin-bottom: 12px;">
+        <option value="">-- Pilih Nama Guru --</option>
+      </select>
+      <input type="text" id="inputKelasPengunjung" placeholder="Kelas (Contoh: Kelas 7A)" style="display: none;" />
+      <button class="btn-masuk" onclick="simpanIdentitas()">Masuk Perpustakaan</button>
+    </div>
   </div>
-</div>
-  <script>
+</div>  <script>
     const PROXY_PDF_URL = "https://script.google.com/macros/s/AKfycbzjXksv3NIBZmucRvTwF46BHoDLDhJnowrzNMsmL-Hr_WQHsy731AqI6pAvUiCBteuy/exec";
 const DB_NAME = "PerpustakaanOfflineDB";
 const STORE_NAME = "buku_pdf";
@@ -487,18 +495,100 @@ function catatLog(aksi, judul, kelas) {
   }).catch(() => {});
 }
 
-function simpanIdentitas() {
-  const nama = document.getElementById("inputNamaPengunjung").value.trim();
-  const kelas = document.getElementById("inputKelasPengunjung").value.trim();
-  if (!nama || !kelas) { alert("Harap isi Nama dan Kelas terlebih dahulu."); return; }
-  namaPengunjung = nama;
-  kelasPengunjung = kelas;
-  localStorage.setItem("nama_pengunjung", nama);
-  localStorage.setItem("kelas_pengunjung", kelas);
-  document.getElementById("modalNama").classList.remove("aktif");
-  catatLog("Kunjungan", "-", "-");
-}
-    function ekstrakIdDrive(url) {
+ 
+   const DAFTAR_GURU = [
+      "Ahmad Fauzi, S.Pd",
+      "Siti Rahmawati, S.Ag",
+      "Budi Santoso, M.Pd",
+      "Nurhayati, S.Pd.I"
+    ];
+
+    function isiDropdownGuru() {
+      const selectGuru = document.getElementById("pilihNamaGuru");
+      selectGuru.innerHTML = '<option value="">-- Pilih Nama Guru --</option>';
+      DAFTAR_GURU.forEach((nama) => {
+        const opsi = document.createElement("option");
+        opsi.value = nama;
+        opsi.textContent = nama;
+        selectGuru.appendChild(opsi);
+      });
+    }
+    isiDropdownGuru();
+
+    function aturPilihanKelas() {
+      const peran = document.getElementById("inputPeranPengunjung").value;
+      const inputNamaSiswa = document.getElementById("inputNamaPengunjung");
+      const selectGuru = document.getElementById("pilihNamaGuru");
+      const inputKelas = document.getElementById("inputKelasPengunjung");
+
+      if (peran === "Guru") {
+        inputNamaSiswa.style.display = "none";
+        inputKelas.style.display = "none";
+        selectGuru.style.display = "block";
+      } else if (peran === "Siswa") {
+        selectGuru.style.display = "none";
+        inputNamaSiswa.style.display = "block";
+        inputKelas.style.display = "block";
+        inputKelas.value = "";
+      } else {
+        selectGuru.style.display = "none";
+        inputNamaSiswa.style.display = "block";
+        inputKelas.style.display = "none";
+      }
+    }
+
+    function simpanIdentitas() {
+      const peran = document.getElementById("inputPeranPengunjung").value;
+      const nama = peran === "Guru"
+        ? document.getElementById("pilihNamaGuru").value
+        : document.getElementById("inputNamaPengunjung").value.trim();
+      const kelas = peran === "Guru"
+        ? "Guru"
+        : document.getElementById("inputKelasPengunjung").value.trim();
+
+      if (!peran || !nama) {
+        alert(peran === "Guru"
+          ? "Harap pilih Nama Guru dari daftar."
+          : "Harap isi Status dan Nama lengkap Anda.");
+        return;
+      }
+      if (peran === "Siswa" && !kelas) {
+        alert("Harap isi Kelas Anda.");
+        return;
+      }
+
+      namaPengunjung = nama;
+      kelasPengunjung = peran === "Guru" ? "Guru" : `Siswa - ${kelas}`;
+      localStorage.setItem("nama_pengunjung", namaPengunjung);
+      localStorage.setItem("kelas_pengunjung", kelasPengunjung);
+      document.getElementById("modalNama").classList.remove("aktif");
+      catatLog("Kunjungan", "-", "-");
+    }
+    }
+
+    function simpanIdentitas() {
+      const nama = document.getElementById("inputNamaPengunjung").value.trim();
+      const peran = document.getElementById("inputPeranPengunjung").value;
+      const kelas = peran === "Guru"
+        ? "Guru"
+        : document.getElementById("inputKelasPengunjung").value.trim();
+
+      if (!nama || !peran) {
+        alert("Harap isi Nama dan pilih Status (Guru/Siswa).");
+        return;
+      }
+      if (peran === "Siswa" && !kelas) {
+        alert("Harap isi Kelas Anda.");
+        return;
+      }
+
+      namaPengunjung = nama;
+      kelasPengunjung = peran === "Guru" ? "Guru" : `Siswa - ${kelas}`;
+      localStorage.setItem("nama_pengunjung", namaPengunjung);
+      localStorage.setItem("kelas_pengunjung", kelasPengunjung);
+      document.getElementById("modalNama").classList.remove("aktif");
+      catatLog("Kunjungan", "-", "-");
+    }    function ekstrakIdDrive(url) {
       if (!url) return "";
       const match1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
       if (match1) return match1[1];
