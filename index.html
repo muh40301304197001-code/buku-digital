@@ -404,6 +404,72 @@ border: none;
   </div>
 </div>
   <script>
+    const PROXY_PDF_URL = "https://script.google.com/macros/s/AKfycbzjXksv3NIBZmucRvTwF46BHoDLDhJnowrzNMsmL-Hr_WQHsy731AqI6pAvUiCBteuy/exec";
+const DB_NAME = "PerpustakaanOfflineDB";
+const STORE_NAME = "buku_pdf";
+let urlBlobAktif = "";
+
+function bukaDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function simpanPdfOffline(idBuku, blob) {
+  const db = await bukaDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).put(blob, idBuku);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function ambilPdfOffline(idBuku) {
+  const db = await bukaDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const req = tx.objectStore(STORE_NAME).get(idBuku);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => resolve(null);
+  });
+}
+
+async function simpanUntukOffline(idDrive, tombol) {
+  if (!idDrive) {
+    alert("Link buku tidak valid untuk disimpan offline.");
+    return;
+  }
+
+  const teksAsli = tombol.textContent;
+  tombol.textContent = "Menyimpan...";
+  tombol.disabled = true;
+
+  try {
+    const respon = await fetch(`${PROXY_PDF_URL}?id=${encodeURIComponent(idDrive)}`);
+    const hasil = await respon.json();
+    if (hasil.error) throw new Error(hasil.error);
+
+    const byteChars = atob(hasil.data);
+    const byteNumbers = new Array(byteChars.length);
+    for (let i = 0; i < byteChars.length; i++) {
+      byteNumbers[i] = byteChars.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const pdfBlob = new Blob([byteArray], { type: "application/pdf" });
+
+    await simpanPdfOffline(idDrive, pdfBlob);
+    tombol.textContent = "✓ Tersimpan Offline";
+  } catch (err) {
+    console.error(err);
+    alert("Gagal menyimpan offline. Pastikan ukuran file tidak terlalu besar (<15 MB) dan koneksi stabil.");
+    tombol.textContent = teksAsli;
+    tombol.disabled = false;
+  }
+}
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjZ17aALqx-5qcoIXijQpWQD7L33jjk1hj-dc8BnF9URAQDt3iXw8abbcVETr6mNMxbuJyzHpoAKIe/pub?output=csv";
     let semuaBuku = [];
     const LOG_URL = "https://script.google.com/macros/s/AKfycbyZPiyPH5vOHRBQhC_RAtPLOxP5cP5cjdnUZEfbN0qGxyfwDp_6DQiaS8jxhaC5bGf6/exec";
@@ -563,7 +629,7 @@ const coverHtml = urlCover ? `<img src="${urlCover}" alt="${buku.judul}" />` : `
               <div class="judul">${buku.judul}</div>
               <div class="tombol-wrap">
                 <button class="btn btn-baca" onclick="catatLog('Baca', '${buku.judul.replace(/'/g, "\\'")}', '${buku.kelas}'); bukaModal('${buku.judul.replace(/'/g, "\\'")}', '${buku.link_pdf}')">Baca</button>
-            <a class="btn btn-unduh" href="${linkUnduh}" target="_blank" rel="noopener" onclick="catatLog('Unduh', '${buku.judul.replace(/'/g, "\\'")}', '${buku.kelas}')">Unduh</a>              </div>
+         <button type="button" class="btn btn-unduh" onclick="catatLog('Simpan Offline', '${buku.judul.replace(/'/g, "\\'")}', '${buku.kelas}'); simpanUntukOffline('${idDrive}', this)">Simpan Offline</button>              </div>
             </div>
           `;
           grid.appendChild(kartu);
@@ -589,13 +655,25 @@ const coverHtml = urlCover ? `<img src="${urlCover}" alt="${buku.judul}" />` : `
 
 let kunciBukuAktif = "";
 
-    function bukaModal(judul, urlPdf) {
+  async function bukaModal(judul, urlPdf) {
       const idDrive = ekstrakIdDrive(urlPdf);
-      const urlPreview = idDrive ? `https://drive.google.com/file/d/${idDrive}/preview` : urlPdf;
       kunciBukuAktif = "hal_terakhir_" + (idDrive || judul);
-
       document.getElementById("judulModal").textContent = judul;
-      document.getElementById("framePdf").src = urlPreview;
+
+      const frame = document.getElementById("framePdf");
+      const blobOffline = await ambilPdfOffline(idDrive || judul);
+
+      if (blobOffline) {
+        if (urlBlobAktif) URL.revokeObjectURL(urlBlobAktif);
+        urlBlobAktif = URL.createObjectURL(blobOffline);
+        frame.src = urlBlobAktif;
+      } else if (navigator.onLine) {
+        const urlPreview = idDrive ? `https://drive.google.com/file/d/${idDrive}/preview` : urlPdf;
+        frame.src = urlPreview;
+      } else {
+        alert("Anda sedang offline dan buku ini belum disimpan ke aplikasi.");
+        return;
+      }
 
       const tersimpan = localStorage.getItem(kunciBukuAktif);
       const info = document.getElementById("infoHalaman");
@@ -610,7 +688,7 @@ let kunciBukuAktif = "";
       }
 
       document.getElementById("modalPdf").classList.add("aktif");
-history.pushState({ modalTerbuka: true }, "");
+      history.pushState({ modalTerbuka: true }, "");
     }
 
     function simpanHalaman() {
@@ -669,19 +747,26 @@ history.pushState({ modalTerbuka: true }, "");
       }
     });
     async function muatData() {
-      const status = document.getElementById("status");
-      try {
-        const respon = await fetch(SHEET_CSV_URL);
-        if (!respon.ok) throw new Error("Gagal mengambil data");
-        const teksCsv = await respon.text();
-        semuaBuku = parseCSV(teksCsv);
-        isiFilter(semuaBuku);
-        tampilkanBuku(semuaBuku);
-      } catch (err) {
-        status.textContent = "Gagal memuat katalog buku. Pastikan koneksi internet aktif dan Google Sheets sudah dipublikasikan.";
-        console.error(err);
-      }
+  const status = document.getElementById("status");
+  try {
+    const respon = await fetch(SHEET_CSV_URL);
+    if (!respon.ok) throw new Error("Gagal mengambil data");
+    const teksCsv = await respon.text();
+    localStorage.setItem("cache_katalog_csv", teksCsv);
+    semuaBuku = parseCSV(teksCsv);
+  } catch (err) {
+    const csvLama = localStorage.getItem("cache_katalog_csv");
+    if (csvLama) {
+      semuaBuku = parseCSV(csvLama);
+      status.textContent = "Mode Offline: Menampilkan katalog tersimpan.";
+    } else {
+      status.textContent = "Tidak ada internet dan belum ada katalog tersimpan.";
+      return;
     }
+  }
+  isiFilter(semuaBuku);
+  tampilkanBuku(semuaBuku);
+}
 
     document.getElementById("cari").addEventListener("input", saringBuku);
     document.getElementById("filterKategori").addEventListener("change", saringBuku);
