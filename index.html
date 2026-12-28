@@ -450,7 +450,16 @@ async function ambilPdfOffline(idBuku) {
     req.onerror = () => resolve(null);
   });
 }
-
+async function simpanPdfOffline(idBuku, blob) {
+  const db = await bukaDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const req = tx.objectStore(STORE_NAME).put(blob, idBuku);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    req.onerror = () => reject(req.error);
+  });
+}
 async function simpanUntukOffline(idDrive, tombol) {
   if (!idDrive) {
     alert("Link buku tidak valid untuk disimpan offline.");
@@ -478,7 +487,7 @@ async function simpanUntukOffline(idDrive, tombol) {
     tombol.textContent = "✓ Tersimpan Offline";
   } catch (err) {
     console.error(err);
-    alert("Gagal menyimpan offline. Pastikan ukuran file tidak terlalu besar (<15 MB) dan koneksi stabil.");
+  alert("Gagal menyimpan offline: " + (err.message || err));
     tombol.textContent = teksAsli;
     tombol.disabled = false;
   }
