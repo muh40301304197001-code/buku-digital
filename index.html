@@ -390,6 +390,17 @@ border: none;
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjZ17aALqx-5qcoIXijQpWQD7L33jjk1hj-dc8BnF9URAQDt3iXw8abbcVETr6mNMxbuJyzHpoAKIe/pub?output=csv";
     let semuaBuku = [];
+    const LOG_URL = "https://script.google.com/macros/s/AKfycbyZPiyPH5vOHRBQhC_RAtPLOxP5cP5cjdnUZEfbN0qGxyfwDp_6DQiaS8jxhaC5bGf6/exec";
+
+function catatLog(aksi, judul, kelas) {
+  if (!LOG_URL) return;
+  fetch(LOG_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ aksi, judul, kelas })
+  }).catch(() => {});
+}
 
     function ekstrakIdDrive(url) {
       if (!url) return "";
