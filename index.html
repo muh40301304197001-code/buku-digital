@@ -666,6 +666,12 @@ let kunciBukuAktif = "";
       if (blobOffline) {
         if (urlBlobAktif) URL.revokeObjectURL(urlBlobAktif);
         urlBlobAktif = URL.createObjectURL(blobOffline);
+
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isMobile) {
+          window.open(urlBlobAktif, "_blank");
+          return;
+        }
         frame.src = urlBlobAktif;
       } else if (navigator.onLine) {
         const urlPreview = idDrive ? `https://drive.google.com/file/d/${idDrive}/preview` : urlPdf;
