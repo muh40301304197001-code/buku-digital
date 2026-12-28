@@ -361,6 +361,8 @@ border: none;
 .kotak-nama p { color: var(--abu); font-size: 0.88rem; margin-bottom: 14px; }
 .kotak-nama input { margin-bottom: 12px; }
 .btn-masuk { width: 100%; background: var(--hijau-nu); color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+.label-form { display: block; font-size: 0.82rem; color: #4b5563; margin-bottom: 4px; font-weight: 600; }
+.kotak-nama select:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -402,16 +404,24 @@ border: none;
     <div class="kotak-nama">
       <h3 dir="rtl" style="text-align: center; line-height: 1.7;">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ</h3>
       <p>Silakan isi identitas singkat sebelum membaca buku.</p>
-      <select id="inputPeranPengunjung" onchange="aturPilihanKelas()" style="margin-bottom: 12px;">
-        <option value="">-- Pilih Status Pengunjung --</option>
-        <option value="Siswa">Siswa</option>
-        <option value="Guru">Guru</option>
-      </select>
-      <input type="text" id="inputNamaPengunjung" placeholder="Nama lengkap Siswa..." />
-      <select id="pilihNamaGuru" style="display: none; margin-bottom: 12px;">
-        <option value="">-- Pilih Nama Guru --</option>
-      </select>
-      <input type="text" id="inputKelasPengunjung" placeholder="Kelas (Contoh: Kelas 7A)" style="display: none;" />
+ 
+      <label for="inputPeranPengunjung" class="label-form">Status</label>
+    <select id="inputPeranPengunjung" onchange="aturPilihanKelas()" style="margin-bottom: 12px;">
+      <option value="">-- Pilih Status Pengunjung --</option>
+      <option value="Siswa">Siswa</option>
+      <option value="Guru">Guru</option>
+    </select>
+    <label for="pilihKelasSiswa" id="labelKelasSiswa" class="label-form" style="display: none;">Kelas</label>
+    <select id="pilihKelasSiswa" onchange="isiDropdownNamaSiswa()" style="display: none; margin-bottom: 12px;">
+      <option value="">-- Pilih Kelas --</option>
+    </select>
+    <label for="pilihNamaSiswa" id="labelNama" class="label-form" style="display: none;">Nama</label>
+    <select id="pilihNamaGuru" style="display: none; margin-bottom: 12px;">
+      <option value="">-- Pilih Nama Guru --</option>
+    </select>
+    <select id="pilihNamaSiswa" style="display: none; margin-bottom: 12px;" disabled>
+      <option value="">-- Pilih Kelas Dulu --</option>
+    </select>     
       <label for="inputTanggalLahir" style="display: block; font-size: 0.82rem; color: #4b5563; margin-bottom: 4px; font-weight: 600;">Konfirmasi Tanggal Lahir</label>
       <input type="date" id="inputTanggalLahir" />
       <button class="btn-masuk" onclick="simpanIdentitas()">Masuk Perpustakaan</button>
@@ -543,28 +553,114 @@ function catatLog(aksi, judul, kelas) {
     }
     isiDropdownGuru();
 
-    function aturPilihanKelas() {
-      const peran = document.getElementById("inputPeranPengunjung").value;
-      const inputNamaSiswa = document.getElementById("inputNamaPengunjung");
-      const selectGuru = document.getElementById("pilihNamaGuru");
-      const inputKelas = document.getElementById("inputKelasPengunjung");
+let dataSiswaPerKelas = {};
+let daftarSiswaSiap = false;
+let daftarSiswaMemuat = false;
 
-      if (peran === "Guru") {
-        inputNamaSiswa.style.display = "none";
-        inputKelas.style.display = "none";
-        selectGuru.style.display = "block";
-      } else if (peran === "Siswa") {
-        selectGuru.style.display = "none";
-        inputNamaSiswa.style.display = "block";
-        inputKelas.style.display = "block";
-        inputKelas.value = "";
-      } else {
-        selectGuru.style.display = "none";
-        inputNamaSiswa.style.display = "block";
-        inputKelas.style.display = "none";
-      }
+async function muatDaftarSiswa() {
+  if (daftarSiswaSiap || daftarSiswaMemuat) return;
+  daftarSiswaMemuat = true;
+  const selKelas = document.getElementById("pilihKelasSiswa");
+  const selNama = document.getElementById("pilihNamaSiswa");
+  selKelas.innerHTML = '<option value="">Memuat daftar kelas...</option>';
+  selKelas.disabled = true;
+  selNama.innerHTML = '<option value="">-- Pilih Kelas Dulu --</option>';
+  selNama.disabled = true;
+
+  try {
+    const res = await fetch(`${LOG_URL}?aksi=daftar_siswa`, { cache: "no-store" });
+    const hasil = await res.json();
+    if (!hasil || !hasil.siswa) throw new Error("Format data siswa tidak valid");
+    dataSiswaPerKelas = hasil.siswa;
+    daftarSiswaSiap = true;
+
+    const daftarKelas = Object.keys(dataSiswaPerKelas).sort((a, b) =>
+      a.localeCompare(b, "id", { numeric: true })
+    );
+
+    if (daftarKelas.length === 0) {
+      selKelas.innerHTML = '<option value="">Belum ada data siswa</option>';
+      return;
     }
 
+    selKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+    daftarKelas.forEach((kls) => {
+      const opsi = document.createElement("option");
+      opsi.value = kls;
+      opsi.textContent = kls;
+      selKelas.appendChild(opsi);
+    });
+    selKelas.disabled = false;
+
+    if (kelasPengunjung.startsWith("Siswa - ")) {
+      const klsLama = kelasPengunjung.replace(/^Siswa - /, "");
+      if (dataSiswaPerKelas[klsLama]) {
+        selKelas.value = klsLama;
+        isiDropdownNamaSiswa();
+        if (dataSiswaPerKelas[klsLama].includes(namaPengunjung)) {
+          selNama.value = namaPengunjung;
+        }
+      }
+    }
+  } catch (err) {
+    selKelas.innerHTML = '<option value="">Gagal memuat daftar kelas</option>';
+  } finally {
+    daftarSiswaMemuat = false;
+  }
+}
+
+function isiDropdownNamaSiswa() {
+  const kelas = document.getElementById("pilihKelasSiswa").value;
+  const selNama = document.getElementById("pilihNamaSiswa");
+  selNama.innerHTML = "";
+
+  if (!kelas || !dataSiswaPerKelas[kelas] || dataSiswaPerKelas[kelas].length === 0) {
+    selNama.innerHTML = '<option value="">-- Pilih Kelas Dulu --</option>';
+    selNama.disabled = true;
+    return;
+  }
+
+  selNama.innerHTML = '<option value="">-- Pilih Nama Lengkap --</option>';
+  dataSiswaPerKelas[kelas].forEach((nama) => {
+    const opsi = document.createElement("option");
+    opsi.value = nama;
+    opsi.textContent = nama;
+    selNama.appendChild(opsi);
+  });
+  selNama.disabled = false;
+}
+
+function aturPilihanKelas() {
+  const peran = document.getElementById("inputPeranPengunjung").value;
+  const labelKelas = document.getElementById("labelKelasSiswa");
+  const labelNama = document.getElementById("labelNama");
+  const selectGuru = document.getElementById("pilihNamaGuru");
+  const selectKelasSiswa = document.getElementById("pilihKelasSiswa");
+  const selectNamaSiswa = document.getElementById("pilihNamaSiswa");
+
+  if (peran === "Guru") {
+    labelKelas.style.display = "none";
+    selectKelasSiswa.style.display = "none";
+    labelNama.style.display = "block";
+    labelNama.htmlFor = "pilihNamaGuru";
+    selectGuru.style.display = "block";
+    selectNamaSiswa.style.display = "none";
+  } else if (peran === "Siswa") {
+    labelKelas.style.display = "block";
+    selectKelasSiswa.style.display = "block";
+    labelNama.style.display = "block";
+    labelNama.htmlFor = "pilihNamaSiswa";
+    selectGuru.style.display = "none";
+    selectNamaSiswa.style.display = "block";
+    muatDaftarSiswa();
+  } else {
+    labelKelas.style.display = "none";
+    selectKelasSiswa.style.display = "none";
+    labelNama.style.display = "none";
+    selectGuru.style.display = "none";
+    selectNamaSiswa.style.display = "none";
+  }
+}
   async function simpanIdentitas() {
   const peran = document.getElementById("inputPeranPengunjung").value;
   const nama = peran === "Guru"
