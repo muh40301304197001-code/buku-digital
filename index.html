@@ -501,7 +501,7 @@ function catatLog(aksi, judul, kelas) {
       "Jaliluddin,S.Pd.I,M.Pd.I,Gr",
       "Nawir,S.Pd.I",
       "Hatijah,SE.S.Pd.I,M.Pd.I",
-     "Muh Akbar Jaliluddin,S.Pd,Gr"
+     "Muh Akbar Jaliluddin,S.Pd,Gr".
     ];
 
     function isiDropdownGuru() {
@@ -565,31 +565,8 @@ function catatLog(aksi, judul, kelas) {
       document.getElementById("modalNama").classList.remove("aktif");
       catatLog("Kunjungan", "-", "-");
     }
-    }
 
-    function simpanIdentitas() {
-      const nama = document.getElementById("inputNamaPengunjung").value.trim();
-      const peran = document.getElementById("inputPeranPengunjung").value;
-      const kelas = peran === "Guru"
-        ? "Guru"
-        : document.getElementById("inputKelasPengunjung").value.trim();
-
-      if (!nama || !peran) {
-        alert("Harap isi Nama dan pilih Status (Guru/Siswa).");
-        return;
-      }
-      if (peran === "Siswa" && !kelas) {
-        alert("Harap isi Kelas Anda.");
-        return;
-      }
-
-      namaPengunjung = nama;
-      kelasPengunjung = peran === "Guru" ? "Guru" : `Siswa - ${kelas}`;
-      localStorage.setItem("nama_pengunjung", namaPengunjung);
-      localStorage.setItem("kelas_pengunjung", kelasPengunjung);
-      document.getElementById("modalNama").classList.remove("aktif");
-      catatLog("Kunjungan", "-", "-");
-    }    function ekstrakIdDrive(url) {
+      function ekstrakIdDrive(url) {
       if (!url) return "";
       const match1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
       if (match1) return match1[1];
