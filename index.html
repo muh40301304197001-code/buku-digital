@@ -350,6 +350,13 @@ border: none;
   font-weight: 600;
   cursor: pointer;
 }
+    .modal-nama { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 1500; align-items: center; justify-content: center; padding: 16px; }
+.modal-nama.aktif { display: flex; }
+.kotak-nama { background: #fff; padding: 24px; border-radius: 14px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+.kotak-nama h3 { color: var(--hijau-gelap); margin-bottom: 6px; font-size: 1.2rem; }
+.kotak-nama p { color: var(--abu); font-size: 0.88rem; margin-bottom: 14px; }
+.kotak-nama input { margin-bottom: 12px; }
+.btn-masuk { width: 100%; background: var(--hijau-nu); color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -386,7 +393,15 @@ border: none;
       </div>
     </div>
     <iframe id="framePdf" src="" allow="autoplay"></iframe>
-
+<div id="modalNama" class="modal-nama">
+  <div class="kotak-nama">
+    <h3>Selamat Datang!</h3>
+    <p>Silakan isi identitas singkat sebelum membaca buku.</p>
+    <input type="text" id="inputNamaPengunjung" placeholder="Nama lengkap Anda..." required />
+    <input type="text" id="inputKelasPengunjung" placeholder="Kelas (Contoh: Kelas 7A / Guru)" required />
+    <button class="btn-masuk" onclick="simpanIdentitas()">Masuk Perpustakaan</button>
+  </div>
+</div>
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjZ17aALqx-5qcoIXijQpWQD7L33jjk1hj-dc8BnF9URAQDt3iXw8abbcVETr6mNMxbuJyzHpoAKIe/pub?output=csv";
     let semuaBuku = [];
@@ -657,7 +672,11 @@ history.pushState({ modalTerbuka: true }, "");
     document.getElementById("filterKategori").addEventListener("change", saringBuku);
     document.getElementById("filterKelas").addEventListener("change", saringBuku);
     muatData();
-catatLog("Kunjungan", "-", "-");
+if (!namaPengunjung || !kelasPengunjung) {
+  document.getElementById("modalNama").classList.add("aktif");
+} else {
+  catatLog("Kunjungan", "-", "-");
+}
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
     }
