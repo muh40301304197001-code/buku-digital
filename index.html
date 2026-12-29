@@ -784,6 +784,7 @@ async function tampilkanBuku(data) {
   const wadah = document.getElementById("daftarBuku");
   const status = document.getElementById("status");
   const daftarOffline = await ambilSemuaIdOffline();
+  wadah.innerHTML = "";
       if (data.length === 0) {
         status.style.display = "block";
         status.textContent = "Buku tidak ditemukan.";
