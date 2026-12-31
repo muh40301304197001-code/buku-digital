@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pojok Latihan Soal - LP Maarif NU Silanggaya</title>
+  <meta name="theme-color" content="#0b6e4f" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="latihan.css" />
+</head>
+<body>
+  <header class="header-latihan">
+    <a href="index.html" class="btn-kembali">&larr; Kembali ke Katalog</a>
+    <h1>Pojok Latihan Soal & Kuis</h1>
+    <p>Pilih latihan sesuai jenjang untuk persiapan PTS, PAS, dan Ujian Madrasah.</p>
+  </header>
+
+  <main class="container">
+    <nav class="filter-jenjang" id="filter-jenjang">
+      <button class="btn-jenjang aktif" data-jenjang="semua">Semua</button>
+      <button class="btn-jenjang" data-jenjang="MI">MI</button>
+      <button class="btn-jenjang" data-jenjang="MTs">MTs</button>
+      <button class="btn-jenjang" data-jenjang="MA">MA</button>
+    </nav>
+
+    <section class="grid-latihan" id="daftar-latihan"></section>
+  </main>
+
+  <div class="modal-overlay tersembunyi" id="modal-kuis">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="kuis-judul">Judul Kuis</h2>
+        <button id="btn-tutup-kuis" class="btn-tutup" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="kuis-konten"></div>
+    </div>
+  </div>
+
+  <script src="latihan.js"></script>
+</body>
+</html>
