@@ -13,16 +13,6 @@ const kuisJudul = document.getElementById("kuis-judul");
 const kuisKonten = document.getElementById("kuis-konten");
 const btnTutupKuis = document.getElementById("btn-tutup-kuis");
 
-let kuisAktif = [];
-let indeksSoal = 0;
-let skor = 0;
-let idKuisAktif = "";
-let judulKuisAktif = "";
-let namaSiswa = "";
-let kelasSiswa = "";
-let kelasKodeSiswa = "";
-let filterAktif = "semua";
-
 function bersihkanTeks(nilai) {
   return String(nilai ?? "").replace(/\s+/g, " ").trim();
 }
@@ -34,6 +24,74 @@ function normalisasiKelas(nilai) {
   const angka = parseInt(cocok[0], 10);
   if (angka >= 1 && angka <= 12) return String(angka);
   return "";
+}
+
+function tentukanJenjangDariKelas(teksKelas) {
+  const teks = bersihkanTeks(teksKelas).toUpperCase();
+  const angka = normalisasiKelas(teks);
+  if (angka) {
+    const n = parseInt(angka, 10);
+    if (n >= 1 && n <= 6) return "MI";
+    if (n >= 7 && n <= 9) return "MTs";
+    if (n >= 10 && n <= 12) return "MA";
+  }
+  if (/\bMI\b/.test(teks)) return "MI";
+  if (/\bMTS\b/.test(teks)) return "MTs";
+  if (/\bMA\b/.test(teks)) return "MA";
+  return "";
+}
+
+function ambilRentangKelas(jenjang) {
+  const j = bersihkanTeks(jenjang).toLowerCase();
+  if (j === "mi") return { min: 1, max: 6, label: "MI" };
+  if (j === "mts") return { min: 7, max: 9, label: "MTs" };
+  if (j === "ma") return { min: 10, max: 12, label: "MA" };
+  return { min: 1, max: 12, label: "Semua" };
+}
+
+function kelasDalamRentang(kodeKelas, rentang) {
+  const n = Number(kodeKelas);
+  return Number.isInteger(n) && n >= rentang.min && n <= rentang.max;
+}
+
+const sesiAktif = sessionStorage.getItem("sesi_latihan_aktif") === "1";
+const peranLogin = bersihkanTeks(localStorage.getItem("peran_pengunjung") || "");
+const namaLogin = bersihkanTeks(localStorage.getItem("nama_pengunjung") || "");
+const kelasAsliLogin = bersihkanTeks(localStorage.getItem("kelas_asli_pengunjung") || "");
+const jenjangTersimpan = bersihkanTeks(localStorage.getItem("jenjang_pengunjung") || "");
+const isGuru = peranLogin.toLowerCase() === "guru";
+const isSiswa = peranLogin.toLowerCase() === "siswa";
+const jenjangSiswa = isSiswa
+  ? (tentukanJenjangDariKelas(jenjangTersimpan) || tentukanJenjangDariKelas(kelasAsliLogin))
+  : "";
+const rentangKelasAktif = isSiswa
+  ? ambilRentangKelas(jenjangSiswa)
+  : { min: 1, max: 12, label: "Semua" };
+const aksesValid = sesiAktif && Boolean(namaLogin) && (isGuru || (isSiswa && Boolean(jenjangSiswa)));
+
+let kuisAktif = [];
+let indeksSoal = 0;
+let skor = 0;
+let idKuisAktif = "";
+let judulKuisAktif = "";
+let namaSiswa = isSiswa ? namaLogin : "";
+let kelasKodeSiswa = isSiswa ? normalisasiKelas(kelasAsliLogin) : "";
+if (kelasKodeSiswa && !kelasDalamRentang(kelasKodeSiswa, rentangKelasAktif)) {
+  kelasKodeSiswa = "";
+}
+let kelasSiswa = kelasKodeSiswa ? `Kelas ${kelasKodeSiswa}` : "";
+let filterAktif = isSiswa ? jenjangSiswa : "semua";
+
+function terapkanAksesFilterJenjang() {
+  if (!isSiswa) return;
+  filterButtons.forEach((btn) => {
+    const target = bersihkanTeks(btn.dataset.jenjang).toLowerCase();
+    const cocok = target === jenjangSiswa.toLowerCase();
+    btn.classList.toggle("aktif", cocok);
+    btn.style.display = cocok ? "" : "none";
+    btn.disabled = !cocok;
+  });
+  filterAktif = jenjangSiswa;
 }
 
 function normalisasiDaftarSiswa(hasil) {
@@ -124,7 +182,6 @@ function normalisasiDaftarSiswa(hasil) {
     const key = String(k);
     data[key] = Array.from(mapSet[key]).sort((a, b) => a.localeCompare(b, "id", { sensitivity: "base" }));
   }
-
   return { data, total: hitungTotal() };
 }
 
@@ -209,11 +266,14 @@ function labelTipe(tipe) {
 }
 
 function renderLatihan(filterJenjang = "semua") {
-  filterAktif = filterJenjang;
+  const filterDipakai = isSiswa ? jenjangSiswa : filterJenjang;
+  filterAktif = filterDipakai;
   daftarLatihanEl.innerHTML = "";
-  const hasil = filterJenjang === "semua"
+  const hasil = bersihkanTeks(filterDipakai).toLowerCase() === "semua"
     ? latihanData
-    : latihanData.filter((item) => (item.jenjang || "").toLowerCase() === filterJenjang.toLowerCase());
+    : latihanData.filter(
+        (item) => bersihkanTeks(item.jenjang).toLowerCase() === bersihkanTeks(filterDipakai).toLowerCase()
+      );
 
   if (hasil.length === 0) {
     const pesan = document.createElement("p");
@@ -277,6 +337,7 @@ function renderLatihan(filterJenjang = "semua") {
     daftarLatihanEl.appendChild(kartu);
   });
 }
+
 function isiOpsiNama(selectNama, kodeKelas, namaSebelumnya = "") {
   selectNama.innerHTML = "";
   const optDefault = document.createElement("option");
@@ -296,7 +357,7 @@ function isiOpsiNama(selectNama, kodeKelas, namaSebelumnya = "") {
     return;
   }
 
-  if (!kodeKelas) {
+  if (!kodeKelas || !kelasDalamRentang(kodeKelas, rentangKelasAktif)) {
     optDefault.textContent = "-- Pilih Kelas Terlebih Dahulu --";
     selectNama.appendChild(optDefault);
     selectNama.disabled = true;
@@ -313,17 +374,21 @@ function isiOpsiNama(selectNama, kodeKelas, namaSebelumnya = "") {
 
   optDefault.textContent = "-- Pilih Nama Siswa --";
   selectNama.appendChild(optDefault);
-
   daftarNama.forEach((nama) => {
     const opt = document.createElement("option");
     opt.value = nama;
     opt.textContent = nama;
     selectNama.appendChild(opt);
   });
-
   selectNama.disabled = false;
-  if (namaSebelumnya && daftarNama.includes(namaSebelumnya)) {
-    selectNama.value = namaSebelumnya;
+
+  if (namaSebelumnya) {
+    const cocokNama = daftarNama.find(
+      (n) => n.toLowerCase() === bersihkanTeks(namaSebelumnya).toLowerCase()
+    );
+    if (cocokNama) {
+      selectNama.value = cocokNama;
+    }
   }
 }
 
@@ -332,7 +397,8 @@ function perbaruiStatusTombolMulai(selectKelas, selectNama, btnMulai) {
 }
 
 function isiDropdownKelasDanNama(selectKelas, selectNama, infoEl, btnMuatUlang, btnMulai, izinkanPulih) {
-  const kelasSebelumnya = izinkanPulih ? kelasKodeSiswa : selectKelas.value;
+  const kelasSebelumnyaRaw = izinkanPulih ? kelasKodeSiswa : selectKelas.value;
+  const kelasSebelumnya = kelasDalamRentang(kelasSebelumnyaRaw, rentangKelasAktif) ? kelasSebelumnyaRaw : "";
   const namaSebelumnya = izinkanPulih ? namaSiswa : selectNama.value;
 
   selectKelas.innerHTML = "";
@@ -340,22 +406,22 @@ function isiDropdownKelasDanNama(selectKelas, selectNama, infoEl, btnMuatUlang, 
   optKelasDefault.value = "";
   optKelasDefault.textContent = statusDaftarSiswa === "memuat"
     ? "Memuat daftar kelas..."
-    : "-- Pilih Kelas (1 - 12) --";
+    : isSiswa
+      ? `-- Pilih Kelas ${rentangKelasAktif.label} (${rentangKelasAktif.min} - ${rentangKelasAktif.max}) --`
+      : "-- Pilih Kelas (1 - 12) --";
   selectKelas.appendChild(optKelasDefault);
 
-  for (let k = 1; k <= 12; k++) {
+  for (let k = rentangKelasAktif.min; k <= rentangKelasAktif.max; k++) {
     const kode = String(k);
     const opt = document.createElement("option");
     opt.value = kode;
     const jumlah = (siswaPerKelas[kode] || []).length;
-    opt.textContent = statusDaftarSiswa === "siap"
-      ? `Kelas ${kode} (${jumlah} siswa)`
-      : `Kelas ${kode}`;
+    opt.textContent = statusDaftarSiswa === "siap" ? `Kelas ${kode} (${jumlah} siswa)` : `Kelas ${kode}`;
     selectKelas.appendChild(opt);
   }
 
   selectKelas.disabled = statusDaftarSiswa !== "siap";
-  if (statusDaftarSiswa === "siap" && kelasSebelumnya && Number(kelasSebelumnya) >= 1 && Number(kelasSebelumnya) <= 12) {
+  if (statusDaftarSiswa === "siap" && kelasSebelumnya) {
     selectKelas.value = kelasSebelumnya;
   }
 
@@ -455,6 +521,7 @@ function bukaFormIdentitas(id, judul) {
     const kodeKelas = selectKelas.value;
     const namaDipilih = selectNama.value;
     if (!kodeKelas || !namaDipilih) return;
+    if (!kelasDalamRentang(kodeKelas, rentangKelasAktif)) return;
     kelasKodeSiswa = kodeKelas;
     kelasSiswa = `Kelas ${kodeKelas}`;
     namaSiswa = namaDipilih;
@@ -494,7 +561,6 @@ function renderSoal() {
   const btnLanjut = document.createElement("button");
   btnLanjut.className = "btn-aksi btn-lanjut tersembunyi";
   btnLanjut.textContent = indeksSoal === kuisAktif.length - 1 ? "Lihat & Simpan Skor" : "Soal Berikutnya";
-
   btnLanjut.addEventListener("click", () => {
     indeksSoal++;
     if (indeksSoal < kuisAktif.length) {
@@ -511,7 +577,6 @@ function renderSoal() {
     tombol.addEventListener("click", () => {
       const semuaTombol = opsiList.querySelectorAll(".btn-opsi");
       semuaTombol.forEach((t) => { t.disabled = true; });
-
       if (idx === data.jawaban) {
         tombol.classList.add("benar");
         skor++;
@@ -519,7 +584,6 @@ function renderSoal() {
         tombol.classList.add("salah");
         semuaTombol[data.jawaban].classList.add("benar");
       }
-
       if (data.pembahasan) {
         pembahasan.classList.remove("tersembunyi");
       }
@@ -601,6 +665,11 @@ function tutupModal() {
 
 filterButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
+    if (isSiswa) {
+      terapkanAksesFilterJenjang();
+      renderLatihan(jenjangSiswa);
+      return;
+    }
     filterButtons.forEach((b) => b.classList.remove("aktif"));
     btn.classList.add("aktif");
     renderLatihan(btn.dataset.jenjang);
@@ -612,4 +681,9 @@ modalKuis.addEventListener("click", (event) => {
   if (event.target === modalKuis) tutupModal();
 });
 
-muatDataDariSheet();
+if (!aksesValid) {
+  window.location.replace("index.html");
+} else {
+  terapkanAksesFilterJenjang();
+  muatDataDariSheet();
+}
