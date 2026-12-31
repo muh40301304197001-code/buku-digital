@@ -192,9 +192,20 @@ async function muatDataDariSheet() {
 }
 
 function labelTipe(tipe) {
-  if (tipe === "kuis") return { teks: "Kuis Interaktif", kelas: "badge-kuis" };
-  if (tipe === "pdf") return { teks: "PDF", kelas: "badge-pdf" };
-  return { teks: "Google Form", kelas: "badge-form" };
+  const t = bersihkanTeks(tipe).toLowerCase();
+  if (t === "kuis") {
+    return { teks: "Kuis Interaktif", kelas: "badge-kuis", tombol: "Mulai Kuis", kelasTombol: "" };
+  }
+  if (t === "pdf") {
+    return { teks: "PDF", kelas: "badge-pdf", tombol: "Buka PDF", kelasTombol: "" };
+  }
+  if (t === "video") {
+    return { teks: "Video Pembelajaran", kelas: "badge-video", tombol: "Tonton Video", kelasTombol: "btn-video" };
+  }
+  if (t === "interaktif") {
+    return { teks: "Media Interaktif", kelas: "badge-interaktif", tombol: "Buka Aktivitas", kelasTombol: "btn-interaktif" };
+  }
+  return { teks: "Google Form", kelas: "badge-form", tombol: "Buka Form", kelasTombol: "" };
 }
 
 function renderLatihan(filterJenjang = "semua") {
@@ -202,7 +213,7 @@ function renderLatihan(filterJenjang = "semua") {
   daftarLatihanEl.innerHTML = "";
   const hasil = filterJenjang === "semua"
     ? latihanData
-    : latihanData.filter((item) => item.jenjang.toLowerCase() === filterJenjang.toLowerCase());
+    : latihanData.filter((item) => (item.jenjang || "").toLowerCase() === filterJenjang.toLowerCase());
 
   if (hasil.length === 0) {
     const pesan = document.createElement("p");
@@ -216,7 +227,8 @@ function renderLatihan(filterJenjang = "semua") {
     const kartu = document.createElement("article");
     kartu.className = "kartu-latihan";
 
-    const infoTipe = labelTipe(item.tipe);
+    const tipeNormal = bersihkanTeks(item.tipe).toLowerCase();
+    const infoTipe = labelTipe(tipeNormal);
 
     const badgeBaris = document.createElement("div");
     badgeBaris.className = "badge-baris";
@@ -239,17 +251,21 @@ function renderLatihan(filterJenjang = "semua") {
 
     kartu.append(badgeBaris, judul, deskripsi);
 
-    if (item.tipe === "kuis") {
+    const tautanBersih = String(item.tautan ?? "").trim();
+
+    if (tipeNormal === "kuis") {
       const tombol = document.createElement("button");
       tombol.className = "btn-aksi";
-      tombol.textContent = "Mulai Kuis";
+      tombol.textContent = infoTipe.tombol;
       tombol.addEventListener("click", () => bukaFormIdentitas(item.id, item.judul));
       kartu.appendChild(tombol);
-    } else if (/^https?:\/\//i.test(item.tautan)) {
+    } else if (/^https?:\/\//i.test(tautanBersih)) {
       const tautan = document.createElement("a");
-      tautan.className = "btn-aksi";
-      tautan.href = item.tautan;
-      tautan.textContent = item.tipe === "pdf" ? "Buka PDF" : "Buka Form";
+      tautan.className = infoTipe.kelasTombol ? `btn-aksi ${infoTipe.kelasTombol}` : "btn-aksi";
+      tautan.href = tautanBersih;
+      tautan.target = "_blank";
+      tautan.rel = "noopener noreferrer";
+      tautan.textContent = infoTipe.tombol;
       kartu.appendChild(tautan);
     } else {
       const info = document.createElement("span");
@@ -261,7 +277,6 @@ function renderLatihan(filterJenjang = "semua") {
     daftarLatihanEl.appendChild(kartu);
   });
 }
-
 function isiOpsiNama(selectNama, kodeKelas, namaSebelumnya = "") {
   selectNama.innerHTML = "";
   const optDefault = document.createElement("option");
