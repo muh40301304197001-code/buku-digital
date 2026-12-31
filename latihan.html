@@ -7,6 +7,136 @@
   <meta name="theme-color" content="#0b6e4f" />
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="stylesheet" href="latihan.css" />
+  <style>
+  .panel-filter-latihan {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin: 14px 0 20px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+
+  .grid-dropdown-latihan {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .grup-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .grup-filter label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .grup-filter select,
+  .grup-filter input[type="search"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    background-color: #ffffff;
+    color: #1e293b;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .grup-filter select {
+    cursor: pointer;
+  }
+
+  .grup-filter select:focus,
+  .grup-filter input[type="search"]:focus {
+    outline: none;
+    border-color: #0b6e4f;
+    box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.14);
+  }
+
+  .grup-filter select:disabled {
+    background-color: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+  .input-cari-wrap {
+    position: relative;
+  }
+
+  .input-cari-wrap input[type="search"] {
+    padding-right: 36px;
+  }
+
+  .ikon-cari {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    pointer-events: none;
+    display: flex;
+  }
+
+  .baris-info-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .info-jumlah-latihan {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #0b6e4f;
+    font-weight: 500;
+  }
+
+  .btn-reset-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-reset-filter:hover {
+    background-color: #e2e8f0;
+  }
+
+  .btn-reset-filter.tersembunyi {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .grid-dropdown-latihan {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .grid-dropdown-latihan {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
 </head>
 <body>
   <header class="header-latihan">
@@ -23,6 +153,52 @@
       <button class="btn-jenjang" data-jenjang="MA">MA</button>
     </nav>
 
+    <section class="panel-filter-latihan" aria-label="Filter latihan soal">
+  <div class="grid-dropdown-latihan">
+    <div class="grup-filter">
+      <label for="filter-kelas">Kelas</label>
+      <select id="filter-kelas">
+        <option value="semua">Semua Kelas</option>
+      </select>
+    </div>
+
+    <div class="grup-filter">
+      <label for="filter-mapel">Mata Pelajaran</label>
+      <select id="filter-mapel">
+        <option value="semua">Semua Mata Pelajaran</option>
+      </select>
+    </div>
+
+    <div class="grup-filter">
+      <label for="filter-bab">Bab / Topik</label>
+      <select id="filter-bab" disabled>
+        <option value="semua">-- Pilih Mapel Dahulu --</option>
+      </select>
+    </div>
+
+    <div class="grup-filter">
+      <label for="cari-latihan">Cari Cepat</label>
+      <div class="input-cari-wrap">
+        <input
+          type="search"
+          id="cari-latihan"
+          placeholder="Ketik topik, bab, atau mapel..."
+        />
+        <span class="ikon-cari" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="baris-info-filter">
+    <p id="info-jumlah-latihan" class="info-jumlah-latihan"></p>
+    <button type="button" id="btn-reset-filter" class="btn-reset-filter tersembunyi">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+      Reset Filter
+    </button>
+  </div>
+</section>
     <section class="grid-latihan" id="daftar-latihan"></section>
   </main>
 
