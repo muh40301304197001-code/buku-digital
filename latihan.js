@@ -8,6 +8,12 @@ let pesanDaftarSiswa = "Memuat daftar kelas dan siswa...";
 
 const daftarLatihanEl = document.getElementById("daftar-latihan");
 const filterButtons = document.querySelectorAll(".btn-jenjang");
+const selectFilterKelas = document.getElementById("filter-kelas");
+const selectFilterMapel = document.getElementById("filter-mapel");
+const selectFilterBab = document.getElementById("filter-bab");
+const inputCariLatihan = document.getElementById("cari-latihan");
+const btnResetFilter = document.getElementById("btn-reset-filter");
+const infoJumlahLatihan = document.getElementById("info-jumlah-latihan");
 const modalKuis = document.getElementById("modal-kuis");
 const kuisJudul = document.getElementById("kuis-judul");
 const kuisKonten = document.getElementById("kuis-konten");
@@ -24,6 +30,62 @@ function normalisasiKelas(nilai) {
   const angka = parseInt(cocok[0], 10);
   if (angka >= 1 && angka <= 12) return String(angka);
   return "";
+}
+
+function konversiNomorUrut(teks) {
+  const s = bersihkanTeks(teks).toUpperCase();
+  if (/^\d+$/.test(s)) return parseInt(s, 10);
+  const petaRomawi = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+  let total = 0;
+  for (let i = 0; i < s.length; i++) {
+    const nilai = petaRomawi[s[i]] || 0;
+    const berikutnya = petaRomawi[s[i + 1]] || 0;
+    total += nilai < berikutnya ? -nilai : nilai;
+  }
+  return total > 0 ? total : 999;
+}
+
+function ekstrakInfoMapelBab(item) {
+  const judul = bersihkanTeks(item.judul);
+  const mapelManual = bersihkanTeks(item.mapel || item.mata_pelajaran || "");
+  const polaBab = /^(.*?)\s+(?:(Bab|Unit|Tema|Modul|Pelajaran|Pertemuan)\s+([IVXLCDM]+|\d+)\s*(?:[:\-–]\s*(.*))?)$/i;
+  const cocok = judul.match(polaBab);
+
+  if (cocok) {
+    const mapel = mapelManual || bersihkanTeks(cocok[1]) || "Paket Umum / Lainnya";
+    const jenisBagian = bersihkanTeks(cocok[2]);
+    const nomorBagian = bersihkanTeks(cocok[3]).toUpperCase();
+    const topik = bersihkanTeks(cocok[4]);
+    const labelBab = topik
+      ? `${jenisBagian} ${nomorBagian}: ${topik}`
+      : `${jenisBagian} ${nomorBagian}`;
+    return {
+      mapel,
+      mapelKey: mapel.toLowerCase(),
+      labelBab,
+      nomorUrut: konversiNomorUrut(nomorBagian)
+    };
+  }
+
+  const indeksTitikDua = judul.indexOf(":");
+  if (indeksTitikDua > 0) {
+    const mapel = mapelManual || bersihkanTeks(judul.slice(0, indeksTitikDua)) || "Paket Umum / Lainnya";
+    const labelBab = bersihkanTeks(judul.slice(indeksTitikDua + 1)) || judul;
+    return {
+      mapel,
+      mapelKey: mapel.toLowerCase(),
+      labelBab,
+      nomorUrut: 999
+    };
+  }
+
+  const mapel = mapelManual || "Paket Umum / Lainnya";
+  return {
+    mapel,
+    mapelKey: mapel.toLowerCase(),
+    labelBab: judul || bersihkanTeks(item.id),
+    nomorUrut: 999
+  };
 }
 
 function tentukanJenjangDariKelas(teksKelas) {
@@ -81,6 +143,10 @@ if (kelasKodeSiswa && !kelasDalamRentang(kelasKodeSiswa, rentangKelasAktif)) {
 }
 let kelasSiswa = kelasKodeSiswa ? `Kelas ${kelasKodeSiswa}` : "";
 let filterAktif = isSiswa ? jenjangSiswa : "semua";
+let filterKelasAktif = "semua";
+let filterMapelAktif = "semua";
+let filterBabAktif = "semua";
+let kataKunciCari = "";
 
 function terapkanAksesFilterJenjang() {
   if (!isSiswa) return;
@@ -92,6 +158,135 @@ function terapkanAksesFilterJenjang() {
     btn.disabled = !cocok;
   });
   filterAktif = jenjangSiswa;
+}
+
+function ambilRentangFilterSaatIni() {
+  if (isSiswa) return rentangKelasAktif;
+  return ambilRentangKelas(filterAktif);
+}
+
+function perbaruiDropdownKelas(hasilJenjang) {
+  if (!selectFilterKelas) return;
+  const rentang = ambilRentangFilterSaatIni();
+
+  if (filterKelasAktif !== "semua" && !kelasDalamRentang(filterKelasAktif, rentang)) {
+    filterKelasAktif = "semua";
+  }
+
+  const jumlahPerKelas = {};
+  hasilJenjang.forEach((item) => {
+    const kode = normalisasiKelas(item.kelas);
+    if (!kode) return;
+    jumlahPerKelas[kode] = (jumlahPerKelas[kode] || 0) + 1;
+  });
+
+  selectFilterKelas.innerHTML = "";
+  const optSemua = document.createElement("option");
+  optSemua.value = "semua";
+  optSemua.textContent = rentang.label === "Semua"
+    ? "Semua Kelas (1 - 12)"
+    : `Semua Kelas ${rentang.label} (${rentang.min} - ${rentang.max})`;
+  selectFilterKelas.appendChild(optSemua);
+
+  for (let k = rentang.min; k <= rentang.max; k++) {
+    const kode = String(k);
+    const opt = document.createElement("option");
+    opt.value = kode;
+    const jumlah = jumlahPerKelas[kode] || 0;
+    opt.textContent = jumlah > 0 ? `Kelas ${kode} (${jumlah} latihan)` : `Kelas ${kode}`;
+    selectFilterKelas.appendChild(opt);
+  }
+
+  selectFilterKelas.value = filterKelasAktif;
+}
+
+function perbaruiDropdownMapel(hasilKelas) {
+  if (!selectFilterMapel) return;
+
+  const petaMapel = new Map();
+  hasilKelas.forEach((item) => {
+    const info = ekstrakInfoMapelBab(item);
+    if (!petaMapel.has(info.mapelKey)) {
+      petaMapel.set(info.mapelKey, { label: info.mapel, jumlah: 0 });
+    }
+    petaMapel.get(info.mapelKey).jumlah += 1;
+  });
+
+  if (filterMapelAktif !== "semua" && !petaMapel.has(filterMapelAktif)) {
+    filterMapelAktif = "semua";
+    filterBabAktif = "semua";
+  }
+
+  const daftarMapel = Array.from(petaMapel.entries()).sort((a, b) => {
+    const keyLainnya = "paket umum / lainnya";
+    if (a[0] === keyLainnya && b[0] !== keyLainnya) return 1;
+    if (b[0] === keyLainnya && a[0] !== keyLainnya) return -1;
+    return a[1].label.localeCompare(b[1].label, "id", { sensitivity: "base" });
+  });
+
+  selectFilterMapel.innerHTML = "";
+  const optSemua = document.createElement("option");
+  optSemua.value = "semua";
+  optSemua.textContent = daftarMapel.length > 0
+    ? `Semua Mata Pelajaran (${daftarMapel.length})`
+    : "Belum ada mata pelajaran";
+  selectFilterMapel.appendChild(optSemua);
+
+  daftarMapel.forEach(([key, data]) => {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = `${data.label} (${data.jumlah})`;
+    selectFilterMapel.appendChild(opt);
+  });
+
+  selectFilterMapel.disabled = daftarMapel.length === 0;
+  selectFilterMapel.value = filterMapelAktif;
+}
+
+function perbaruiDropdownBab(hasilMapel) {
+  if (!selectFilterBab) return;
+  selectFilterBab.innerHTML = "";
+
+  if (filterMapelAktif === "semua") {
+    filterBabAktif = "semua";
+    const opt = document.createElement("option");
+    opt.value = "semua";
+    opt.textContent = "-- Pilih Mapel Dahulu --";
+    selectFilterBab.appendChild(opt);
+    selectFilterBab.disabled = true;
+    selectFilterBab.value = "semua";
+    return;
+  }
+
+  const daftarBab = hasilMapel
+    .map((item) => ({
+      id: bersihkanTeks(item.id),
+      ...ekstrakInfoMapelBab(item)
+    }))
+    .sort((a, b) => {
+      if (a.nomorUrut !== b.nomorUrut) return a.nomorUrut - b.nomorUrut;
+      return a.labelBab.localeCompare(b.labelBab, "id", { sensitivity: "base" });
+    });
+
+  const valid = daftarBab.some((b) => b.id === filterBabAktif);
+  if (filterBabAktif !== "semua" && !valid) {
+    filterBabAktif = "semua";
+  }
+
+  const optSemua = document.createElement("option");
+  optSemua.value = "semua";
+  optSemua.textContent = `Semua Bab / Topik (${daftarBab.length})`;
+  selectFilterBab.appendChild(optSemua);
+
+  daftarBab.forEach((bab) => {
+    const opt = document.createElement("option");
+    opt.value = bab.id;
+    opt.textContent = bab.labelBab;
+    selectFilterBab.appendChild(opt);
+  });
+
+  selectFilterBab.disabled = daftarBab.length === 0;
+  selectFilterBab.value = filterBabAktif;
 }
 
 function normalisasiDaftarSiswa(hasil) {
@@ -227,6 +422,7 @@ async function muatDataDariSheet() {
   loading.className = "pesan-info";
   loading.textContent = "Memuat daftar latihan soal...";
   daftarLatihanEl.appendChild(loading);
+  if (infoJumlahLatihan) infoJumlahLatihan.textContent = "";
 
   muatDaftarSiswa();
 
@@ -265,20 +461,74 @@ function labelTipe(tipe) {
   return { teks: "Google Form", kelas: "badge-form", tombol: "Buka Form", kelasTombol: "" };
 }
 
-function renderLatihan(filterJenjang = "semua") {
+function renderLatihan(filterJenjang = filterAktif) {
   const filterDipakai = isSiswa ? jenjangSiswa : filterJenjang;
   filterAktif = filterDipakai;
-  daftarLatihanEl.innerHTML = "";
-  const hasil = bersihkanTeks(filterDipakai).toLowerCase() === "semua"
+
+  const hasilJenjang = bersihkanTeks(filterDipakai).toLowerCase() === "semua"
     ? latihanData
     : latihanData.filter(
         (item) => bersihkanTeks(item.jenjang).toLowerCase() === bersihkanTeks(filterDipakai).toLowerCase()
       );
 
+  perbaruiDropdownKelas(hasilJenjang);
+
+  const hasilKelas = filterKelasAktif === "semua"
+    ? hasilJenjang
+    : hasilJenjang.filter((item) => normalisasiKelas(item.kelas) === filterKelasAktif);
+
+  perbaruiDropdownMapel(hasilKelas);
+
+  const hasilMapel = filterMapelAktif === "semua"
+    ? hasilKelas
+    : hasilKelas.filter((item) => ekstrakInfoMapelBab(item).mapelKey === filterMapelAktif);
+
+  perbaruiDropdownBab(hasilMapel);
+
+  const hasilBab = filterBabAktif === "semua"
+    ? hasilMapel
+    : hasilMapel.filter((item) => bersihkanTeks(item.id) === filterBabAktif);
+
+  const daftarKata = kataKunciCari ? kataKunciCari.toLowerCase().split(" ").filter(Boolean) : [];
+  const hasil = daftarKata.length === 0
+    ? hasilBab
+    : hasilBab.filter((item) => {
+        const infoTipe = labelTipe(item.tipe);
+        const infoMapel = ekstrakInfoMapelBab(item);
+        const teksGabungan = bersihkanTeks(
+          `${item.judul} ${infoMapel.mapel} ${infoMapel.labelBab} ${item.deskripsi} ${item.jenjang} ${item.kelas} ${item.tipe} ${infoTipe.teks}`
+        ).toLowerCase();
+        return daftarKata.every((kata) => teksGabungan.includes(kata));
+      });
+
+  const adaFilterTambahan =
+    filterKelasAktif !== "semua" ||
+    filterMapelAktif !== "semua" ||
+    filterBabAktif !== "semua" ||
+    daftarKata.length > 0;
+
+  if (btnResetFilter) {
+    btnResetFilter.classList.toggle("tersembunyi", !adaFilterTambahan);
+  }
+
+  if (infoJumlahLatihan) {
+    if (hasilJenjang.length === 0) {
+      infoJumlahLatihan.textContent = "";
+    } else if (adaFilterTambahan) {
+      infoJumlahLatihan.textContent = `Menampilkan ${hasil.length} dari ${hasilJenjang.length} latihan soal`;
+    } else {
+      infoJumlahLatihan.textContent = `Menampilkan ${hasil.length} latihan soal`;
+    }
+  }
+
+  daftarLatihanEl.innerHTML = "";
+
   if (hasil.length === 0) {
     const pesan = document.createElement("p");
     pesan.className = "pesan-info";
-    pesan.textContent = "Belum ada latihan soal untuk jenjang ini.";
+    pesan.textContent = adaFilterTambahan
+      ? "Tidak ditemukan latihan soal yang cocok dengan pilihan filter atau kata kunci Anda."
+      : "Belum ada latihan soal untuk jenjang ini.";
     daftarLatihanEl.appendChild(pesan);
     return;
   }
@@ -676,6 +926,49 @@ filterButtons.forEach((btn) => {
   });
 });
 
+if (selectFilterKelas) {
+  selectFilterKelas.addEventListener("change", () => {
+    filterKelasAktif = selectFilterKelas.value || "semua";
+    renderLatihan(filterAktif);
+  });
+}
+
+if (selectFilterMapel) {
+  selectFilterMapel.addEventListener("change", () => {
+    filterMapelAktif = selectFilterMapel.value || "semua";
+    filterBabAktif = "semua";
+    renderLatihan(filterAktif);
+  });
+}
+
+if (selectFilterBab) {
+  selectFilterBab.addEventListener("change", () => {
+    filterBabAktif = selectFilterBab.value || "semua";
+    renderLatihan(filterAktif);
+  });
+}
+
+if (inputCariLatihan) {
+  inputCariLatihan.addEventListener("input", () => {
+    kataKunciCari = bersihkanTeks(inputCariLatihan.value);
+    renderLatihan(filterAktif);
+  });
+}
+
+if (btnResetFilter) {
+  btnResetFilter.addEventListener("click", () => {
+    filterKelasAktif = "semua";
+    filterMapelAktif = "semua";
+    filterBabAktif = "semua";
+    kataKunciCari = "";
+    if (selectFilterKelas) selectFilterKelas.value = "semua";
+    if (selectFilterMapel) selectFilterMapel.value = "semua";
+    if (selectFilterBab) selectFilterBab.value = "semua";
+    if (inputCariLatihan) inputCariLatihan.value = "";
+    renderLatihan(filterAktif);
+  });
+}
+
 btnTutupKuis.addEventListener("click", tutupModal);
 modalKuis.addEventListener("click", (event) => {
   if (event.target === modalKuis) tutupModal();
@@ -685,5 +978,8 @@ if (!aksesValid) {
   window.location.replace("index.html");
 } else {
   terapkanAksesFilterJenjang();
+  perbaruiDropdownKelas([]);
+  perbaruiDropdownMapel([]);
+  perbaruiDropdownBab([]);
   muatDataDariSheet();
 }
