@@ -2,6 +2,9 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjXksv3NIBZmuc
 
 let latihanData = [];
 let bankKuis = {};
+let siswaPerKelas = {};
+let statusDaftarSiswa = "memuat"; // "memuat" | "siap" | "kosong" | "gagal"
+let pesanDaftarSiswa = "Memuat daftar kelas dan siswa...";
 
 const daftarLatihanEl = document.getElementById("daftar-latihan");
 const filterButtons = document.querySelectorAll(".btn-jenjang");
@@ -17,7 +20,149 @@ let idKuisAktif = "";
 let judulKuisAktif = "";
 let namaSiswa = "";
 let kelasSiswa = "";
+let kelasKodeSiswa = "";
 let filterAktif = "semua";
+
+function bersihkanTeks(nilai) {
+  return String(nilai ?? "").replace(/\s+/g, " ").trim();
+}
+
+function normalisasiKelas(nilai) {
+  const teks = bersihkanTeks(nilai);
+  const cocok = teks.match(/\d+/);
+  if (!cocok) return "";
+  const angka = parseInt(cocok[0], 10);
+  if (angka >= 1 && angka <= 12) return String(angka);
+  return "";
+}
+
+function normalisasiDaftarSiswa(hasil) {
+  const mapSet = {};
+  for (let k = 1; k <= 12; k++) {
+    mapSet[String(k)] = new Set();
+  }
+
+  function hitungTotal() {
+    let total = 0;
+    for (let k = 1; k <= 12; k++) {
+      total += mapSet[String(k)].size;
+    }
+    return total;
+  }
+
+  function tambah(kelasInput, namaInput, peranInput) {
+    if (peranInput !== undefined && peranInput !== null) {
+      const peran = bersihkanTeks(peranInput).toLowerCase();
+      if (peran && peran !== "siswa") return;
+    }
+    const kelas = normalisasiKelas(kelasInput);
+    const nama = bersihkanTeks(namaInput);
+    if (!kelas || !nama) return;
+    mapSet[kelas].add(nama);
+  }
+
+  function prosesArray(arr) {
+    arr.forEach((item, index) => {
+      if (Array.isArray(item)) {
+        if (index === 0 && bersihkanTeks(item[0]).toLowerCase() === "peran") return;
+        tambah(item[2], item[1], item[0]);
+      } else if (item && typeof item === "object") {
+        const peran = item.peran ?? item.Peran ?? item.role ?? item.Role ?? null;
+        const nama = item.nama ?? item.Nama ?? item.nama_siswa ?? item.namaLengkap ?? item.name ?? "";
+        const kelas = item.kelas ?? item.Kelas ?? item.kelas_siswa ?? item.class ?? "";
+        tambah(kelas, nama, peran);
+      }
+    });
+  }
+
+  function prosesObjekPerKelas(obj) {
+    Object.entries(obj).forEach(([kunciKelas, daftar]) => {
+      if (!Array.isArray(daftar)) return;
+      daftar.forEach((item) => {
+        if (typeof item === "string" || typeof item === "number") {
+          tambah(kunciKelas, item, "siswa");
+        } else if (item && typeof item === "object") {
+          const peran = item.peran ?? item.Peran ?? item.role ?? item.Role ?? null;
+          const nama = item.nama ?? item.Nama ?? item.nama_siswa ?? item.namaLengkap ?? item.name ?? "";
+          tambah(kunciKelas, nama, peran);
+        }
+      });
+    });
+  }
+
+  if (Array.isArray(hasil)) {
+    prosesArray(hasil);
+  } else if (hasil && typeof hasil === "object") {
+    const kunciArray = ["siswa", "data", "daftarSiswa", "daftar_siswa", "items", "rows", "list", "users"];
+    for (const kunci of kunciArray) {
+      if (!(kunci in hasil)) continue;
+      if (Array.isArray(hasil[kunci])) {
+        prosesArray(hasil[kunci]);
+      } else if (hasil[kunci] && typeof hasil[kunci] === "object") {
+        prosesObjekPerKelas(hasil[kunci]);
+      }
+      if (hitungTotal() > 0) break;
+    }
+
+    if (hitungTotal() === 0) {
+      const kunciObjek = ["siswaPerKelas", "perKelas", "dataPerKelas", "byKelas", "kelas"];
+      for (const kunci of kunciObjek) {
+        if (hasil[kunci] && typeof hasil[kunci] === "object" && !Array.isArray(hasil[kunci])) {
+          prosesObjekPerKelas(hasil[kunci]);
+          if (hitungTotal() > 0) break;
+        }
+      }
+    }
+
+    if (hitungTotal() === 0) {
+      prosesObjekPerKelas(hasil);
+    }
+  }
+
+  const data = {};
+  for (let k = 1; k <= 12; k++) {
+    const key = String(k);
+    data[key] = Array.from(mapSet[key]).sort((a, b) => a.localeCompare(b, "id", { sensitivity: "base" }));
+  }
+
+  return { data, total: hitungTotal() };
+}
+
+async function muatDaftarSiswa() {
+  statusDaftarSiswa = "memuat";
+  pesanDaftarSiswa = "Memuat daftar kelas dan siswa dari Google Sheets...";
+  perbaruiDropdownJikaTerbuka();
+
+  try {
+    const response = await fetch(`${APPS_SCRIPT_URL}?aksi=daftar_siswa`);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const hasil = await response.json();
+    if (hasil && typeof hasil === "object" && "status" in hasil && hasil.status !== "ok") {
+      throw new Error(hasil.message || hasil.error || "Respon daftar siswa tidak valid");
+    }
+    if (hasil && typeof hasil === "object" && hasil.error) {
+      throw new Error(hasil.error);
+    }
+
+    const { data, total } = normalisasiDaftarSiswa(hasil);
+    siswaPerKelas = data;
+
+    if (total === 0) {
+      statusDaftarSiswa = "kosong";
+      pesanDaftarSiswa = "Daftar siswa belum terbaca dari server (?aksi=daftar_siswa). Pastikan tab Data_Pengguna berisi siswa Kelas 1–12 dan rute daftar_siswa aktif di Apps Script.";
+    } else {
+      statusDaftarSiswa = "siap";
+      pesanDaftarSiswa = "";
+    }
+  } catch (err) {
+    statusDaftarSiswa = "gagal";
+    pesanDaftarSiswa = "Gagal memuat daftar siswa. Periksa koneksi internet lalu tekan Muat Ulang Daftar Siswa.";
+  }
+
+  perbaruiDropdownJikaTerbuka();
+}
 
 async function muatDataDariSheet() {
   daftarLatihanEl.innerHTML = "";
@@ -25,6 +170,8 @@ async function muatDataDariSheet() {
   loading.className = "pesan-info";
   loading.textContent = "Memuat daftar latihan soal...";
   daftarLatihanEl.appendChild(loading);
+
+  muatDaftarSiswa();
 
   try {
     const response = await fetch(`${APPS_SCRIPT_URL}?aksi=latihan_soal`);
@@ -115,6 +262,115 @@ function renderLatihan(filterJenjang = "semua") {
   });
 }
 
+function isiOpsiNama(selectNama, kodeKelas, namaSebelumnya = "") {
+  selectNama.innerHTML = "";
+  const optDefault = document.createElement("option");
+  optDefault.value = "";
+
+  if (statusDaftarSiswa === "memuat") {
+    optDefault.textContent = "Memuat daftar siswa...";
+    selectNama.appendChild(optDefault);
+    selectNama.disabled = true;
+    return;
+  }
+
+  if (statusDaftarSiswa === "gagal" || statusDaftarSiswa === "kosong") {
+    optDefault.textContent = "Daftar siswa belum tersedia";
+    selectNama.appendChild(optDefault);
+    selectNama.disabled = true;
+    return;
+  }
+
+  if (!kodeKelas) {
+    optDefault.textContent = "-- Pilih Kelas Terlebih Dahulu --";
+    selectNama.appendChild(optDefault);
+    selectNama.disabled = true;
+    return;
+  }
+
+  const daftarNama = siswaPerKelas[kodeKelas] || [];
+  if (daftarNama.length === 0) {
+    optDefault.textContent = `Belum ada data siswa di Kelas ${kodeKelas}`;
+    selectNama.appendChild(optDefault);
+    selectNama.disabled = true;
+    return;
+  }
+
+  optDefault.textContent = "-- Pilih Nama Siswa --";
+  selectNama.appendChild(optDefault);
+
+  daftarNama.forEach((nama) => {
+    const opt = document.createElement("option");
+    opt.value = nama;
+    opt.textContent = nama;
+    selectNama.appendChild(opt);
+  });
+
+  selectNama.disabled = false;
+  if (namaSebelumnya && daftarNama.includes(namaSebelumnya)) {
+    selectNama.value = namaSebelumnya;
+  }
+}
+
+function perbaruiStatusTombolMulai(selectKelas, selectNama, btnMulai) {
+  btnMulai.disabled = statusDaftarSiswa !== "siap" || !selectKelas.value || !selectNama.value;
+}
+
+function isiDropdownKelasDanNama(selectKelas, selectNama, infoEl, btnMuatUlang, btnMulai, izinkanPulih) {
+  const kelasSebelumnya = izinkanPulih ? kelasKodeSiswa : selectKelas.value;
+  const namaSebelumnya = izinkanPulih ? namaSiswa : selectNama.value;
+
+  selectKelas.innerHTML = "";
+  const optKelasDefault = document.createElement("option");
+  optKelasDefault.value = "";
+  optKelasDefault.textContent = statusDaftarSiswa === "memuat"
+    ? "Memuat daftar kelas..."
+    : "-- Pilih Kelas (1 - 12) --";
+  selectKelas.appendChild(optKelasDefault);
+
+  for (let k = 1; k <= 12; k++) {
+    const kode = String(k);
+    const opt = document.createElement("option");
+    opt.value = kode;
+    const jumlah = (siswaPerKelas[kode] || []).length;
+    opt.textContent = statusDaftarSiswa === "siap"
+      ? `Kelas ${kode} (${jumlah} siswa)`
+      : `Kelas ${kode}`;
+    selectKelas.appendChild(opt);
+  }
+
+  selectKelas.disabled = statusDaftarSiswa !== "siap";
+  if (statusDaftarSiswa === "siap" && kelasSebelumnya && Number(kelasSebelumnya) >= 1 && Number(kelasSebelumnya) <= 12) {
+    selectKelas.value = kelasSebelumnya;
+  }
+
+  isiOpsiNama(selectNama, selectKelas.value, namaSebelumnya);
+
+  if (pesanDaftarSiswa) {
+    infoEl.textContent = pesanDaftarSiswa;
+    infoEl.classList.remove("tersembunyi");
+    infoEl.classList.toggle("gagal", statusDaftarSiswa === "gagal" || statusDaftarSiswa === "kosong");
+  } else {
+    infoEl.textContent = "";
+    infoEl.classList.add("tersembunyi");
+    infoEl.classList.remove("gagal");
+  }
+
+  btnMuatUlang.classList.toggle("tersembunyi", statusDaftarSiswa !== "gagal" && statusDaftarSiswa !== "kosong");
+  perbaruiStatusTombolMulai(selectKelas, selectNama, btnMulai);
+}
+
+function perbaruiDropdownJikaTerbuka() {
+  if (modalKuis.classList.contains("tersembunyi")) return;
+  const selectKelas = document.getElementById("select-kelas-siswa");
+  const selectNama = document.getElementById("select-nama-siswa");
+  const infoEl = document.getElementById("info-daftar-siswa");
+  const btnMuatUlang = document.getElementById("btn-muat-ulang-siswa");
+  const btnMulai = document.getElementById("btn-mulai-kuis");
+  if (!selectKelas || !selectNama || !infoEl || !btnMuatUlang || !btnMulai) return;
+  isiDropdownKelasDanNama(selectKelas, selectNama, infoEl, btnMuatUlang, btnMulai, false);
+}
+
 function bukaFormIdentitas(id, judul) {
   const soalList = bankKuis[id];
   idKuisAktif = id;
@@ -134,37 +390,64 @@ function bukaFormIdentitas(id, judul) {
   const form = document.createElement("form");
   form.className = "form-identitas";
 
-  const labelNama = document.createElement("label");
-  labelNama.textContent = "Nama Lengkap Siswa";
-  const inputNama = document.createElement("input");
-  inputNama.type = "text";
-  inputNama.required = true;
-  inputNama.placeholder = "Contoh: Ahmad Fauzi";
-  inputNama.value = namaSiswa;
-
   const labelKelas = document.createElement("label");
-  labelKelas.textContent = "Kelas / Madrasah";
-  const inputKelas = document.createElement("input");
-  inputKelas.type = "text";
-  inputKelas.required = true;
-  inputKelas.placeholder = "Contoh: 7A MTs Maarif";
-  inputKelas.value = kelasSiswa;
+  labelKelas.setAttribute("for", "select-kelas-siswa");
+  labelKelas.textContent = "Kelas";
+
+  const selectKelas = document.createElement("select");
+  selectKelas.id = "select-kelas-siswa";
+  selectKelas.required = true;
+
+  const labelNama = document.createElement("label");
+  labelNama.setAttribute("for", "select-nama-siswa");
+  labelNama.textContent = "Nama Lengkap Siswa";
+
+  const selectNama = document.createElement("select");
+  selectNama.id = "select-nama-siswa";
+  selectNama.required = true;
+  selectNama.disabled = true;
+
+  const infoEl = document.createElement("p");
+  infoEl.id = "info-daftar-siswa";
+  infoEl.className = "info-daftar-siswa tersembunyi";
+
+  const btnMuatUlang = document.createElement("button");
+  btnMuatUlang.type = "button";
+  btnMuatUlang.id = "btn-muat-ulang-siswa";
+  btnMuatUlang.className = "btn-muat-ulang-siswa tersembunyi";
+  btnMuatUlang.textContent = "Muat Ulang Daftar Siswa";
+  btnMuatUlang.addEventListener("click", () => muatDaftarSiswa());
 
   const btnMulai = document.createElement("button");
   btnMulai.type = "submit";
+  btnMulai.id = "btn-mulai-kuis";
   btnMulai.className = "btn-aksi btn-lanjut";
   btnMulai.textContent = "Mulai Mengerjakan";
+  btnMulai.disabled = true;
 
-  form.append(labelNama, inputNama, labelKelas, inputKelas, btnMulai);
+  selectKelas.addEventListener("change", () => {
+    isiOpsiNama(selectNama, selectKelas.value, "");
+    perbaruiStatusTombolMulai(selectKelas, selectNama, btnMulai);
+  });
+
+  selectNama.addEventListener("change", () => {
+    perbaruiStatusTombolMulai(selectKelas, selectNama, btnMulai);
+  });
+
+  form.append(labelKelas, selectKelas, labelNama, selectNama, infoEl, btnMuatUlang, btnMulai);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    namaSiswa = inputNama.value.trim();
-    kelasSiswa = inputKelas.value.trim();
-    if (!namaSiswa || !kelasSiswa) return;
+    const kodeKelas = selectKelas.value;
+    const namaDipilih = selectNama.value;
+    if (!kodeKelas || !namaDipilih) return;
+    kelasKodeSiswa = kodeKelas;
+    kelasSiswa = `Kelas ${kodeKelas}`;
+    namaSiswa = namaDipilih;
     mulaiKuis(soalList);
   });
 
   kuisKonten.appendChild(form);
+  isiDropdownKelasDanNama(selectKelas, selectNama, infoEl, btnMuatUlang, btnMulai, true);
 }
 
 function mulaiKuis(soalList) {
