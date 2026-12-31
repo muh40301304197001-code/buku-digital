@@ -321,3 +321,34 @@ body {
 .btn-muat-ulang-siswa:hover {
   background-color: #ecfdf5;
 }
+
+/* Tambahan gaya badge dan tombol tipe video dan interaktif */
+.badge-video {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.btn-aksi.btn-video {
+  background-color: #b91c1c;
+  background-image: none;
+  color: #ffffff;
+}
+
+.btn-aksi.btn-video:hover {
+  background-color: #991b1b;
+}
+
+.badge-interaktif {
+  background-color: #ede9fe;
+  color: #6d28d9;
+}
+
+.btn-aksi.btn-interaktif {
+  background-color: #6d28d9;
+  background-image: none;
+  color: #ffffff;
+}
+
+.btn-aksi.btn-interaktif:hover {
+  background-color: #5b21b6;
+}
