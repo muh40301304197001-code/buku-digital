@@ -232,3 +232,37 @@ body {
   color: #0b6e4f;
   margin: 8px 0;
 }
+.form-identitas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-identitas label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1f2933;
+}
+
+.form-identitas input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd2d9;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.pesan-info {
+  font-size: 0.88rem;
+  color: #52606d;
+  margin-top: 8px;
+}
+
+.status-simpan {
+  font-size: 0.85rem;
+  margin-top: 10px;
+  color: #52606d;
+}
+
+.status-simpan.sukses { color: #1b5e20; font-weight: 600; }
+.status-simpan.gagal { color: #b71c1c; }
