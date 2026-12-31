@@ -675,9 +675,24 @@ function aturPilihanKelas() {
     selectNamaSiswa.style.display = "none";
   }
 }
-  async function simpanIdentitas() {
+ function tentukanJenjangDariKelas(teksKelas) {
+  const teks = String(teksKelas || "").toUpperCase();
+  const cocokAngka = teks.match(/\d+/);
+  if (cocokAngka) {
+    const angka = parseInt(cocokAngka[0], 10);
+    if (angka >= 1 && angka <= 6) return "MI";
+    if (angka >= 7 && angka <= 9) return "MTs";
+    if (angka >= 10 && angka <= 12) return "MA";
+  }
+  if (/\bMI\b/.test(teks)) return "MI";
+  if (/\bMTS\b/.test(teks)) return "MTs";
+  if (/\bMA\b/.test(teks)) return "MA";
+  return "";
+}
+
+async function simpanIdentitas() {
   const peran = document.getElementById("inputPeranPengunjung").value;
- const nama = peran === "Guru"
+  const nama = peran === "Guru"
     ? document.getElementById("pilihNamaGuru").value
     : document.getElementById("pilihNamaSiswa").value;
   const kelas = peran === "Guru"
@@ -704,13 +719,7 @@ function aturPilihanKelas() {
     const res = await fetch(LOG_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        aksi: "verifikasi_login",
-        peran,
-        nama,
-        kelas,
-        tanggalLahir: tglLahir
-      })
+      body: JSON.stringify({ aksi: "verifikasi_login", peran, nama, kelas, tanggalLahir: tglLahir })
     });
     const hasil = await res.json();
     if (!hasil.valid) {
@@ -727,10 +736,13 @@ function aturPilihanKelas() {
 
   namaPengunjung = nama;
   kelasPengunjung = peran === "Guru" ? "Guru" : `Siswa - ${kelas}`;
-
+  const jenjangPengunjung = peran === "Guru" ? "SEMUA" : tentukanJenjangDariKelas(kelas);
   localStorage.setItem("nama_pengunjung", namaPengunjung);
   localStorage.setItem("kelas_pengunjung", kelasPengunjung);
-
+  localStorage.setItem("peran_pengunjung", peran);
+  localStorage.setItem("kelas_asli_pengunjung", peran === "Guru" ? "" : kelas);
+  localStorage.setItem("jenjang_pengunjung", jenjangPengunjung);
+  sessionStorage.setItem("sesi_latihan_aktif", "1");
   document.getElementById("modalNama").classList.remove("aktif");
   catatLog("Kunjungan", "-", "-");
 }
@@ -1024,6 +1036,7 @@ let kunciBukuAktif = "";
     document.getElementById("filterKelas").addEventListener("change", saringBuku);
     muatData();
 function tampilkanKonfirmasiIdentitas() {
+  sessionStorage.removeItem("sesi_latihan_aktif");
   const selPeran = document.getElementById("inputPeranPengunjung");
   const selGuru = document.getElementById("pilihNamaGuru");
 
