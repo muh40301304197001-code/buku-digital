@@ -266,3 +266,58 @@ body {
 
 .status-simpan.sukses { color: #1b5e20; font-weight: 600; }
 .status-simpan.gagal { color: #b71c1c; }
+
+/* Tambahan gaya dropdown bertingkat identitas kuis */
+.form-identitas select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background-color: #ffffff;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.form-identitas select:focus {
+  outline: none;
+  border-color: #0b6e4f;
+  box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.15);
+}
+
+.form-identitas select:disabled {
+  background-color: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.form-identitas .btn-aksi:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.info-daftar-siswa {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.info-daftar-siswa.gagal {
+  color: #b91c1c;
+}
+
+.btn-muat-ulang-siswa {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border: 1px solid #0b6e4f;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #0b6e4f;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.btn-muat-ulang-siswa:hover {
+  background-color: #ecfdf5;
+}
