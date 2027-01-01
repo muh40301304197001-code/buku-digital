@@ -7,12 +7,12 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b6e4f" />
   <link rel="icon" type="image/png" href="logo.png" />
-<!-- Preview saat link dibagikan (WhatsApp, Facebook, Telegram, dll.) -->
+  <!-- Preview saat link dibagikan (WhatsApp, Facebook, Telegram, dll.) -->
   <meta property="og:title" content="Perpustakaan Digital - LP Maarif NU Silanggaya" />
   <meta property="og:description" content="Katalog dan pembaca buku digital LP Maarif NU Silanggaya." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://muh40301304197001-code.github.io/buku-digital/" />
- <meta property="og:image" content="https://muh40301304197001-code.github.io/buku-digital/logo.png?v=2" />
+  <meta property="og:image" content="https://muh40301304197001-code.github.io/buku-digital/logo.png?v=2" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="512" />
   <meta property="og:image:height" content="512" />
@@ -44,7 +44,7 @@
       background-position: center;
       background-attachment: fixed;
       color: var(--teks);
-      padding-bottom: 40px;
+      padding-bottom: 84px;
     }
 
     header {
@@ -276,6 +276,82 @@
       background: #dde4ec;
     }
 
+    /* Kartu Katalog Perpustakaan di bawah Kelas 12 */
+    .katalog-perpus-wrap {
+      margin-top: 22px;
+      background: rgba(255, 255, 255, 0.94);
+      border-left: 5px solid var(--hijau-nu);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .katalog-perpus-baris {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .katalog-perpus-info h2 {
+      font-size: 1.15rem;
+      color: var(--hijau-gelap);
+      margin-bottom: 4px;
+    }
+
+    .katalog-perpus-info p {
+      font-size: 0.88rem;
+      color: var(--abu);
+    }
+
+    .btn-perpus {
+      background: var(--hijau-nu);
+      color: var(--putih);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-perpus:hover {
+      background: var(--hijau-gelap);
+    }
+
+    .info-sesi-aktif {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--hijau-gelap);
+    }
+
+    .btn-keluar-sesi {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-keluar-sesi:hover {
+      background: #e5e7eb;
+    }
+
     .modal {
       display: none;
       position: fixed;
@@ -320,63 +396,160 @@
       flex: 1;
       width: 100%;
       border: none;
-      background: #fff;}
+      background: #fff;
+    }
 
     .penanda-bar {
-  background: #f0fdf4;
-  border-bottom: 1px solid #bbf7d0;
-  padding: 8px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 0.85rem;
-  color: var(--hijau-gelap);
-}
-.penanda-kontrol {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.penanda-kontrol input {
-  width: 72px;
-  padding: 5px 8px;
-  font-size: 0.85rem;
-}
-.btn-simpan-hal {
-  background: var(--hijau-nu);
-  color: #fff;
-border: none;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-    .modal-nama { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 1500; align-items: center; justify-content: center; padding: 16px; }
-.modal-nama.aktif { display: flex; }
-.kotak-nama { background: #fff; padding: 24px; border-radius: 14px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-.kotak-nama h3 { color: var(--hijau-gelap); margin-bottom: 6px; font-size: 1.2rem; }
-.kotak-nama p { color: var(--abu); font-size: 0.88rem; margin-bottom: 14px; }
-.kotak-nama input { margin-bottom: 12px; }
-.btn-masuk { width: 100%; background: var(--hijau-nu); color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
-.label-form { display: block; font-size: 0.82rem; color: #4b5563; margin-bottom: 4px; font-weight: 600; }
-.kotak-nama select:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
-.btn-latihan-melayang {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 999;
-  background: #0b6e4f;
-  color: #ffffff;
-  padding: 12px 18px;
-  border-radius: 30px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.9rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
+      background: #f0fdf4;
+      border-bottom: 1px solid #bbf7d0;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--hijau-gelap);
+    }
+
+    .penanda-kontrol {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .penanda-kontrol input {
+      width: 72px;
+      padding: 5px 8px;
+      font-size: 0.85rem;
+    }
+
+    .btn-simpan-hal {
+      background: var(--hijau-nu);
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-nama {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 1500;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-nama.aktif {
+      display: flex;
+    }
+
+    .kotak-nama {
+      position: relative;
+      background: #fff;
+      padding: 24px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-tutup-nama {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      font-size: 1.6rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .btn-tutup-nama:hover {
+      color: #111827;
+    }
+
+    .kotak-nama h3 {
+      color: var(--hijau-gelap);
+      margin-bottom: 6px;
+      font-size: 1.2rem;
+    }
+
+    .kotak-nama p {
+      color: var(--abu);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .kotak-nama input {
+      margin-bottom: 12px;
+    }
+
+    .btn-masuk {
+      width: 100%;
+      background: var(--hijau-nu);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-batal-login {
+      width: 100%;
+      margin-top: 8px;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 9px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-batal-login:hover {
+      background: #e5e7eb;
+    }
+
+    .label-form {
+      display: block;
+      font-size: 0.82rem;
+      color: #4b5563;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .kotak-nama select:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .btn-latihan-melayang {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 999;
+      background: #0b6e4f;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
   </style>
 </head>
 <body>
@@ -398,13 +571,33 @@ border: none;
 
     <div id="status" class="status">Memuat katalog buku...</div>
     <section id="daftarBuku"></section>
+
+    <section id="katalogPerpusWrap" class="katalog-perpus-wrap" aria-label="Katalog Perpustakaan">
+      <div class="katalog-perpus-baris">
+        <div class="katalog-perpus-info">
+          <h2>Katalog Perpustakaan</h2>
+          <p>Koleksi bacaan tambahan LP Maarif NU Silanggaya (memerlukan verifikasi login).</p>
+        </div>
+        <button type="button" class="btn-perpus" onclick="bukaFiturDenganLogin(event, URL_KATALOG_PERPUSTAKAAN, 'Katalog Perpustakaan')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Masuk Katalog Perpustakaan
+        </button>
+      </div>
+      <div id="infoSesiAktif" class="info-sesi-aktif" style="display: none;">
+        <span id="teksSesiAktif"></span>
+        <button type="button" class="btn-keluar-sesi" onclick="keluarSesiLogin()">Keluar / Ganti Akun</button>
+      </div>
+    </section>
   </main>
 
   <div id="modalPdf" class="modal">
     <div class="modal-header">
       <h2 id="judulModal">Membaca Buku</h2>
       <button class="btn-tutup" onclick="tutupModal()">Tutup</button>
-</div>
+    </div>
     <div class="penanda-bar">
       <span id="infoHalaman">Belum ada halaman tersimpan</span>
       <div class="penanda-kontrol">
@@ -413,147 +606,161 @@ border: none;
       </div>
     </div>
     <iframe id="framePdf" src="" allow="autoplay"></iframe>
-    </div>
-<div id="modalNama" class="modal-nama">
+  </div>
+
+  <div id="modalNama" class="modal-nama" role="dialog" aria-modal="true" aria-labelledby="judulModalLogin">
     <div class="kotak-nama">
-      <h3 dir="rtl" style="text-align: center; line-height: 1.7;">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ</h3>
-      <p>Silakan isi identitas singkat sebelum membaca buku.</p>
- 
+      <button type="button" class="btn-tutup-nama" onclick="tutupModalIdentitas()" aria-label="Tutup">&times;</button>
+      <h3 id="judulModalLogin" dir="rtl" style="text-align: center; line-height: 1.7;">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ</h3>
+      <p id="teksTujuanLogin">Silakan verifikasi identitas sebelum melanjutkan.</p>
+
       <label for="inputPeranPengunjung" class="label-form">Status</label>
-    <select id="inputPeranPengunjung" onchange="aturPilihanKelas()" style="margin-bottom: 12px;">
-      <option value="">-- Pilih Status Pengunjung --</option>
-      <option value="Siswa">Siswa</option>
-      <option value="Guru">Guru</option>
-    </select>
-    <label for="pilihKelasSiswa" id="labelKelasSiswa" class="label-form" style="display: none;">Kelas</label>
-    <select id="pilihKelasSiswa" onchange="isiDropdownNamaSiswa()" style="display: none; margin-bottom: 12px;">
-      <option value="">-- Pilih Kelas --</option>
-    </select>
-    <label for="pilihNamaSiswa" id="labelNama" class="label-form" style="display: none;">Nama</label>
-    <select id="pilihNamaGuru" style="display: none; margin-bottom: 12px;">
-      <option value="">-- Pilih Nama Guru --</option>
-    </select>
-    <select id="pilihNamaSiswa" style="display: none; margin-bottom: 12px;" disabled>
-      <option value="">-- Pilih Kelas Dulu --</option>
-    </select>     
+      <select id="inputPeranPengunjung" onchange="aturPilihanKelas()" style="margin-bottom: 12px;">
+        <option value="">-- Pilih Status Pengunjung --</option>
+        <option value="Siswa">Siswa</option>
+        <option value="Guru">Guru</option>
+      </select>
+
+      <label for="pilihKelasSiswa" id="labelKelasSiswa" class="label-form" style="display: none;">Kelas</label>
+      <select id="pilihKelasSiswa" onchange="isiDropdownNamaSiswa()" style="display: none; margin-bottom: 12px;">
+        <option value="">-- Pilih Kelas --</option>
+      </select>
+
+      <label for="pilihNamaSiswa" id="labelNama" class="label-form" style="display: none;">Nama</label>
+      <select id="pilihNamaGuru" style="display: none; margin-bottom: 12px;">
+        <option value="">-- Pilih Nama Guru --</option>
+      </select>
+      <select id="pilihNamaSiswa" style="display: none; margin-bottom: 12px;" disabled>
+        <option value="">-- Pilih Kelas Dulu --</option>
+      </select>
+
       <label for="inputTanggalLahir" style="display: block; font-size: 0.82rem; color: #4b5563; margin-bottom: 4px; font-weight: 600;">Konfirmasi Tanggal Lahir</label>
       <input type="date" id="inputTanggalLahir" />
-      <button class="btn-masuk" onclick="simpanIdentitas()">Masuk Perpustakaan</button>
+
+      <button type="button" id="btnMasukLogin" class="btn-masuk" onclick="simpanIdentitas()">Verifikasi &amp; Masuk</button>
+      <button type="button" class="btn-batal-login" onclick="tutupModalIdentitas()">Batal, Kembali ke Katalog</button>
     </div>
   </div>
-</div>  <script>
+
+  <script>
     const PROXY_PDF_URL = "https://script.google.com/macros/s/AKfycbzjXksv3NIBZmucRvTwF46BHoDLDhJnowrzNMsmL-Hr_WQHsy731AqI6pAvUiCBteuy/exec";
-const DB_NAME = "PerpustakaanOfflineDB";
-const STORE_NAME = "buku_pdf";
-let urlBlobAktif = "";
+    const URL_KATALOG_PERPUSTAKAAN = "perpustakaan.html"; // Ubah sesuai nama file katalog perpustakaan saat nanti dibuat
+    const DB_NAME = "PerpustakaanOfflineDB";
+    const STORE_NAME = "buku_pdf";
+    let urlBlobAktif = "";
+    let tujuanSetelahLogin = "";
 
-function bukaDB() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function ambilSemuaIdOffline() {
-  const db = await bukaDB();
-  return new Promise((resolve) => {
-    const tx = db.transaction(STORE_NAME, "readonly");
-    const req = tx.objectStore(STORE_NAME).getAllKeys();
-    req.onsuccess = () => resolve(new Set(req.result || []));
-    req.onerror = () => resolve(new Set());
-  });
-}
-async function ambilPdfOffline(idBuku) {
-  const db = await bukaDB();
-  return new Promise((resolve) => {
-    const tx = db.transaction(STORE_NAME, "readonly");
-    const req = tx.objectStore(STORE_NAME).get(idBuku);
-    req.onsuccess = () => resolve(req.result || null);
-    req.onerror = () => resolve(null);
-  });
-}
-async function simpanPdfOffline(idBuku, blob) {
-  const db = await bukaDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    const req = tx.objectStore(STORE_NAME).put(blob, idBuku);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-    req.onerror = () => reject(req.error);
-  });
-}
-async function simpanUntukOffline(idDrive, tombol) {
-  if (!idDrive) {
-    alert("Link buku tidak valid untuk disimpan offline.");
-    return;
-  }
-
-  const teksAsli = tombol.textContent;
-  tombol.textContent = "Menyimpan...";
-  tombol.disabled = true;
-
-  try {
-    const respon = await fetch(`${PROXY_PDF_URL}?id=${encodeURIComponent(idDrive)}`);
-    const hasil = await respon.json();
-    if (hasil.error) throw new Error(hasil.error);
-
-    const byteChars = atob(hasil.data);
-    const byteNumbers = new Array(byteChars.length);
-    for (let i = 0; i < byteChars.length; i++) {
-      byteNumbers[i] = byteChars.charCodeAt(i);
+    function bukaDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
     }
-    const byteArray = new Uint8Array(byteNumbers);
-    const pdfBlob = new Blob([byteArray], { type: "application/pdf" });
 
-    await simpanPdfOffline(idDrive, pdfBlob);
-    tombol.textContent = "✓ Tersimpan Offline";
-  } catch (err) {
-    console.error(err);
-  alert("Gagal menyimpan offline: " + (err.message || err));
-    tombol.textContent = teksAsli;
-    tombol.disabled = false;
-  }
-}
+    async function ambilSemuaIdOffline() {
+      const db = await bukaDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAllKeys();
+        req.onsuccess = () => resolve(new Set(req.result || []));
+        req.onerror = () => resolve(new Set());
+      });
+    }
+
+    async function ambilPdfOffline(idBuku) {
+      const db = await bukaDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(idBuku);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function simpanPdfOffline(idBuku, blob) {
+      const db = await bukaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const req = tx.objectStore(STORE_NAME).put(blob, idBuku);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function simpanUntukOffline(idDrive, tombol) {
+      if (!idDrive) {
+        alert("Link buku tidak valid untuk disimpan offline.");
+        return;
+      }
+
+      const teksAsli = tombol.textContent;
+      tombol.textContent = "Menyimpan...";
+      tombol.disabled = true;
+
+      try {
+        const respon = await fetch(`${PROXY_PDF_URL}?id=${encodeURIComponent(idDrive)}`);
+        const hasil = await respon.json();
+        if (hasil.error) throw new Error(hasil.error);
+
+        const byteChars = atob(hasil.data);
+        const byteNumbers = new Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) {
+          byteNumbers[i] = byteChars.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const pdfBlob = new Blob([byteArray], { type: "application/pdf" });
+
+        await simpanPdfOffline(idDrive, pdfBlob);
+        tombol.textContent = "✓ Tersimpan Offline";
+      } catch (err) {
+        console.error(err);
+        alert("Gagal menyimpan offline: " + (err.message || err));
+        tombol.textContent = teksAsli;
+        tombol.disabled = false;
+      }
+    }
+
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjZ17aALqx-5qcoIXijQpWQD7L33jjk1hj-dc8BnF9URAQDt3iXw8abbcVETr6mNMxbuJyzHpoAKIe/pub?output=csv";
     let semuaBuku = [];
     const LOG_URL = "https://script.google.com/macros/s/AKfycbzjXksv3NIBZmucRvTwF46BHoDLDhJnowrzNMsmL-Hr_WQHsy731AqI6pAvUiCBteuy/exec";
 
-let namaPengunjung = localStorage.getItem("nama_pengunjung") || "";
-let kelasPengunjung = localStorage.getItem("kelas_pengunjung") || "";
+    let namaPengunjung = localStorage.getItem("nama_pengunjung") || "";
+    let kelasPengunjung = localStorage.getItem("kelas_pengunjung") || "";
 
-function catatLog(aksi, judul, kelas) {
-  if (!LOG_URL) return;
-  fetch(LOG_URL, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ aksi, judul, kelas, namaPengunjung, kelasPengunjung })
-  }).catch(() => {});
-}
+    function catatLog(aksi, judul, kelas) {
+      if (!LOG_URL) return;
+      fetch(LOG_URL, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ aksi, judul, kelas, namaPengunjung, kelasPengunjung })
+      }).catch(() => {});
+    }
 
- 
-   const DAFTAR_GURU = [
+    const DAFTAR_GURU = [
       "Muh Hajir Aidin Jaliluddin,S.Pd",
       "Jaliluddin,S.Pd.I,M.Pd.I,Gr",
       "Nawir,S.Pd.I,Gr",
       "Hatijah,SE.S.Pd.I,M.Pd.I",
-     "Muh Akbar Jaliluddin,S.Pd,Gr",
-     "Muh Wahyu Perkas,S.Pd",
-     "Muh Ridwan,S.Fil.I,Gr",
-     "Muh Mudir Ahsan AH,S.Pd.I,Gr",
-     "Suciati Putri,S.Sos,Gr",
-     "Amir,S.Pd.I,Gr",
-     "Iramayapita,S.Pd",
-     "Irmayanti Arsyad,S.Pd.I,Gr",
-     "Rizka Wahyuni,S.Pd",
-     "Ayu Agiswi,S.Pd",
-     "Hasma,S.Pd.I,Gr",
-     "Reski Usman,S.I.P",
-     "Idul Akbar,S.Pd",
-     "Sumaya Nursyahidah,S.M",
-     "Nurbaeti Halik,S.Pd,M.Pd"
+      "Muh Akbar Jaliluddin,S.Pd,Gr",
+      "Muh Wahyu Perkas,S.Pd",
+      "Muh Ridwan,S.Fil.I,Gr",
+      "Muh Mudir Ahsan AH,S.Pd.I,Gr",
+      "Suciati Putri,S.Sos,Gr",
+      "Amir,S.Pd.I,Gr",
+      "Iramayapita,S.Pd",
+      "Irmayanti Arsyad,S.Pd.I,Gr",
+      "Rizka Wahyuni,S.Pd",
+      "Ayu Agiswi,S.Pd",
+      "Hasma,S.Pd.I,Gr",
+      "Reski Usman,S.I.P",
+      "Idul Akbar,S.Pd",
+      "Sumaya Nursyahidah,S.M",
+      "Nurbaeti Halik,S.Pd,M.Pd"
     ];
 
     function isiDropdownGuru() {
@@ -568,186 +775,241 @@ function catatLog(aksi, judul, kelas) {
     }
     isiDropdownGuru();
 
-let dataSiswaPerKelas = {};
-let daftarSiswaSiap = false;
-let daftarSiswaMemuat = false;
+    let dataSiswaPerKelas = {};
+    let daftarSiswaSiap = false;
+    let daftarSiswaMemuat = false;
 
-async function muatDaftarSiswa() {
-  if (daftarSiswaSiap || daftarSiswaMemuat) return;
-  daftarSiswaMemuat = true;
-  const selKelas = document.getElementById("pilihKelasSiswa");
-  const selNama = document.getElementById("pilihNamaSiswa");
-  selKelas.innerHTML = '<option value="">Memuat daftar kelas...</option>';
-  selKelas.disabled = true;
-  selNama.innerHTML = '<option value="">-- Pilih Kelas Dulu --</option>';
-  selNama.disabled = true;
+    async function muatDaftarSiswa() {
+      if (daftarSiswaSiap || daftarSiswaMemuat) return;
+      daftarSiswaMemuat = true;
+      const selKelas = document.getElementById("pilihKelasSiswa");
+      const selNama = document.getElementById("pilihNamaSiswa");
+      selKelas.innerHTML = '<option value="">Memuat daftar kelas...</option>';
+      selKelas.disabled = true;
+      selNama.innerHTML = '<option value="">-- Pilih Kelas Dulu --</option>';
+      selNama.disabled = true;
 
-  try {
-    const res = await fetch(`${LOG_URL}?aksi=daftar_siswa`, { cache: "no-store" });
-    const hasil = await res.json();
-    if (!hasil || !hasil.siswa) throw new Error("Format data siswa tidak valid");
-    dataSiswaPerKelas = hasil.siswa;
-    daftarSiswaSiap = true;
+      try {
+        const res = await fetch(`${LOG_URL}?aksi=daftar_siswa`, { cache: "no-store" });
+        const hasil = await res.json();
+        if (!hasil || !hasil.siswa) throw new Error("Format data siswa tidak valid");
+        dataSiswaPerKelas = hasil.siswa;
+        daftarSiswaSiap = true;
 
-    const daftarKelas = Object.keys(dataSiswaPerKelas).sort((a, b) =>
-      a.localeCompare(b, "id", { numeric: true })
-    );
+        const daftarKelas = Object.keys(dataSiswaPerKelas).sort((a, b) =>
+          a.localeCompare(b, "id", { numeric: true })
+        );
 
-    if (daftarKelas.length === 0) {
-      selKelas.innerHTML = '<option value="">Belum ada data siswa</option>';
-      return;
-    }
-
-    selKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>';
-    daftarKelas.forEach((kls) => {
-      const opsi = document.createElement("option");
-      opsi.value = kls;
-      opsi.textContent = kls;
-      selKelas.appendChild(opsi);
-    });
-    selKelas.disabled = false;
-
-    if (kelasPengunjung.startsWith("Siswa - ")) {
-      const klsLama = kelasPengunjung.replace(/^Siswa - /, "");
-      if (dataSiswaPerKelas[klsLama]) {
-        selKelas.value = klsLama;
-        isiDropdownNamaSiswa();
-        if (dataSiswaPerKelas[klsLama].includes(namaPengunjung)) {
-          selNama.value = namaPengunjung;
+        if (daftarKelas.length === 0) {
+          selKelas.innerHTML = '<option value="">Belum ada data siswa</option>';
+          return;
         }
+
+        selKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+        daftarKelas.forEach((kls) => {
+          const opsi = document.createElement("option");
+          opsi.value = kls;
+          opsi.textContent = kls;
+          selKelas.appendChild(opsi);
+        });
+        selKelas.disabled = false;
+
+        if (kelasPengunjung.startsWith("Siswa - ")) {
+          const klsLama = kelasPengunjung.replace(/^Siswa - /, "");
+          if (dataSiswaPerKelas[klsLama]) {
+            selKelas.value = klsLama;
+            isiDropdownNamaSiswa();
+            if (dataSiswaPerKelas[klsLama].includes(namaPengunjung)) {
+              selNama.value = namaPengunjung;
+            }
+          }
+        }
+      } catch (err) {
+        selKelas.innerHTML = '<option value="">Gagal memuat daftar kelas</option>';
+      } finally {
+        daftarSiswaMemuat = false;
       }
     }
-  } catch (err) {
-    selKelas.innerHTML = '<option value="">Gagal memuat daftar kelas</option>';
-  } finally {
-    daftarSiswaMemuat = false;
-  }
-}
 
-function isiDropdownNamaSiswa() {
-  const kelas = document.getElementById("pilihKelasSiswa").value;
-  const selNama = document.getElementById("pilihNamaSiswa");
-  selNama.innerHTML = "";
+    function isiDropdownNamaSiswa() {
+      const kelas = document.getElementById("pilihKelasSiswa").value;
+      const selNama = document.getElementById("pilihNamaSiswa");
+      selNama.innerHTML = "";
 
-  if (!kelas || !dataSiswaPerKelas[kelas] || dataSiswaPerKelas[kelas].length === 0) {
-    selNama.innerHTML = '<option value="">-- Pilih Kelas Dulu --</option>';
-    selNama.disabled = true;
-    return;
-  }
+      if (!kelas || !dataSiswaPerKelas[kelas] || dataSiswaPerKelas[kelas].length === 0) {
+        selNama.innerHTML = '<option value="">-- Pilih Kelas Dulu --</option>';
+        selNama.disabled = true;
+        return;
+      }
 
-  selNama.innerHTML = '<option value="">-- Pilih Nama Lengkap --</option>';
-  dataSiswaPerKelas[kelas].forEach((nama) => {
-    const opsi = document.createElement("option");
-    opsi.value = nama;
-    opsi.textContent = nama;
-    selNama.appendChild(opsi);
-  });
-  selNama.disabled = false;
-}
-
-function aturPilihanKelas() {
-  const peran = document.getElementById("inputPeranPengunjung").value;
-  const labelKelas = document.getElementById("labelKelasSiswa");
-  const labelNama = document.getElementById("labelNama");
-  const selectGuru = document.getElementById("pilihNamaGuru");
-  const selectKelasSiswa = document.getElementById("pilihKelasSiswa");
-  const selectNamaSiswa = document.getElementById("pilihNamaSiswa");
-
-  if (peran === "Guru") {
-    labelKelas.style.display = "none";
-    selectKelasSiswa.style.display = "none";
-    labelNama.style.display = "block";
-    labelNama.htmlFor = "pilihNamaGuru";
-    selectGuru.style.display = "block";
-    selectNamaSiswa.style.display = "none";
-  } else if (peran === "Siswa") {
-    labelKelas.style.display = "block";
-    selectKelasSiswa.style.display = "block";
-    labelNama.style.display = "block";
-    labelNama.htmlFor = "pilihNamaSiswa";
-    selectGuru.style.display = "none";
-    selectNamaSiswa.style.display = "block";
-    muatDaftarSiswa();
-  } else {
-    labelKelas.style.display = "none";
-    selectKelasSiswa.style.display = "none";
-    labelNama.style.display = "none";
-    selectGuru.style.display = "none";
-    selectNamaSiswa.style.display = "none";
-  }
-}
- function tentukanJenjangDariKelas(teksKelas) {
-  const teks = String(teksKelas || "").toUpperCase();
-  const cocokAngka = teks.match(/\d+/);
-  if (cocokAngka) {
-    const angka = parseInt(cocokAngka[0], 10);
-    if (angka >= 1 && angka <= 6) return "MI";
-    if (angka >= 7 && angka <= 9) return "MTs";
-    if (angka >= 10 && angka <= 12) return "MA";
-  }
-  if (/\bMI\b/.test(teks)) return "MI";
-  if (/\bMTS\b/.test(teks)) return "MTs";
-  if (/\bMA\b/.test(teks)) return "MA";
-  return "";
-}
-
-async function simpanIdentitas() {
-  const peran = document.getElementById("inputPeranPengunjung").value;
-  const nama = peran === "Guru"
-    ? document.getElementById("pilihNamaGuru").value
-    : document.getElementById("pilihNamaSiswa").value;
-  const kelas = peran === "Guru"
-    ? "Guru"
-    : document.getElementById("pilihKelasSiswa").value;
-  const tglLahir = document.getElementById("inputTanggalLahir").value;
-
-  if (!peran || !nama || !tglLahir || (peran === "Siswa" && !kelas)) {
-    alert("Harap lengkapi status, nama, kelas untuk siswa, dan tanggal lahir.");
-    return;
-  }
-
-  if (!navigator.onLine) {
-    alert("Verifikasi tanggal lahir membutuhkan koneksi internet.");
-    return;
-  }
-
-  const btnMasuk = document.querySelector(".btn-masuk");
-  const teksAsli = btnMasuk.textContent;
-  btnMasuk.textContent = "Memverifikasi...";
-  btnMasuk.disabled = true;
-
-  try {
-    const res = await fetch(LOG_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ aksi: "verifikasi_login", peran, nama, kelas, tanggalLahir: tglLahir })
-    });
-    const hasil = await res.json();
-    if (!hasil.valid) {
-      alert("Tanggal lahir tidak sesuai dengan data terdaftar.");
-      return;
+      selNama.innerHTML = '<option value="">-- Pilih Nama Lengkap --</option>';
+      dataSiswaPerKelas[kelas].forEach((nama) => {
+        const opsi = document.createElement("option");
+        opsi.value = nama;
+        opsi.textContent = nama;
+        selNama.appendChild(opsi);
+      });
+      selNama.disabled = false;
     }
-  } catch (err) {
-    alert("Gagal memverifikasi tanggal lahir. Silakan coba lagi.");
-    return;
-  } finally {
-    btnMasuk.textContent = teksAsli;
-    btnMasuk.disabled = false;
-  }
 
-  namaPengunjung = nama;
-  kelasPengunjung = peran === "Guru" ? "Guru" : `Siswa - ${kelas}`;
-  const jenjangPengunjung = peran === "Guru" ? "SEMUA" : tentukanJenjangDariKelas(kelas);
-  localStorage.setItem("nama_pengunjung", namaPengunjung);
-  localStorage.setItem("kelas_pengunjung", kelasPengunjung);
-  localStorage.setItem("peran_pengunjung", peran);
-  localStorage.setItem("kelas_asli_pengunjung", peran === "Guru" ? "" : kelas);
-  localStorage.setItem("jenjang_pengunjung", jenjangPengunjung);
-  sessionStorage.setItem("sesi_latihan_aktif", "1");
-  document.getElementById("modalNama").classList.remove("aktif");
-  catatLog("Kunjungan", "-", "-");
-}
-      function ekstrakIdDrive(url) {
+    function aturPilihanKelas() {
+      const peran = document.getElementById("inputPeranPengunjung").value;
+      const labelKelas = document.getElementById("labelKelasSiswa");
+      const labelNama = document.getElementById("labelNama");
+      const selectGuru = document.getElementById("pilihNamaGuru");
+      const selectKelasSiswa = document.getElementById("pilihKelasSiswa");
+      const selectNamaSiswa = document.getElementById("pilihNamaSiswa");
+
+      if (peran === "Guru") {
+        labelKelas.style.display = "none";
+        selectKelasSiswa.style.display = "none";
+        labelNama.style.display = "block";
+        labelNama.htmlFor = "pilihNamaGuru";
+        selectGuru.style.display = "block";
+        selectNamaSiswa.style.display = "none";
+      } else if (peran === "Siswa") {
+        labelKelas.style.display = "block";
+        selectKelasSiswa.style.display = "block";
+        labelNama.style.display = "block";
+        labelNama.htmlFor = "pilihNamaSiswa";
+        selectGuru.style.display = "none";
+        selectNamaSiswa.style.display = "block";
+        muatDaftarSiswa();
+      } else {
+        labelKelas.style.display = "none";
+        selectKelasSiswa.style.display = "none";
+        labelNama.style.display = "none";
+        selectGuru.style.display = "none";
+        selectNamaSiswa.style.display = "none";
+      }
+    }
+
+    function tentukanJenjangDariKelas(teksKelas) {
+      const teks = String(teksKelas || "").toUpperCase();
+      const cocokAngka = teks.match(/\d+/);
+      if (cocokAngka) {
+        const angka = parseInt(cocokAngka[0], 10);
+        if (angka >= 1 && angka <= 6) return "MI";
+        if (angka >= 7 && angka <= 9) return "MTs";
+        if (angka >= 10 && angka <= 12) return "MA";
+      }
+      if (/\bMI\b/.test(teks)) return "MI";
+      if (/\bMTS\b/.test(teks)) return "MTs";
+      if (/\bMA\b/.test(teks)) return "MA";
+      return "";
+    }
+
+    function sudahVerifikasiSesi() {
+      return sessionStorage.getItem("sesi_latihan_aktif") === "1";
+    }
+
+    function perbaruiInfoSesi() {
+      const infoEl = document.getElementById("infoSesiAktif");
+      const teksEl = document.getElementById("teksSesiAktif");
+      if (!infoEl || !teksEl) return;
+
+      if (sudahVerifikasiSesi() && namaPengunjung) {
+        teksEl.textContent = "Sesi aktif: " + namaPengunjung + (kelasPengunjung ? " (" + kelasPengunjung + ")" : "");
+        infoEl.style.display = "flex";
+      } else {
+        teksEl.textContent = "";
+        infoEl.style.display = "none";
+      }
+    }
+
+    function keluarSesiLogin() {
+      sessionStorage.removeItem("sesi_latihan_aktif");
+      perbaruiInfoSesi();
+      tampilkanPesanKeluar("Sesi login telah ditutup");
+    }
+
+    function bukaFiturDenganLogin(ev, urlTujuan, labelFitur) {
+      if (sudahVerifikasiSesi()) {
+        if (ev && ev.currentTarget && ev.currentTarget.tagName === "A") {
+          return true;
+        }
+        window.location.href = urlTujuan;
+        return true;
+      }
+
+      if (ev) ev.preventDefault();
+      tampilkanKonfirmasiIdentitas(urlTujuan, labelFitur);
+      return false;
+    }
+
+    function tutupModalIdentitas() {
+      document.getElementById("modalNama").classList.remove("aktif");
+      tujuanSetelahLogin = "";
+    }
+
+    async function simpanIdentitas() {
+      const peran = document.getElementById("inputPeranPengunjung").value;
+      const nama = peran === "Guru"
+        ? document.getElementById("pilihNamaGuru").value
+        : document.getElementById("pilihNamaSiswa").value;
+      const kelas = peran === "Guru"
+        ? "Guru"
+        : document.getElementById("pilihKelasSiswa").value;
+      const tglLahir = document.getElementById("inputTanggalLahir").value;
+
+      if (!peran || !nama || !tglLahir || (peran === "Siswa" && !kelas)) {
+        alert("Harap lengkapi status, nama, kelas untuk siswa, dan tanggal lahir.");
+        return;
+      }
+
+      if (!navigator.onLine) {
+        alert("Verifikasi tanggal lahir membutuhkan koneksi internet.");
+        return;
+      }
+
+      const btnMasuk = document.getElementById("btnMasukLogin");
+      const teksAsli = btnMasuk.textContent;
+      btnMasuk.textContent = "Memverifikasi...";
+      btnMasuk.disabled = true;
+
+      try {
+        const res = await fetch(LOG_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ aksi: "verifikasi_login", peran, nama, kelas, tanggalLahir: tglLahir })
+        });
+        const hasil = await res.json();
+        if (!hasil.valid) {
+          alert("Tanggal lahir tidak sesuai dengan data terdaftar.");
+          return;
+        }
+      } catch (err) {
+        alert("Gagal memverifikasi tanggal lahir. Silakan coba lagi.");
+        return;
+      } finally {
+        btnMasuk.textContent = teksAsli;
+        btnMasuk.disabled = false;
+      }
+
+      namaPengunjung = nama;
+      kelasPengunjung = peran === "Guru" ? "Guru" : `Siswa - ${kelas}`;
+      const jenjangPengunjung = peran === "Guru" ? "SEMUA" : tentukanJenjangDariKelas(kelas);
+      localStorage.setItem("nama_pengunjung", namaPengunjung);
+      localStorage.setItem("kelas_pengunjung", kelasPengunjung);
+      localStorage.setItem("peran_pengunjung", peran);
+      localStorage.setItem("kelas_asli_pengunjung", peran === "Guru" ? "" : kelas);
+      localStorage.setItem("jenjang_pengunjung", jenjangPengunjung);
+      sessionStorage.setItem("sesi_latihan_aktif", "1");
+
+      document.getElementById("modalNama").classList.remove("aktif");
+      perbaruiInfoSesi();
+      catatLog("Kunjungan", "-", "-");
+
+      const target = tujuanSetelahLogin;
+      tujuanSetelahLogin = "";
+      if (target) {
+        setTimeout(() => {
+          window.location.href = target;
+        }, 120);
+      }
+    }
+
+    function ekstrakIdDrive(url) {
       if (!url) return "";
       const match1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
       if (match1) return match1[1];
@@ -807,11 +1069,11 @@ async function simpanIdentitas() {
         });
     }
 
-async function tampilkanBuku(data) {
-  const wadah = document.getElementById("daftarBuku");
-  const status = document.getElementById("status");
-  const daftarOffline = await ambilSemuaIdOffline();
-  wadah.innerHTML = "";
+    async function tampilkanBuku(data) {
+      const wadah = document.getElementById("daftarBuku");
+      const status = document.getElementById("status");
+      const daftarOffline = await ambilSemuaIdOffline();
+      wadah.innerHTML = "";
       if (data.length === 0) {
         status.style.display = "block";
         status.textContent = "Buku tidak ditemukan.";
@@ -859,28 +1121,29 @@ async function tampilkanBuku(data) {
 
         const grid = document.createElement("div");
         grid.className = "grid-buku";
-kelompok[namaKelas].sort((a, b) => a.judul.localeCompare(b.judul, 'id'));
+        kelompok[namaKelas].sort((a, b) => a.judul.localeCompare(b.judul, 'id'));
         kelompok[namaKelas].forEach(buku => {
           const idDrive = ekstrakIdDrive(buku.link_pdf);
           const linkUnduh = idDrive ? `https://drive.google.com/uc?export=download&id=${idDrive}` : buku.link_pdf;
           const kartu = document.createElement("div");
           kartu.className = "kartu";
           const idCover = ekstrakIdDrive(buku.cover);
-const urlCover = idCover ? `https://drive.google.com/thumbnail?id=${idCover}&sz=w500` : buku.cover;
-const coverHtml = urlCover ? `<img src="${urlCover}" alt="${buku.judul}" loading="lazy" decoding="async" />` : `📘`;
-const sudahOffline = idDrive && daftarOffline.has(idDrive);
-       kartu.innerHTML = `
-          <div class="cover">${coverHtml}</div>
-          <div class="isi">
-            <div class="badge-wrap">
-              ${buku.kategori ? `<span class="badge">${buku.kategori}</span>` : ""}
-              ${buku.kelas ? `<span class="badge">${buku.kelas}</span>` : ""}
+          const urlCover = idCover ? `https://drive.google.com/thumbnail?id=${idCover}&sz=w500` : buku.cover;
+          const coverHtml = urlCover ? `<img src="${urlCover}" alt="${buku.judul}" loading="lazy" decoding="async" />` : `📘`;
+          const sudahOffline = idDrive && daftarOffline.has(idDrive);
+          kartu.innerHTML = `
+            <div class="cover">${coverHtml}</div>
+            <div class="isi">
+              <div class="badge-wrap">
+                ${buku.kategori ? `<span class="badge">${buku.kategori}</span>` : ""}
+                ${buku.kelas ? `<span class="badge">${buku.kelas}</span>` : ""}
+              </div>
+              <div class="judul">${buku.judul}</div>
+              <div class="tombol-wrap">
+                <button class="btn btn-baca" onclick="catatLog('Baca', '${buku.judul.replace(/'/g, "\\'")}', '${buku.kelas}'); bukaModal('${buku.judul.replace(/'/g, "\\'")}', '${buku.link_pdf}')">Baca</button>
+              </div>
             </div>
-            <div class="judul">${buku.judul}</div>
-            <div class="tombol-wrap">
-              <button class="btn btn-baca" onclick="catatLog('Baca', '${buku.judul.replace(/'/g, "\\'")}', '${buku.kelas}'); bukaModal('${buku.judul.replace(/'/g, "\\'")}', '${buku.link_pdf}')">Baca</button>
-          </div>
-        `;
+          `;
           grid.appendChild(kartu);
         });
 
@@ -902,9 +1165,9 @@ const sudahOffline = idDrive && daftarOffline.has(idDrive);
       tampilkanBuku(hasil);
     }
 
-let kunciBukuAktif = "";
+    let kunciBukuAktif = "";
 
-  async function bukaModal(judul, urlPdf) {
+    async function bukaModal(judul, urlPdf) {
       const idDrive = ekstrakIdDrive(urlPdf);
       kunciBukuAktif = "hal_terakhir_" + (idDrive || judul);
       document.getElementById("judulModal").textContent = judul;
@@ -1001,65 +1264,85 @@ let kunciBukuAktif = "";
         history.pushState({ halamanUtama: true }, "");
       }
     });
- async function muatData() {
-  const status = document.getElementById("status");
-  const csvCache = localStorage.getItem("cache_katalog_csv");
 
-  if (csvCache) {
-    semuaBuku = parseCSV(csvCache);
-    isiFilter(semuaBuku);
-    tampilkanBuku(semuaBuku);
-  }
+    async function muatData() {
+      const status = document.getElementById("status");
+      const csvCache = localStorage.getItem("cache_katalog_csv");
 
-  try {
-    const respon = await fetch(SHEET_CSV_URL, { cache: "no-store" });
-    if (!respon.ok) throw new Error("Gagal mengambil data");
-    const teksCsv = await respon.text();
-    if (teksCsv !== csvCache) {
-      localStorage.setItem("cache_katalog_csv", teksCsv);
-      semuaBuku = parseCSV(teksCsv);
-      document.getElementById("filterKategori").length = 1;
-      document.getElementById("filterKelas").length = 1;
-      isiFilter(semuaBuku);
-      tampilkanBuku(semuaBuku);
+      if (csvCache) {
+        semuaBuku = parseCSV(csvCache);
+        isiFilter(semuaBuku);
+        tampilkanBuku(semuaBuku);
+      }
+
+      try {
+        const respon = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+        if (!respon.ok) throw new Error("Gagal mengambil data");
+        const teksCsv = await respon.text();
+        if (teksCsv !== csvCache) {
+          localStorage.setItem("cache_katalog_csv", teksCsv);
+          semuaBuku = parseCSV(teksCsv);
+          document.getElementById("filterKategori").length = 1;
+          document.getElementById("filterKelas").length = 1;
+          isiFilter(semuaBuku);
+          tampilkanBuku(semuaBuku);
+        }
+      } catch (err) {
+        if (!csvCache) {
+          status.textContent = "Tidak ada internet dan belum ada katalog tersimpan.";
+        } else {
+          status.textContent = "Mode Offline: Menampilkan katalog tersimpan.";
+        }
+      }
     }
-  } catch (err) {
-    if (!csvCache) {
-      status.textContent = "Tidak ada internet dan belum ada katalog tersimpan.";
-    } else {
-      status.textContent = "Mode Offline: Menampilkan katalog tersimpan.";
-    }
-  }
-}
 
     document.getElementById("cari").addEventListener("input", saringBuku);
     document.getElementById("filterKategori").addEventListener("change", saringBuku);
     document.getElementById("filterKelas").addEventListener("change", saringBuku);
+
+    document.getElementById("modalNama").addEventListener("click", (ev) => {
+      if (ev.target.id === "modalNama") tutupModalIdentitas();
+    });
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && document.getElementById("modalNama").classList.contains("aktif")) {
+        tutupModalIdentitas();
+      }
+    });
+
+    function tampilkanKonfirmasiIdentitas(urlTujuan = "", labelFitur = "fitur ini") {
+      tujuanSetelahLogin = urlTujuan;
+      const teksTujuan = document.getElementById("teksTujuanLogin");
+      if (teksTujuan) {
+        teksTujuan.textContent = "Silakan verifikasi identitas sebelum masuk ke " + labelFitur + ".";
+      }
+
+      const selPeran = document.getElementById("inputPeranPengunjung");
+      const selGuru = document.getElementById("pilihNamaGuru");
+
+      if (kelasPengunjung === "Guru") {
+        selPeran.value = "Guru";
+        aturPilihanKelas();
+        selGuru.value = namaPengunjung;
+      } else if (kelasPengunjung.startsWith("Siswa - ")) {
+        selPeran.value = "Siswa";
+        aturPilihanKelas();
+      } else {
+        selPeran.value = "";
+        aturPilihanKelas();
+      }
+
+      document.getElementById("inputTanggalLahir").value = "";
+      document.getElementById("modalNama").classList.add("aktif");
+    }
+
     muatData();
-function tampilkanKonfirmasiIdentitas() {
-  sessionStorage.removeItem("sesi_latihan_aktif");
-  const selPeran = document.getElementById("inputPeranPengunjung");
-  const selGuru = document.getElementById("pilihNamaGuru");
+    perbaruiInfoSesi();
 
-  if (kelasPengunjung === "Guru") {
-    selPeran.value = "Guru";
-    aturPilihanKelas();
-    selGuru.value = namaPengunjung;
-  } else if (kelasPengunjung.startsWith("Siswa - ")) {
-    selPeran.value = "Siswa";
-    aturPilihanKelas();
-  } else {
-    selPeran.value = "";
-    aturPilihanKelas();
-  }
-
-  document.getElementById("inputTanggalLahir").value = "";
-  document.getElementById("modalNama").classList.add("aktif");
-}
-tampilkanKonfirmasiIdentitas();    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
     }
   </script>
-  <a href="latihan.html" class="btn-latihan-melayang">Latihan Soal</a>
+  <a href="latihan.html" class="btn-latihan-melayang" onclick="return bukaFiturDenganLogin(event, 'latihan.html', 'Pojok Latihan Soal & Kuis')">Latihan Soal</a>
 </body>
 </html>
