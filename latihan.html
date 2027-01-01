@@ -362,7 +362,89 @@
     .rekap-table tr:nth-child(even) td {
       background-color: #f8fafc;
     }
-
+.rekap-combo {
+      position: relative;
+    }
+    .rekap-combo-input-wrap {
+      position: relative;
+    }
+    .rekap-combo-input-wrap .rekap-input {
+      padding-right: 38px;
+    }
+    .rekap-combo-toggle {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+    .rekap-combo-toggle:hover {
+      background-color: #f1f5f9;
+      color: #0b6e4f;
+    }
+    .rekap-combo-list {
+      display: none;
+      margin-top: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background-color: #ffffff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    }
+    .rekap-combo-list.aktif {
+      display: block;
+    }
+    .rekap-combo-item {
+      width: 100%;
+      display: block;
+      text-align: left;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      background-color: #ffffff;
+      color: #0f172a;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .rekap-combo-item:last-child {
+      border-bottom: none;
+    }
+    .rekap-combo-item:hover,
+    .rekap-combo-item.sorot {
+      background-color: #ecfdf5;
+      color: #0b6e4f;
+      font-weight: 600;
+    }
+    .rekap-combo-kosong {
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #64748b;
+      text-align: center;
+    }
+    .rekap-muat-ulang {
+      margin-left: 6px;
+      padding: 2px 8px;
+      border: 1px solid #0b6e4f;
+      border-radius: 6px;
+      background-color: #ffffff;
+      color: #0b6e4f;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rekap-muat-ulang:hover {
+      background-color: #ecfdf5;
+    }
     @media (max-width: 900px) {
       .grid-dropdown-latihan {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -475,10 +557,33 @@
       </div>
       <div class="rekap-body">
         <form id="rekapFormLogin" class="rekap-form" autocomplete="off" onsubmit="muatRekapGuru(event)">
-          <div>
+          <div class="rekap-combo" id="rekapComboGuru">
             <label for="rekapNama">Nama Lengkap Guru</label>
-            <input id="rekapNama" type="text" class="rekap-input" placeholder="Sesuai tab Data_Pengguna" required />
-            <p class="rekap-hint">Gunakan penulisan nama lengkap beserta gelar sesuai data madrasah.</p>
+            <div class="rekap-combo-input-wrap">
+              <input
+                id="rekapNama"
+                type="text"
+                class="rekap-input"
+                placeholder="Klik atau ketik untuk mencari nama guru..."
+                autocomplete="off"
+                role="combobox"
+                aria-expanded="false"
+                aria-autocomplete="list"
+                aria-controls="rekapDaftarGuru"
+                required
+              />
+              <button
+                type="button"
+                id="rekapToggleGuru"
+                class="rekap-combo-toggle"
+                aria-label="Tampilkan daftar nama guru"
+                onclick="toggleDropdownGuru_(event)"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+              </button>
+            </div>
+            <div id="rekapDaftarGuru" class="rekap-combo-list" role="listbox"></div>
+            <p class="rekap-hint" id="rekapStatusGuru">Daftar nama diambil otomatis dari tab Data_Pengguna.</p>
           </div>
           <div>
             <label for="rekapTgl">Tanggal Lahir</label>
@@ -540,18 +645,26 @@
   <script src="latihan.js"></script>
   <script>
     const REKAP_API_URL = "https://script.google.com/macros/s/AKfycbzjXksv3NIBZmucRvTwF46BHoDLDhJnowrzNMsmL-Hr_WQHsy731AqI6pAvUiCBteuy/exec";
-    let dataRekapAktif = [];
+   let dataRekapAktif = [];
+    let daftarGuruAktif = [];
+    let daftarGuruTersaring = [];
+    let guruSudahDimuat = false;
+    let sedangMuatGuru = false;
+    let indeksSorotGuru = -1;
 
     function bukaModalRekap() {
       document.getElementById("rekapModal").classList.add("aktif");
+      if (!guruSudahDimuat) muatDaftarGuru_(false);
     }
 
     function tutupModalRekap() {
+      tutupDropdownGuru_();
       document.getElementById("rekapModal").classList.remove("aktif");
     }
 
     function resetModalRekap() {
       dataRekapAktif = [];
+      tutupDropdownGuru_();
       document.getElementById("rekapFormLogin").reset();
       document.getElementById("rekapFormLogin").style.display = "grid";
       document.getElementById("rekapAreaHasil").style.display = "none";
@@ -559,6 +672,173 @@
       document.getElementById("rekapBodyTabel").innerHTML = "";
       document.getElementById("rekapPesanError").style.display = "none";
     }
+
+    async function muatDaftarGuru_(paksa) {
+      if (sedangMuatGuru || (guruSudahDimuat && !paksa)) return;
+      const statusEl = document.getElementById("rekapStatusGuru");
+      if (!REKAP_API_URL || REKAP_API_URL.includes("TEMPEL_URL_WEB_APP")) {
+        statusEl.textContent = "URL Web App belum diisi pada REKAP_API_URL.";
+        return;
+      }
+
+      sedangMuatGuru = true;
+      statusEl.textContent = "Memuat daftar nama guru...";
+
+      try {
+        const resp = await fetch(REKAP_API_URL + "?aksi=daftar_guru");
+        const teks = await resp.text();
+        const json = JSON.parse(teks);
+
+        if (!Array.isArray(json.guru)) {
+          throw new Error("Respons daftar guru belum tersedia.");
+        }
+
+        daftarGuruAktif = json.guru;
+        guruSudahDimuat = true;
+        statusEl.textContent = daftarGuruAktif.length
+          ? "Menampilkan " + daftarGuruAktif.length + " nama guru. Ketik untuk menyaring."
+          : "Belum ada baris berstatus Guru di tab Data_Pengguna.";
+
+        if (document.getElementById("rekapDaftarGuru").classList.contains("aktif")) {
+          renderDropdownGuru_(document.getElementById("rekapNama").value);
+        }
+      } catch (err) {
+        statusEl.innerHTML =
+          'Gagal memuat daftar nama guru. Anda tetap dapat mengetik manual.' +
+          '<button type="button" class="rekap-muat-ulang" onclick="muatDaftarGuru_(true)">Coba lagi</button>';
+      } finally {
+        sedangMuatGuru = false;
+      }
+    }
+
+    function renderDropdownGuru_(kataKunci) {
+      const listEl = document.getElementById("rekapDaftarGuru");
+      const q = String(kataKunci || "").trim().toLowerCase();
+      indeksSorotGuru = -1;
+
+      if (sedangMuatGuru) {
+        daftarGuruTersaring = [];
+        listEl.innerHTML = '<div class="rekap-combo-kosong">Memuat daftar nama guru...</div>';
+        return;
+      }
+
+      daftarGuruTersaring = q
+        ? daftarGuruAktif.filter(function (nama) {
+            return nama.toLowerCase().includes(q);
+          })
+        : daftarGuruAktif.slice();
+
+      if (!daftarGuruAktif.length) {
+        listEl.innerHTML = '<div class="rekap-combo-kosong">Daftar guru belum tersedia. Silakan ketik nama secara manual.</div>';
+        return;
+      }
+
+      if (!daftarGuruTersaring.length) {
+        listEl.innerHTML = '<div class="rekap-combo-kosong">Nama guru tidak ditemukan.</div>';
+        return;
+      }
+
+      listEl.innerHTML = daftarGuruTersaring
+        .map(function (nama, idx) {
+          return (
+            '<button type="button" class="rekap-combo-item" role="option" data-idx="' + idx + '">' +
+              escapeRekapHtml_(nama) +
+            "</button>"
+          );
+        })
+        .join("");
+    }
+
+    function bukaDropdownGuru_(tampilkanSemua) {
+      const inputEl = document.getElementById("rekapNama");
+      const listEl = document.getElementById("rekapDaftarGuru");
+      const nilai = inputEl.value.trim();
+      const kataFilter = tampilkanSemua && daftarGuruAktif.indexOf(nilai) !== -1 ? "" : nilai;
+
+      renderDropdownGuru_(kataFilter);
+      listEl.classList.add("aktif");
+      inputEl.setAttribute("aria-expanded", "true");
+      if (!guruSudahDimuat && !sedangMuatGuru) muatDaftarGuru_(false);
+    }
+
+    function tutupDropdownGuru_() {
+      const listEl = document.getElementById("rekapDaftarGuru");
+      const inputEl = document.getElementById("rekapNama");
+      if (!listEl || !inputEl) return;
+      listEl.classList.remove("aktif");
+      inputEl.setAttribute("aria-expanded", "false");
+      indeksSorotGuru = -1;
+    }
+
+    function toggleDropdownGuru_(ev) {
+      if (ev) ev.stopPropagation();
+      const listEl = document.getElementById("rekapDaftarGuru");
+      if (listEl.classList.contains("aktif")) {
+        tutupDropdownGuru_();
+      } else {
+        bukaDropdownGuru_(true);
+        document.getElementById("rekapNama").focus();
+      }
+    }
+
+    function pilihGuru_(indeks) {
+      const nama = daftarGuruTersaring[indeks];
+      if (!nama) return;
+      document.getElementById("rekapNama").value = nama;
+      tutupDropdownGuru_();
+      document.getElementById("rekapTgl").focus();
+    }
+
+    function perbaruiSorotGuru_(indeksBaru) {
+      const items = document.querySelectorAll("#rekapDaftarGuru .rekap-combo-item");
+      if (!items.length) return;
+      indeksSorotGuru = (indeksBaru + items.length) % items.length;
+      items.forEach(function (el, i) {
+        el.classList.toggle("sorot", i === indeksSorotGuru);
+      });
+      items[indeksSorotGuru].scrollIntoView({ block: "nearest" });
+    }
+
+    document.getElementById("rekapNama").addEventListener("focus", function () {
+      if (!document.getElementById("rekapDaftarGuru").classList.contains("aktif")) {
+        bukaDropdownGuru_(false);
+      }
+    });
+
+    document.getElementById("rekapNama").addEventListener("input", function (ev) {
+      bukaDropdownGuru_(false);
+      renderDropdownGuru_(ev.target.value);
+    });
+
+    document.getElementById("rekapNama").addEventListener("keydown", function (ev) {
+      const listEl = document.getElementById("rekapDaftarGuru");
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        if (!listEl.classList.contains("aktif")) bukaDropdownGuru_(false);
+        perbaruiSorotGuru_(indeksSorotGuru + 1);
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        if (listEl.classList.contains("aktif")) perbaruiSorotGuru_(indeksSorotGuru - 1);
+      } else if (ev.key === "Enter" && listEl.classList.contains("aktif") && indeksSorotGuru >= 0) {
+        ev.preventDefault();
+        pilihGuru_(indeksSorotGuru);
+      } else if (ev.key === "Escape" && listEl.classList.contains("aktif")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        tutupDropdownGuru_();
+      }
+    });
+
+    document.getElementById("rekapDaftarGuru").addEventListener("click", function (ev) {
+      const tombol = ev.target.closest(".rekap-combo-item");
+      if (!tombol) return;
+      pilihGuru_(Number(tombol.getAttribute("data-idx")));
+    });
+
+    document.addEventListener("click", function (ev) {
+      const combo = document.getElementById("rekapComboGuru");
+      if (combo && !combo.contains(ev.target)) tutupDropdownGuru_();
+    });
 
     function escapeRekapHtml_(teks) {
       return String(teks == null ? "" : teks)
@@ -568,7 +848,6 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
-
     function formatBenarRekap_(benar, total) {
       const b = benar == null ? "" : String(benar).trim();
       const t = total == null ? "" : String(total).trim();
@@ -591,6 +870,7 @@
 
     async function muatRekapGuru(e) {
       e.preventDefault();
+      tutupDropdownGuru_();
       const nama = document.getElementById("rekapNama").value.trim();
       const tanggalLahir = document.getElementById("rekapTgl").value.trim();
       const errBox = document.getElementById("rekapPesanError");
