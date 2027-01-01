@@ -8,141 +8,402 @@
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="stylesheet" href="latihan.css" />
   <style>
-  .panel-filter-latihan {
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 16px 18px;
-    margin: 14px 0 20px;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-  }
-
-  .grid-dropdown-latihan {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .grup-filter {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .grup-filter label {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #334155;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-  }
-
-  .grup-filter select,
-  .grup-filter input[type="search"] {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 10px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    font-size: 0.92rem;
-    background-color: #ffffff;
-    color: #1e293b;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .grup-filter select {
-    cursor: pointer;
-  }
-
-  .grup-filter select:focus,
-  .grup-filter input[type="search"]:focus {
-    outline: none;
-    border-color: #0b6e4f;
-    box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.14);
-  }
-
-  .grup-filter select:disabled {
-    background-color: #f1f5f9;
-    color: #64748b;
-    cursor: not-allowed;
-  }
-
-  .input-cari-wrap {
-    position: relative;
-  }
-
-  .input-cari-wrap input[type="search"] {
-    padding-right: 36px;
-  }
-
-  .ikon-cari {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #64748b;
-    pointer-events: none;
-    display: flex;
-  }
-
-  .baris-info-filter {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid #f1f5f9;
-  }
-
-  .info-jumlah-latihan {
-    margin: 0;
-    font-size: 0.9rem;
-    color: #0b6e4f;
-    font-weight: 500;
-  }
-
-  .btn-reset-filter {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 9px;
-    background-color: #f1f5f9;
-    color: #1e293b;
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .btn-reset-filter:hover {
-    background-color: #e2e8f0;
-  }
-
-  .btn-reset-filter.tersembunyi {
-    display: none;
-  }
-
-  @media (max-width: 900px) {
-    .grid-dropdown-latihan {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .panel-filter-latihan {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 14px 0 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-  }
-
-  @media (max-width: 560px) {
     .grid-dropdown-latihan {
-      grid-template-columns: 1fr;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
     }
-  }
-</style>
+    .grup-filter {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .grup-filter label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .grup-filter select,
+    .grup-filter input[type="search"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background-color: #ffffff;
+      color: #1e293b;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .grup-filter select {
+      cursor: pointer;
+    }
+    .grup-filter select:focus,
+    .grup-filter input[type="search"]:focus {
+      outline: none;
+      border-color: #0b6e4f;
+      box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.14);
+    }
+    .grup-filter select:disabled {
+      background-color: #f1f5f9;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    .input-cari-wrap {
+      position: relative;
+    }
+    .input-cari-wrap input[type="search"] {
+      padding-right: 36px;
+    }
+    .ikon-cari {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+      display: flex;
+    }
+    .baris-info-filter {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .info-jumlah-latihan {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #0b6e4f;
+      font-weight: 500;
+    }
+    .btn-reset-filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background-color: #f1f5f9;
+      color: #1e293b;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-reset-filter:hover {
+      background-color: #e2e8f0;
+    }
+    .btn-reset-filter.tersembunyi {
+      display: none;
+    }
+
+    /* Tombol dan Modal Hasil Rekapan Nilai */
+    .header-latihan-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .header-latihan-kiri {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+    .rekap-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      color: #0b6e4f;
+      border: 1px solid #d1fae5;
+      border-radius: 999px;
+      padding: 10px 18px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      text-align: left;
+    }
+    .rekap-trigger-btn:hover {
+      background-color: #ecfdf5;
+      transform: translateY(-1px);
+    }
+    .rekap-trigger-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+    .rekap-trigger-text strong {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0b6e4f;
+    }
+    .rekap-trigger-text small {
+      font-size: 0.72rem;
+      color: #047857;
+    }
+
+    .rekap-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.62);
+      z-index: 9999;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+    .rekap-overlay.aktif {
+      display: flex;
+    }
+    .rekap-card {
+      background-color: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 980px;
+      max-height: 90vh;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .rekap-card-head {
+      background-color: #0b6e4f;
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .rekap-card-head h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #ffffff;
+    }
+    .rekap-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 26px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .rekap-body {
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .rekap-form {
+      max-width: 440px;
+      margin: 6px auto;
+      display: grid;
+      gap: 14px;
+    }
+    .rekap-form label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .rekap-hint {
+      margin: 5px 0 0;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+    .rekap-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      color: #0f172a;
+      background-color: #ffffff;
+      box-sizing: border-box;
+    }
+    .rekap-input:focus {
+      outline: none;
+      border-color: #0b6e4f;
+      box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.14);
+    }
+    .rekap-btn-primary {
+      background-color: #0b6e4f;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rekap-btn-primary:hover {
+      background-color: #08543c;
+    }
+    .rekap-btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .rekap-btn-outline {
+      background-color: #ffffff;
+      color: #0b6e4f;
+      border: 1px solid #0b6e4f;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rekap-btn-outline:hover {
+      background-color: #ecfdf5;
+    }
+    .rekap-error {
+      display: none;
+      color: #991b1b;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+    }
+    .rekap-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .rekap-chip {
+      display: inline-block;
+      background-color: #ecfdf5;
+      color: #0b6e4f;
+      border: 1px solid #a7f3d0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin: 5px 5px 0 0;
+    }
+    .rekap-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .rekap-tools .rekap-input {
+      width: 210px;
+      padding: 8px 10px;
+    }
+    .rekap-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .rekap-stat-box {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .rekap-stat-box small {
+      display: block;
+      font-size: 0.74rem;
+      color: #64748b;
+    }
+    .rekap-stat-box strong {
+      font-size: 1.15rem;
+      color: #0b6e4f;
+    }
+    .rekap-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .rekap-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .rekap-table th,
+    .rekap-table td {
+      padding: 9px 11px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      color: #0f172a;
+      vertical-align: top;
+    }
+    .rekap-table th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .rekap-table tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+
+    @media (max-width: 900px) {
+      .grid-dropdown-latihan {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .rekap-stats {
+        grid-template-columns: 1fr;
+      }
+      .rekap-tools .rekap-input {
+        width: 100%;
+      }
+    }
+    @media (max-width: 560px) {
+      .grid-dropdown-latihan {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
   <header class="header-latihan">
-    <a href="index.html" class="btn-kembali">&larr; Kembali ke Katalog</a>
-    <h1>Pojok Latihan Soal & Kuis</h1>
-    <p>Pilih latihan sesuai jenjang untuk persiapan PTS, PAS, dan Ujian Madrasah.</p>
+    <div class="header-latihan-wrap">
+      <div class="header-latihan-kiri">
+        <a href="index.html" class="btn-kembali">&larr; Kembali ke Katalog</a>
+        <h1>Pojok Latihan Soal &amp; Kuis</h1>
+        <p>Pilih latihan sesuai jenjang untuk persiapan PTS, PAS, dan Ujian Madrasah.</p>
+      </div>
+      <button type="button" class="rekap-trigger-btn" onclick="bukaModalRekap()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 3v18h18"></path>
+          <rect x="7" y="10" width="3" height="7"></rect>
+          <rect x="12" y="6" width="3" height="11"></rect>
+          <rect x="17" y="13" width="3" height="4"></rect>
+        </svg>
+        <span class="rekap-trigger-text">
+          <strong>Hasil Rekapan Nilai</strong>
+          <small>Akses Guru / Wali Kelas</small>
+        </span>
+      </button>
+    </div>
   </header>
 
   <main class="container">
@@ -154,51 +415,45 @@
     </nav>
 
     <section class="panel-filter-latihan" aria-label="Filter latihan soal">
-  <div class="grid-dropdown-latihan">
-    <div class="grup-filter">
-      <label for="filter-kelas">Kelas</label>
-      <select id="filter-kelas">
-        <option value="semua">Semua Kelas</option>
-      </select>
-    </div>
-
-    <div class="grup-filter">
-      <label for="filter-mapel">Mata Pelajaran</label>
-      <select id="filter-mapel">
-        <option value="semua">Semua Mata Pelajaran</option>
-      </select>
-    </div>
-
-    <div class="grup-filter">
-      <label for="filter-bab">Bab / Topik</label>
-      <select id="filter-bab" disabled>
-        <option value="semua">-- Pilih Mapel Dahulu --</option>
-      </select>
-    </div>
-
-    <div class="grup-filter">
-      <label for="cari-latihan">Cari Cepat</label>
-      <div class="input-cari-wrap">
-        <input
-          type="search"
-          id="cari-latihan"
-          placeholder="Ketik topik, bab, atau mapel..."
-        />
-        <span class="ikon-cari" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-        </span>
+      <div class="grid-dropdown-latihan">
+        <div class="grup-filter">
+          <label for="filter-kelas">Kelas</label>
+          <select id="filter-kelas">
+            <option value="semua">Semua Kelas</option>
+          </select>
+        </div>
+        <div class="grup-filter">
+          <label for="filter-mapel">Mata Pelajaran</label>
+          <select id="filter-mapel">
+            <option value="semua">Semua Mata Pelajaran</option>
+          </select>
+        </div>
+        <div class="grup-filter">
+          <label for="filter-bab">Bab / Topik</label>
+          <select id="filter-bab" disabled>
+            <option value="semua">-- Pilih Mapel Dahulu --</option>
+          </select>
+        </div>
+        <div class="grup-filter">
+          <label for="cari-latihan">Cari Cepat</label>
+          <div class="input-cari-wrap">
+            <input type="search" id="cari-latihan" placeholder="Ketik topik, bab, atau mapel..." />
+            <span class="ikon-cari" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            </span>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
 
-  <div class="baris-info-filter">
-    <p id="info-jumlah-latihan" class="info-jumlah-latihan"></p>
-    <button type="button" id="btn-reset-filter" class="btn-reset-filter tersembunyi">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
-      Reset Filter
-    </button>
-  </div>
-</section>
+      <div class="baris-info-filter">
+        <p id="info-jumlah-latihan" class="info-jumlah-latihan"></p>
+        <button type="button" id="btn-reset-filter" class="btn-reset-filter tersembunyi">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+          Reset Filter
+        </button>
+      </div>
+    </section>
+
     <section class="grid-latihan" id="daftar-latihan"></section>
   </main>
 
@@ -212,6 +467,269 @@
     </div>
   </div>
 
+  <div id="rekapModal" class="rekap-overlay" role="dialog" aria-modal="true" aria-labelledby="rekapJudul">
+    <div class="rekap-card">
+      <div class="rekap-card-head">
+        <h3 id="rekapJudul">Hasil Rekapan Nilai Guru &amp; Wali Kelas</h3>
+        <button type="button" class="rekap-close" onclick="tutupModalRekap()" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="rekap-body">
+        <form id="rekapFormLogin" class="rekap-form" autocomplete="off" onsubmit="muatRekapGuru(event)">
+          <div>
+            <label for="rekapNama">Nama Lengkap Guru</label>
+            <input id="rekapNama" type="text" class="rekap-input" placeholder="Sesuai tab Data_Pengguna" required />
+            <p class="rekap-hint">Gunakan penulisan nama lengkap beserta gelar sesuai data madrasah.</p>
+          </div>
+          <div>
+            <label for="rekapTgl">Tanggal Lahir</label>
+            <input id="rekapTgl" type="date" class="rekap-input" required />
+          </div>
+          <div id="rekapPesanError" class="rekap-error"></div>
+          <button id="rekapBtnMasuk" type="submit" class="rekap-btn-primary">Lihat Rekap Nilai</button>
+        </form>
+
+        <div id="rekapAreaHasil" style="display: none;">
+          <div class="rekap-meta">
+            <div>
+              <strong id="rekapNamaGuru"></strong>
+              <div id="rekapInfoAkses"></div>
+            </div>
+            <div class="rekap-tools">
+              <input id="rekapCari" type="search" class="rekap-input" placeholder="Cari siswa, kelas, kuis..." oninput="renderTabelRekap()" />
+              <button type="button" class="rekap-btn-outline" onclick="unduhCsvRekap()">Unduh CSV</button>
+              <button type="button" class="rekap-btn-outline" onclick="resetModalRekap()">Ganti Akun</button>
+            </div>
+          </div>
+
+          <div class="rekap-stats">
+            <div class="rekap-stat-box">
+              <small>Total Kiriman</small>
+              <strong id="rekapStatTotal">0</strong>
+            </div>
+            <div class="rekap-stat-box">
+              <small>Rata-rata Nilai</small>
+              <strong id="rekapStatRata">-</strong>
+            </div>
+            <div class="rekap-stat-box">
+              <small>Nilai Tertinggi</small>
+              <strong id="rekapStatMax">-</strong>
+            </div>
+          </div>
+
+          <div class="rekap-table-wrap">
+            <table class="rekap-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Nama Siswa</th>
+                  <th>Kelas</th>
+                  <th>Judul Kuis</th>
+                  <th>Benar</th>
+                  <th>Nilai</th>
+                  <th>Peran Akses</th>
+                </tr>
+              </thead>
+              <tbody id="rekapBodyTabel"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="latihan.js"></script>
+  <script>
+    const REKAP_API_URL = "https://script.google.com/macros/s/AKfycbzjXksv3NIBZmucRvTwF46BHoDLDhJnowrzNMsmL-Hr_WQHsy731AqI6pAvUiCBteuy/exec";
+    let dataRekapAktif = [];
+
+    function bukaModalRekap() {
+      document.getElementById("rekapModal").classList.add("aktif");
+    }
+
+    function tutupModalRekap() {
+      document.getElementById("rekapModal").classList.remove("aktif");
+    }
+
+    function resetModalRekap() {
+      dataRekapAktif = [];
+      document.getElementById("rekapFormLogin").reset();
+      document.getElementById("rekapFormLogin").style.display = "grid";
+      document.getElementById("rekapAreaHasil").style.display = "none";
+      document.getElementById("rekapCari").value = "";
+      document.getElementById("rekapBodyTabel").innerHTML = "";
+      document.getElementById("rekapPesanError").style.display = "none";
+    }
+
+    function escapeRekapHtml_(teks) {
+      return String(teks == null ? "" : teks)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatBenarRekap_(benar, total) {
+      const b = benar == null ? "" : String(benar).trim();
+      const t = total == null ? "" : String(total).trim();
+      if (b === "") return "-";
+      return t !== "" ? b + "/" + t : b;
+    }
+
+    function ambilBarisTersaringRekap_() {
+      const q = document.getElementById("rekapCari").value.trim().toLowerCase();
+      if (!q) return dataRekapAktif;
+      return dataRekapAktif.filter(function (item) {
+        return (
+          String(item.nama_siswa || "") + " " +
+          String(item.kelas_siswa || "") + " " +
+          String(item.judul_kuis || "") + " " +
+          String(item.akses || "")
+        ).toLowerCase().includes(q);
+      });
+    }
+
+    async function muatRekapGuru(e) {
+      e.preventDefault();
+      const nama = document.getElementById("rekapNama").value.trim();
+      const tanggalLahir = document.getElementById("rekapTgl").value.trim();
+      const errBox = document.getElementById("rekapPesanError");
+      const btn = document.getElementById("rekapBtnMasuk");
+
+      errBox.style.display = "none";
+
+      if (!REKAP_API_URL || REKAP_API_URL.includes("TEMPEL_URL_WEB_APP")) {
+        errBox.textContent = "URL Web App Apps Script belum diisi pada baris REKAP_API_URL di file latihan.html.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+
+      try {
+        const resp = await fetch(REKAP_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            aksi: "rekap_guru",
+            nama: nama,
+            tanggalLahir: tanggalLahir
+          })
+        });
+
+        const teksResp = await resp.text();
+        let json = null;
+        try {
+          json = JSON.parse(teksResp);
+        } catch (parseErr) {
+          throw new Error("Respons server tidak sesuai. Pastikan URL Web App benar dan deployment sudah diperbarui.");
+        }
+
+        if (json.status !== "success") {
+          errBox.textContent = json.message || "Verifikasi gagal.";
+          errBox.style.display = "block";
+          return;
+        }
+
+        dataRekapAktif = Array.isArray(json.data) ? json.data : [];
+        document.getElementById("rekapNamaGuru").textContent = (json.guru && json.guru.nama) ? json.guru.nama : nama;
+
+        const chips = [];
+        ((json.guru && json.guru.kelas_wali) || []).forEach(function (k) {
+          chips.push('<span class="rekap-chip">Wali ' + escapeRekapHtml_(k) + '</span>');
+        });
+        ((json.guru && json.guru.mapel_diampu) || []).forEach(function (m) {
+          chips.push('<span class="rekap-chip">' + escapeRekapHtml_(m) + '</span>');
+        });
+        document.getElementById("rekapInfoAkses").innerHTML = chips.join("");
+
+        document.getElementById("rekapFormLogin").style.display = "none";
+        document.getElementById("rekapAreaHasil").style.display = "block";
+        renderTabelRekap();
+      } catch (err) {
+        errBox.textContent = err.message || "Tidak dapat terhubung ke server spreadsheet.";
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lihat Rekap Nilai";
+      }
+    }
+
+    function renderTabelRekap() {
+      const baris = ambilBarisTersaringRekap_();
+      const tbody = document.getElementById("rekapBodyTabel");
+
+      document.getElementById("rekapStatTotal").textContent = baris.length;
+      const nilaiAngka = baris
+        .map(function (r) {
+          const s = String(r.nilai == null ? "" : r.nilai).trim();
+          return s === "" ? NaN : Number(s);
+        })
+        .filter(function (n) { return Number.isFinite(n); });
+
+      document.getElementById("rekapStatRata").textContent = nilaiAngka.length
+        ? (nilaiAngka.reduce(function (a, b) { return a + b; }, 0) / nilaiAngka.length).toFixed(1)
+        : "-";
+      document.getElementById("rekapStatMax").textContent = nilaiAngka.length
+        ? Math.max.apply(null, nilaiAngka)
+        : "-";
+
+      if (baris.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px;">Belum ada data nilai yang sesuai.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = baris.map(function (item) {
+        return (
+          "<tr>" +
+            "<td>" + escapeRekapHtml_(item.waktu) + "</td>" +
+            "<td>" + escapeRekapHtml_(item.nama_siswa) + "</td>" +
+            "<td>" + escapeRekapHtml_(item.kelas_siswa) + "</td>" +
+            "<td>" + escapeRekapHtml_(item.judul_kuis) + "</td>" +
+            "<td>" + escapeRekapHtml_(formatBenarRekap_(item.benar, item.total_soal)) + "</td>" +
+            "<td><strong>" + escapeRekapHtml_(item.nilai) + "</strong></td>" +
+            "<td>" + escapeRekapHtml_(item.akses) + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    function unduhCsvRekap() {
+      const baris = ambilBarisTersaringRekap_();
+      if (!baris.length) return;
+      const kolom = ["Waktu", "Nama Siswa", "Kelas", "Judul Kuis", "Benar", "Total Soal", "Nilai", "Peran Akses"];
+      const escCsv = function (v) {
+        let s = String(v == null ? "" : v);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      };
+      const isi = [
+        kolom.map(escCsv).join(","),
+        ...baris.map(function (r) {
+          return [r.waktu, r.nama_siswa, r.kelas_siswa, r.judul_kuis, r.benar, r.total_soal, r.nilai, r.akses]
+            .map(escCsv).join(",");
+        })
+      ].join("\n");
+
+      const blob = new Blob(["\uFEFF" + isi], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rekap-nilai-maarif.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("rekapModal").addEventListener("click", function (ev) {
+      if (ev.target.id === "rekapModal") tutupModalRekap();
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && document.getElementById("rekapModal").classList.contains("aktif")) {
+        tutupModalRekap();
+      }
+    });
+  </script>
 </body>
 </html>
