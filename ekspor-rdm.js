@@ -1567,194 +1567,257 @@
     });
   }
 
-  function bangunSheetRdmStandar_(wb, cfg) {
-    const isSas = cfg.jenis === "sas";
-    const sheetName = String(cfg.sheetName || (isSas ? "PAS" : "1")).slice(0, 31);
-    const ws = wb.addWorksheet(sheetName, { views: [{ showGridLines: true }] });
+  function bangunSheetRdmStandar_(wb, opsi) {
+  const {
+    jenis = 'SUMATIF', // 'SUMATIF' atau 'SAS'
+    namaSheet,
+    judulAtas,         // contoh: 'Nilai Sumatif-IX.9-Bahasa Indonesia'
+    namaPenilaian,     // Sumatif: angka urut (1, 2, ...); SAS: 'PAS'
+    kelasMapel,        // contoh: 'IX.9/Bahasa Indonesia' (bukan 'Semua Mapel')
+    materi = '',
+    kktp = null,
+    siswa = []         // [{ id_rdm, nis, nisn, nama, nilai }]
+  } = opsi;
 
-    const kelasRdm = formatKelasRdm_(dataMatriksAktif.kelas);
-    const namaMapel = mapelLabelDariUi_();
-    const siswaList = Array.isArray(dataMatriksAktif.matriks) ? dataMatriksAktif.matriks : [];
-    const maxRow = Math.max(BARIS_AKHIR_TEMPLATE_RDM, 6 + siswaList.length);
-
-    ws.columns = [
-      { width: 9.14 },
-      { width: 19.29, hidden: true },
-      { width: 12.0 },
-      { width: 16.14 },
-      { width: 47.57 },
-      { width: 9.86 },
-      { width: 9.14, hidden: true }
-    ];
-
-    const fillAbuHeader = { type: "pattern", pattern: "solid", fgColor: { argb: "FF808080" } };
-    const fillAbuData = { type: "pattern", pattern: "solid", fgColor: { argb: "FFBFBFBF" } };
-    const fillKuning = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFF00" } };
-    const fontPutihBold = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
-    const fontHitam = { name: "Calibri", size: 11, bold: false, color: { argb: "FF000000" } };
-    const fontJudul = { name: "Calibri", size: 14, bold: true, color: { argb: "FF000000" } };
-
-    ws.mergeCells("A1:F1");
-    const cJudul = ws.getCell("A1");
-    cJudul.value = (isSas ? "Nilai SAS-" : "Nilai Sumatif-") + kelasRdm + "-" + namaMapel;
-    cJudul.font = fontJudul;
-    cJudul.alignment = { horizontal: "center", vertical: "middle" };
-    ws.getRow(1).height = 25.5;
-
-    ws.mergeCells("B2:C2");
-    ws.mergeCells("E2:F2");
-
-    const cA2 = ws.getCell("A2");
-    cA2.value = "Nama";
-    cA2.font = fontPutihBold;
-    cA2.fill = fillAbuHeader;
-    cA2.border = gayaBorderHitam_(true, true, true, true);
-
-    const cB2 = ws.getCell("B2");
-    cB2.value = isSas ? "PAS" : cfg.namaPenilaian;
-    cB2.font = fontHitam;
-    cB2.fill = fillKuning;
-    cB2.alignment = { horizontal: "left", vertical: "top" };
-    cB2.border = gayaBorderHitam_(true, true, true, false);
-    ws.getCell("C2").fill = fillKuning;
-    ws.getCell("C2").border = gayaBorderHitam_(true, false, true, true);
-
-    const cD2 = ws.getCell("D2");
-    cD2.value = "Kelas/Mapel:";
-    cD2.font = fontPutihBold;
-    cD2.fill = fillAbuHeader;
-    cD2.alignment = { horizontal: "right", vertical: "bottom" };
-    cD2.border = gayaBorderHitam_(true, true, true, true);
-
-    const cE2 = ws.getCell("E2");
-    cE2.value = kelasRdm + "/" + namaMapel;
-    cE2.font = fontHitam;
-    cE2.fill = fillKuning;
-    cE2.alignment = { horizontal: "left", vertical: "middle" };
-    cE2.border = gayaBorderHitam_(true, true, true, false);
-    ws.getCell("F2").fill = fillKuning;
-    ws.getCell("F2").border = gayaBorderHitam_(true, false, true, true);
-
-    ws.mergeCells("A3:A4");
-    ws.mergeCells("B3:F4");
-
-    const cA3 = ws.getCell("A3");
-    cA3.value = "Materi";
-    cA3.font = fontPutihBold;
-    cA3.fill = fillAbuHeader;
-    cA3.alignment = { horizontal: "left", vertical: "middle" };
-    cA3.border = gayaBorderHitam_(true, true, true, true);
-    ws.getCell("A4").fill = fillAbuHeader;
-    ws.getCell("A4").border = gayaBorderHitam_(false, true, true, true);
-
-    const cB3 = ws.getCell("B3");
-    cB3.value = isSas ? null : (cfg.materi || null);
-    cB3.font = fontHitam;
-    cB3.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
-    for (let r = 3; r <= 4; r++) {
-      for (let c = 2; c <= 6; c++) {
-        const cell = ws.getCell(r, c);
-        cell.fill = fillKuning;
-        cell.border = gayaBorderHitam_(r === 3, c === 2, r === 4, c === 6);
-        if (r === 3 && c === 2) cell.protection = { locked: false };
-      }
-    }
-    if (isSas) {
-      ws.getRow(3).hidden = true;
-      ws.getRow(4).hidden = true;
-    }
-
-    if (!isSas) {
-      const cA5 = ws.getCell("A5");
-      cA5.value = "KKTP";
-      cA5.font = fontPutihBold;
-      cA5.fill = fillAbuHeader;
-      cA5.border = gayaBorderHitam_(true, true, true, true);
-
-      ws.getCell("B5").border = gayaBorderHitam_(false, false, true, false);
-      const cC5 = ws.getCell("C5");
-      cC5.value = cfg.kktp;
-      cC5.numFmt = "0";
-      cC5.font = fontHitam;
-      cC5.fill = fillKuning;
-      cC5.alignment = { horizontal: "left", vertical: "top" };
-      cC5.border = gayaBorderHitam_(true, false, true, true);
-      cC5.protection = { locked: false };
-      ws.getCell("D5").border = gayaBorderHitam_(false, false, true, false);
-      ws.getCell("E5").border = gayaBorderHitam_(false, false, true, false);
-      ws.getCell("F5").border = gayaBorderHitam_(false, false, true, false);
-    } else {
-      for (let c = 2; c <= 6; c++) {
-        const cell = ws.getCell(5, c);
-        cell.border = gayaBorderHitam_(false, false, true, false);
-        if (c === 3) cell.protection = { locked: false };
-      }
-    }
-
-    const headerRdm = ["No", "ID Siswa", "NIS", "Nisn", "Nama", "Nilai"];
-    headerRdm.forEach(function (teks, idx) {
-      const cell = ws.getCell(6, idx + 1);
-      cell.value = teks;
-      cell.font = fontPutihBold;
-      cell.fill = fillAbuHeader;
-      cell.alignment = { horizontal: "center", vertical: "bottom" };
-      cell.border = gayaBorderHitam_(true, true, true, true);
-    });
-
-    for (let r = 7; r <= maxRow; r++) {
-      const idxSiswa = r - 7;
-      const s = idxSiswa < siswaList.length ? siswaList[idxSiswa] : null;
-      const row = ws.getRow(r);
-
-      let nilai = null;
-      if (s) {
-        if (isSas) {
-          nilai = ambilNilaiSasSiswa_(s, cfg.kolomSas);
-        } else if (cfg.opsiItem) {
-          nilai = hitungNilaiOpsiSumatif_(s, cfg.opsiItem);
-        }
-      }
-
-      const idRdm = s ? String(s.id_siswa || s.id_rdm || "").trim() : "";
-      const nisSiswa = s ? String(s.nis || "").trim() : "";
-      const nisnSiswa = s ? bersihkanNisn_(s.nisn) : "";
-      const vals = s ? [idxSiswa + 1, idRdm, nisSiswa, nisnSiswa, s.nama || ""] : [null, null, null, null, null];
-
-      for (let c = 1; c <= 5; c++) {
-        const cell = row.getCell(c);
-        cell.value = vals[c - 1] !== "" ? vals[c - 1] : null;
-        cell.numFmt = "@";
-        cell.font = fontHitam;
-        cell.fill = fillAbuData;
-        cell.border = gayaBorderHitam_(true, true, true, true);
-      }
-
-      const cellNilai = row.getCell(6);
-      cellNilai.value = nilai;
-      cellNilai.numFmt = "0";
-      cellNilai.font = fontHitam;
-      cellNilai.fill = fillKuning;
-      cellNilai.border = gayaBorderHitam_(true, true, true, true);
-      cellNilai.protection = { locked: !s };
-    }
-
-    ws.dataValidations.add("F7:F" + maxRow, {
-      type: "whole",
-      operator: "between",
-      allowBlank: true,
-      showInputMessage: true,
-      showErrorMessage: true,
-      promptTitle: "Harus Nomor",
-      prompt: "Isi dengan angka dari 0 sampai 100",
-      errorTitle: "Error",
-      error: "Nilai yang dimasukkan harus berupa angka bulat dari 0 sampai 100",
-      formulae: [0, 100]
-    });
-
-    terapkanCetakRdm_(ws);
-    return ws;
+  const isSas = String(jenis).toUpperCase() === 'SAS';
+  if (!kelasMapel || /semua\s*mapel/i.test(kelasMapel)) {
+    throw new Error('Ekspor template RDM wajib per satu mata pelajaran.');
   }
 
+  const ws = wb.addWorksheet(String(namaSheet || (isSas ? 'PAS' : '1')), {
+    views: [{
+      showGridLines: true,
+      showRowColHeaders: true,
+      activeCell: 'C5',
+      sqref: 'C5:C5'
+    }],
+    properties: {
+      defaultRowHeight: 14.4,
+      defaultColWidth: 0
+    },
+    pageSetup: {
+      paperSize: 1,
+      orientation: 'portrait',
+      scale: 100,
+      fitToWidth: 1,
+      fitToHeight: 1,
+      pageOrder: 'downThenOver',
+      showGridLines: false
+    }
+  });
+
+  ws.pageMargins = {
+    left: 0.7, right: 0.7,
+    top: 0.75, bottom: 0.75,
+    header: 0.3, footer: 0.3
+  };
+
+  // Lebar kolom persis template asli + kolom B dan G tersembunyi
+  ws.columns = [
+    { key: 'A', width: 9.140625 },
+    { key: 'B', width: 19.28515625, hidden: true },
+    { key: 'C', width: 12 },
+    { key: 'D', width: 16.140625 },
+    { key: 'E', width: 47.5703125 },
+    { key: 'F', width: 9.85546875 },
+    { key: 'G', width: 9.140625, hidden: true }
+  ];
+
+  const thin = { style: 'thin', color: { argb: 'FF000000' } };
+  const bAll = { top: thin, bottom: thin, left: thin, right: thin };
+  const fillAbuTua = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF808080' } };
+  const fillAbuMuda = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFBFBFBF' } };
+  const fillKuning = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
+  const fontNormal = { name: 'Calibri', size: 11, color: { argb: 'FF000000' } };
+  const fontHeader = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+
+  // Merge cells persis asli RDM
+  ws.mergeCells('A1:F1');
+  ws.mergeCells('B2:C2');
+  ws.mergeCells('E2:F2');
+  ws.mergeCells('A3:A4');
+  ws.mergeCells('B3:F4');
+
+  // Baris 1: Judul
+  ws.getRow(1).height = 25.5;
+  ws.getCell('A1').value = judulAtas;
+  ws.getCell('A1').font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FF000000' } };
+  ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'center', wrapText: false };
+
+  // Baris 2: Nama & Kelas/Mapel
+  ws.getCell('A2').value = 'Nama';
+  ws.getCell('A2').fill = fillAbuTua;
+  ws.getCell('A2').font = fontHeader;
+  ws.getCell('A2').border = bAll;
+
+  const nilaiB2 = isSas
+    ? 'PAS'
+    : (Number.isInteger(Number(namaPenilaian)) ? Number(namaPenilaian) : namaPenilaian);
+  ws.getCell('B2').value = nilaiB2;
+  ws.getCell('B2').fill = fillKuning;
+  ws.getCell('B2').font = fontNormal;
+  ws.getCell('B2').alignment = { horizontal: 'left', vertical: 'top', wrapText: false };
+  ws.getCell('B2').border = bAll;
+  ws.getCell('C2').border = { top: thin, bottom: thin, right: thin };
+
+  ws.getCell('D2').value = 'Kelas/Mapel:';
+  ws.getCell('D2').fill = fillAbuTua;
+  ws.getCell('D2').font = fontHeader;
+  ws.getCell('D2').alignment = { horizontal: 'right', vertical: 'bottom', wrapText: false };
+  ws.getCell('D2').border = bAll;
+
+  ws.getCell('E2').value = kelasMapel;
+  ws.getCell('E2').fill = fillKuning;
+  ws.getCell('E2').font = fontNormal;
+  ws.getCell('E2').alignment = { horizontal: 'left', vertical: 'center', wrapText: false };
+  ws.getCell('E2').border = bAll;
+  ws.getCell('F2').border = { top: thin, bottom: thin, right: thin };
+
+  // Baris 3-4: Materi (hidden untuk SAS)
+  ws.getCell('A3').value = 'Materi';
+  ws.getCell('A3').fill = fillAbuTua;
+  ws.getCell('A3').font = fontHeader;
+  ws.getCell('A3').alignment = { horizontal: 'left', vertical: 'center', wrapText: false };
+  ws.getCell('A3').border = bAll;
+  ws.getCell('A4').border = { bottom: thin, left: thin, right: thin };
+
+  ws.getCell('B3').value = isSas ? null : (materi || null);
+  ws.getCell('B3').fill = fillKuning;
+  ws.getCell('B3').font = fontNormal;
+  ws.getCell('B3').alignment = { horizontal: 'left', vertical: 'center', wrapText: true };
+  ws.getCell('B3').border = bAll;
+  ws.getCell('B3').protection = { locked: false };
+
+  for (const addr of ['C3', 'D3', 'E3']) {
+    ws.getCell(addr).border = { top: thin };
+    ws.getCell(addr).protection = { locked: false };
+  }
+  ws.getCell('F3').border = { top: thin, right: thin };
+  ws.getCell('F3').protection = { locked: false };
+  ws.getCell('B4').border = { bottom: thin, left: thin };
+  ws.getCell('B4').protection = { locked: false };
+  for (const addr of ['C4', 'D4', 'E4']) {
+    ws.getCell(addr).border = { bottom: thin };
+    ws.getCell(addr).protection = { locked: false };
+  }
+  ws.getCell('F4').border = { bottom: thin, right: thin };
+  ws.getCell('F4').protection = { locked: false };
+
+  if (isSas) {
+    ws.getRow(3).hidden = true;
+    ws.getRow(4).hidden = true;
+  }
+
+  // Baris 5: KKTP (kosong untuk SAS)
+  if (!isSas) {
+    ws.getCell('A5').value = 'KKTP';
+    ws.getCell('A5').fill = fillAbuTua;
+    ws.getCell('A5').font = fontHeader;
+    ws.getCell('A5').border = bAll;
+  }
+  for (const col of ['B', 'D', 'E', 'F']) {
+    ws.getCell(`${col}5`).border = { bottom: thin };
+    ws.getCell(`${col}5`).alignment = { vertical: 'top', wrapText: true };
+  }
+  const c5 = ws.getCell('C5');
+  c5.numFmt = 'General';
+  c5.protection = { locked: false };
+  if (!isSas) {
+    c5.value = kktp !== null && kktp !== '' ? Number(kktp) : null;
+    c5.fill = fillKuning;
+    c5.font = fontNormal;
+    c5.alignment = { horizontal: 'left', vertical: 'top', wrapText: false };
+    c5.border = { top: thin, bottom: thin, right: thin };
+  } else {
+    c5.value = null;
+    c5.border = { bottom: thin };
+    c5.alignment = { vertical: 'top', wrapText: true };
+  }
+
+  // Baris 6: Header tabel
+  const headers = ['No', 'ID Siswa', 'NIS', 'Nisn', 'Nama', 'Nilai'];
+  headers.forEach((teks, idx) => {
+    const cell = ws.getCell(6, idx + 1);
+    cell.value = teks;
+    cell.fill = fillAbuTua;
+    cell.font = fontHeader;
+    cell.alignment = { horizontal: 'center', vertical: 'bottom', wrapText: false };
+    cell.border = bAll;
+  });
+
+  // Baris 7-107: Data siswa & sisa baris terformat
+  const maxBarisData = 107;
+  for (let r = 7; r <= maxBarisData; r++) {
+    const item = siswa[r - 7];
+    const hasSiswa = Boolean(item);
+
+    const vals = hasSiswa
+      ? [
+          r - 6,
+          item.id_rdm || item.id_siswa || null,
+          item.nis ? (/^0/.test(String(item.nis)) ? String(item.nis) : Number(item.nis)) : null,
+          item.nisn ? (/^0/.test(String(item.nisn)) ? String(item.nisn) : Number(item.nisn)) : null,
+          item.nama || null,
+          item.nilai !== null && item.nilai !== '' && item.nilai !== undefined
+            ? Math.round(Number(item.nilai))
+            : null
+        ]
+      : [null, null, null, null, null, null];
+
+    for (let c = 1; c <= 5; c++) {
+      const cell = ws.getCell(r, c);
+      cell.value = vals[c - 1];
+      cell.numFmt = '@';
+      cell.fill = fillAbuMuda;
+      cell.font = fontNormal;
+      cell.border = bAll;
+      cell.protection = { locked: true };
+    }
+
+    const cellNilai = ws.getCell(r, 6);
+    cellNilai.value = vals[5];
+    cellNilai.numFmt = '0';
+    cellNilai.fill = fillKuning;
+    cellNilai.font = fontNormal;
+    cellNilai.border = bAll;
+    // Hanya baris berisi siswa yang dibuka kuncinya
+    cellNilai.protection = { locked: !hasSiswa };
+  }
+
+  // Pastikan dimensi XML mencakup G107
+  ws.getCell('G107').value = null;
+
+  // 3 aturan Data Validation sesuai template asli RDM
+  ws.dataValidations.add('B2:C2', {
+    allowBlank: true,
+    showInputMessage: true,
+    showErrorMessage: true,
+    promptTitle: 'Petunjuk!',
+    prompt: 'Isi dengan Nama Singkat, Misalnya PH 1, PH 2 atau UH 1, UH 2'
+  });
+  ws.dataValidations.add('B3:F4', {
+    allowBlank: true,
+    showInputMessage: true,
+    showErrorMessage: true,
+    promptTitle: 'Petunjuk!!',
+    prompt: 'Isi dengan Kompetensi Dasar atau materi singkat.'
+  });
+  ws.dataValidations.add('F7:F107', {
+    type: 'whole',
+    operator: 'between',
+    allowBlank: true,
+    showInputMessage: true,
+    showErrorMessage: true,
+    promptTitle: 'Harus Nomor',
+    prompt: 'Isi dengan angka dari 0 sampai 100',
+    errorTitle: 'Error',
+    error: 'Nilai yang dimasukkan harus berupa angka bulat dari 0 sampai 100',
+    formulae: [0, 100]
+  });
+
+  // Aktifkan proteksi sheet (catatan hash legacy 8619 di bawah)
+  return ws;
+}
   async function isiKeTemplateRdm_(ExcelJS, fileTpl, opsi, kolomLm, kolomSas) {
     const isSas = opsi.paket === "rdm_sas_saja";
     const paketSumatif = bangunOpsiSumatif_(kolomLm, opsi);
