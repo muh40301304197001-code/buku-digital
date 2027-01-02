@@ -1,5 +1,5 @@
 /**
- * Modul Ekspor Excel RDM (.xlsx) - Fase 5 (Template Resmi RDM + Katalog Baru)
+ * Modul Ekspor Excel RDM (.xlsx) - Fase 6 (Opsi B Wali Kelas + Sinkronisasi KKTP Manual)
  * LP Maarif NU Silanggaya
  * Membutuhkan ExcelJS 4.x (dimuat otomatis dari CDN bila belum tersedia).
  */
@@ -83,7 +83,8 @@
 
   let kktpUmumDiubah = false;
   let kktpPaiDiubah = false;
-  let petaOpsiSumatifAktif = {};
+  let konteksModalTerakhir = "";
+  let petaMateriSumatif = {};
 
   function colToLetter_(col) {
     let n = col;
@@ -130,7 +131,23 @@
     const el = document.getElementById(id);
     if (!el || String(el.value).trim() === "") return fallback;
     const n = Number(el.value);
-    return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : fallback;
+    return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
+  }
+
+  function validasiInputKktp_(id, label, wajibIsi) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const raw = String(el.value || "").trim();
+    if (!raw) {
+      if (wajibIsi) {
+        throw new Error(label + " belum diisi. Masukkan angka bulat 0 sampai 100 atau klik Reset ke bawaan.");
+      }
+      return;
+    }
+    const n = Number(raw);
+    if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0 || n > 100) {
+      throw new Error(label + " harus berupa angka bulat antara 0 sampai 100.");
+    }
   }
 
   function apakahTeksPai_(teks) {
@@ -173,6 +190,15 @@
       ? el.selectedOptions[0].textContent
       : "";
     return deteksiKelompokMapel_({ key: el.value, label: teks });
+  }
+
+  function kunciKonteksAktif_() {
+    const elMapel = document.getElementById("matriksMapel");
+    const mode = (dataMatriksAktif && dataMatriksAktif.mode) || "mapel";
+    const kelas = normKelas_(dataMatriksAktif && dataMatriksAktif.kelas);
+    const mapel = elMapel ? String(elMapel.value || "") : "";
+    const ta = String((dataMatriksAktif && dataMatriksAktif.ta) || "");
+    return [mode, kelas, mapel, ta].join("|");
   }
 
   function bersihkanNisn_(val) {
@@ -242,6 +268,10 @@
       kat.indexOf("AKHIR_SEMESTER") !== -1 || /\b(SAS|PAS|SAT|UAS)\b/.test(lbl);
   }
 
+  function isPaketRdmPerMapel_(paket) {
+    return paket === "rdm_sumatif_saja" || paket === "rdm_sas_saja" || paket === "rdm_lm_sas";
+  }
+
   function ekstrakLabelSlm_(k) {
     const grp = String((k && k.kelompok_slm) || "").trim().toUpperCase();
     const m = grp.match(/^SLM\s*(\d+)$/i);
@@ -295,6 +325,205 @@
     return peta[kunci] || raw || "Nilai Tertinggi";
   }
 
+  function hitungKktpUntukKolom_(kolom, opsi) {
+    const kelompok = kolom && kolom.kelompok ? kolom.kelompok : deteksiKelompokMapel_(kolom);
+    const adaOverride = kelompok === "PAI" ? opsi.overridePai : opsi.overrideUmum;
+    const kktpInput = kelompok === "PAI" ? opsi.kktpPai : opsi.kktpUmum;
+    if (adaOverride) return kktpInput;
+    const rawServer = (kolom && kolom.kktpServer !== undefined) ? kolom.kktpServer : (kolom ? kolom.kktp : null);
+    const kktpServer = angkaAtauNull_(rawServer);
+    return kktpServer !== null ? Math.round(kktpServer) : kktpInput;
+  }
+
+  function pilihModusAngka_(arr, fallback) {
+    if (!arr.length) return { nilai: fallback, sumber: "Default", beragam: false };
+    const hit = {};
+    let topVal = arr[0];
+    let topCnt = 0;
+    arr.forEach(function (v) {
+      hit[v] = (hit[v] || 0) + 1;
+      if (hit[v] > topCnt) {
+        topCnt = hit[v];
+        topVal = v;
+      }
+    });
+    return {
+      nilai: topVal,
+      sumber: "Server",
+      beragam: Object.keys(hit).length > 1
+    };
+  }
+
+  function ambilKktpServerPerKelompok_(semester, kecualiLatihan) {
+    const sumber = Array.isArray(dataMatriksAktif && dataMatriksAktif.kolom) ? dataMatriksAktif.kolom : [];
+    const isWali = !!(dataMatriksAktif && dataMatriksAktif.mode === "wali");
+    const elMapel = document.getElementById("matriksMapel");
+    const adaFilterMapel = !!(elMapel && elMapel.value);
+    const kelompokAktifMapel = kelompokMapelAktifUi_();
+
+    const daftarUmum = [];
+    const daftarPai = [];
+
+    const kumpulkan = function (pakaiFilter) {
+      sumber.forEach(function (c) {
+        const kol = {
+          key: c.key,
+          label: c.label || c.key,
+          kategori_rdm: String(c.kategori_rdm || "").toUpperCase(),
+          semester: String(c.semester || "").trim(),
+          kelompok_slm: String(c.kelompok_slm || "").trim(),
+          mapel_baku: String(c.mapel_baku || "").trim()
+        };
+        if (pakaiFilter) {
+          if (kecualiLatihan && isKolomLatihan_(kol)) return;
+          if (semester && semester !== "SEMUA" && kol.semester && kol.semester.toLowerCase() !== semester.toLowerCase()) return;
+        }
+        const kktpVal = angkaAtauNull_(c.kktp);
+        if (kktpVal === null) return;
+        const grp = isWali
+          ? deteksiKelompokMapel_(kol)
+          : (adaFilterMapel ? kelompokAktifMapel : deteksiKelompokMapel_(kol));
+        const bulat = Math.max(0, Math.min(100, Math.round(kktpVal)));
+        if (grp === "PAI") daftarPai.push(bulat);
+        else daftarUmum.push(bulat);
+      });
+    };
+
+    kumpulkan(true);
+    if (daftarUmum.length === 0 && daftarPai.length === 0) {
+      kumpulkan(false);
+    }
+
+    return {
+      Umum: pilihModusAngka_(daftarUmum, DEFAULT_KKTP_UMUM),
+      PAI: pilihModusAngka_(daftarPai, DEFAULT_KKTP_PAI)
+    };
+  }
+
+  function resolveKktpOpsiSumatif_(opsiItem, opsi) {
+    const sumberKolom = opsiItem && Array.isArray(opsiItem.sumberKolom) ? opsiItem.sumberKolom : [];
+    const kelompok = (!opsi.isWali && opsi.adaFilterMapel)
+      ? opsi.kelompokAktif
+      : ((opsiItem && opsiItem.kelompok) || (sumberKolom[0] && sumberKolom[0].kelompok) || "Umum");
+    const adaOverride = kelompok === "PAI" ? opsi.overridePai : opsi.overrideUmum;
+    const kktpInput = kelompok === "PAI" ? opsi.kktpPai : opsi.kktpUmum;
+
+    if (adaOverride) {
+      return { nilai: kktpInput, sumber: "Manual", kelompok: kelompok, beragam: false };
+    }
+
+    const daftarServer = [];
+    sumberKolom.forEach(function (k) {
+      const n = angkaAtauNull_(k.kktpServer !== undefined ? k.kktpServer : k.kktp);
+      if (n !== null) daftarServer.push(Math.max(0, Math.min(100, Math.round(n))));
+    });
+    if (daftarServer.length > 0) {
+      const info = pilihModusAngka_(daftarServer, kktpInput);
+      return { nilai: info.nilai, sumber: "Server", kelompok: kelompok, beragam: info.beragam };
+    }
+
+    return { nilai: kktpInput, sumber: "Default", kelompok: kelompok, beragam: false };
+  }
+
+  function sinkronkanInputKktp_(paksaReset) {
+    const elUmum = document.getElementById("rdmExKktpUmum");
+    const elPai = document.getElementById("rdmExKktpPai");
+    if (!elUmum || !elPai || !dataMatriksAktif) return;
+
+    if (paksaReset) {
+      kktpUmumDiubah = false;
+      kktpPaiDiubah = false;
+    }
+
+    const semEl = document.getElementById("rdmExSemester");
+    const kecualiLatEl = document.getElementById("rdmExKecualiLatihan");
+    const paketEl = document.getElementById("rdmExPaket");
+    const selLmEl = document.getElementById("rdmExLmPilih");
+
+    const semester = semEl ? semEl.value : "SEMUA";
+    const kecualiLatihan = kecualiLatEl ? kecualiLatEl.checked : true;
+    const infoServer = ambilKktpServerPerKelompok_(semester, kecualiLatihan);
+
+    let nilaiUmum = infoServer.Umum.nilai;
+    let nilaiPai = infoServer.PAI.nilai;
+
+    // Bila sedang di Mode Mapel dan memilih 1 kuis atau SLM, sesuaikan input aktif ke KKTP server item tersebut
+    const isWali = dataMatriksAktif.mode === "wali";
+    const paket = paketEl ? paketEl.value : "rdm_sumatif_saja";
+    const pilihVal = selLmEl ? selLmEl.value : "";
+    if (!isWali && paket === "rdm_sumatif_saja" && pilihVal && pilihVal !== "PILIH_DULU" && pilihVal !== "SEMUA") {
+      const opsiSementara = bacaOpsiUi_(false);
+      const kolomSementara = siapkanKolomFinal_(opsiSementara);
+      const kolomLm = kolomSementara.filter(function (k) { return !isKolomSas_(k); });
+      const paketSumatif = bangunOpsiSumatif_(kolomLm, opsiSementara);
+      const itemTerpilih = paketSumatif.semua.find(function (x) { return x.value === pilihVal; });
+      if (itemTerpilih) {
+        const refKol = itemTerpilih.sumberKolom || [];
+        const daftarSrv = [];
+        refKol.forEach(function (k) {
+          const n = angkaAtauNull_(k.kktpServer);
+          if (n !== null) daftarSrv.push(Math.max(0, Math.min(100, Math.round(n))));
+        });
+        if (daftarSrv.length > 0) {
+          const grp = opsiSementara.adaFilterMapel ? opsiSementara.kelompokAktif : itemTerpilih.kelompok;
+          const hasilSrv = pilihModusAngka_(daftarSrv, grp === "PAI" ? nilaiPai : nilaiUmum).nilai;
+          if (grp === "PAI") nilaiPai = hasilSrv;
+          else nilaiUmum = hasilSrv;
+        }
+      }
+    }
+
+    if (paksaReset || !kktpUmumDiubah) {
+      elUmum.value = String(nilaiUmum);
+    }
+    if (paksaReset || !kktpPaiDiubah) {
+      elPai.value = String(nilaiPai);
+    }
+  }
+
+  function perbaruiTagKktp_(idTag, isManual, sumberServer) {
+    const el = document.getElementById(idTag);
+    if (!el) return;
+    if (isManual) {
+      el.textContent = "Manual";
+      el.className = "rdm-ex-tag manual";
+    } else if (sumberServer === "Server") {
+      el.textContent = "Server";
+      el.className = "rdm-ex-tag server";
+    } else {
+      el.textContent = "Default";
+      el.className = "rdm-ex-tag default";
+    }
+  }
+
+  function fokusKeFilterMapel_() {
+    const overlay = document.getElementById("rdmExOverlay");
+    if (overlay) overlay.classList.remove("aktif");
+
+    const elMapel = document.getElementById("matriksMapel");
+    if (!elMapel) {
+      if (typeof tampilkanNotifPanel_ === "function") {
+        tampilkanNotifPanel_("Pilih satu mata pelajaran pada filter Mapel lalu klik Muat Matriks.", false);
+      }
+      return;
+    }
+
+    elMapel.scrollIntoView({ behavior: "smooth", block: "center" });
+    const outlineLama = elMapel.style.outline;
+    const shadowLama = elMapel.style.boxShadow;
+    elMapel.style.outline = "3px solid #d97706";
+    elMapel.style.boxShadow = "0 0 0 5px rgba(217, 119, 6, 0.24)";
+    try { elMapel.focus({ preventScroll: true }); } catch (err) { elMapel.focus(); }
+    setTimeout(function () {
+      elMapel.style.outline = outlineLama;
+      elMapel.style.boxShadow = shadowLama;
+    }, 2600);
+
+    if (typeof tampilkanNotifPanel_ === "function") {
+      tampilkanNotifPanel_("Pilih satu mata pelajaran pada dropdown Mapel, klik Muat Matriks, lalu buka kembali Ekspor Excel RDM.", false);
+    }
+  }
+
   function rumusJmlDiBawahKktp_(kolomList, colStart, rowNum, rowKktp) {
     if (!kolomList.length) return "0";
     return kolomList.map(function (_, kIdx) {
@@ -332,7 +561,7 @@
     return hasil.join("; ");
   }
 
-  function bangunOpsiSumatif_(kolomLm) {
+  function bangunOpsiSumatif_(kolomLm, opsi) {
     const grupMap = {};
     const daftarGrup = [];
     const daftarIndividu = [];
@@ -352,25 +581,41 @@
         }
         grupMap[slmLbl].sumberKolom.push(k);
       }
-      daftarIndividu.push({
+      const itemInd = {
         value: "KEY:" + k.key,
         namaPendek: k.label || k.key,
         label: k.label || k.key,
         materi_rdm: String(k.materi_rdm || (k.kosong ? "" : k.label) || "").trim(),
-        kktp: k.kktp,
         kelompok: k.kelompok,
         sumberKolom: [k],
         isGrupSlm: false
-      });
+      };
+      if (opsi) {
+        const res = resolveKktpOpsiSumatif_(itemInd, opsi);
+        itemInd.kktp = res.nilai;
+        itemInd.sumberKktp = res.sumber;
+      } else {
+        itemInd.kktp = k.kktp;
+      }
+      daftarIndividu.push(itemInd);
     });
 
     daftarGrup.sort(function (a, b) { return a.nomor - b.nomor; });
     daftarGrup.forEach(function (g) {
       const kFirst = g.sumberKolom[0];
-      g.label = g.namaPendek + (g.sumberKolom.length > 1 ? " (rata-rata " + g.sumberKolom.length + " kuis)" : " (" + (kFirst.label || kFirst.key) + ")");
+      g.label = g.namaPendek + (g.sumberKolom.length > 1
+        ? " (rata-rata " + g.sumberKolom.length + " kuis)"
+        : " (" + (kFirst.label || kFirst.key) + ")");
       g.materi_rdm = gabungMateriUnik_(g.sumberKolom);
-      g.kktp = kFirst.kktp;
       g.kelompok = kFirst.kelompok;
+      if (opsi) {
+        const res = resolveKktpOpsiSumatif_(g, opsi);
+        g.kktp = res.nilai;
+        g.sumberKktp = res.sumber;
+        g.kktpBeragam = res.beragam;
+      } else {
+        g.kktp = kFirst.kktp;
+      }
     });
 
     return {
@@ -494,6 +739,46 @@
         margin-bottom: 4px;
         text-transform: uppercase;
       }
+      .rdm-ex-label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 4px;
+      }
+      .rdm-ex-label-row label { margin-bottom: 0; }
+      .rdm-ex-tag {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      .rdm-ex-tag.manual { background: #fef3c7; color: #92400e; }
+      .rdm-ex-tag.server { background: #dcfce7; color: #166534; }
+      .rdm-ex-tag.default { background: #e2e8f0; color: #475569; }
+      .rdm-ex-kktp-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.75rem;
+        color: #475569;
+        margin-top: -5px;
+      }
+      .rdm-ex-reset-btn {
+        background: transparent;
+        border: none;
+        padding: 0;
+        color: #0b6e4f;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-decoration: underline;
+        cursor: pointer;
+        white-space: nowrap;
+      }
       .rdm-ex-field.aktif label { color: #0b6e4f; }
       .rdm-ex-input {
         width: 100%;
@@ -545,7 +830,20 @@
         padding: 9px 11px;
         font-size: 0.81rem;
         line-height: 1.4;
+        gap: 8px;
       }
+      .rdm-ex-shortcut-btn {
+        justify-self: start;
+        background: #d97706;
+        color: #ffffff;
+        border: none;
+        border-radius: 7px;
+        padding: 6px 11px;
+        font-size: 0.79rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .rdm-ex-shortcut-btn:hover { background: #b45309; }
       .rdm-ex-check {
         display: flex;
         align-items: flex-start;
@@ -573,6 +871,10 @@
         position: sticky;
         bottom: 0;
       }
+      #rdmExUnduh:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
       @media (max-width: 520px) {
         .rdm-ex-grid { grid-template-columns: 1fr; }
       }
@@ -597,7 +899,10 @@
         '</div>' +
         '<div class="rdm-ex-body">' +
           '<div class="rdm-ex-info" id="rdmExRingkas"></div>' +
-          '<div class="rdm-ex-warn" id="rdmExWaliNote"></div>' +
+          '<div class="rdm-ex-warn" id="rdmExWaliNote">' +
+            '<div id="rdmExWaliHintText"></div>' +
+            '<button type="button" class="rdm-ex-shortcut-btn" id="rdmExBtnPilihMapel" style="display:none;">Pilih Mapel di Filter Utama</button>' +
+          '</div>' +
           '<div class="rdm-ex-field">' +
             '<label for="rdmExMadrasah">Nama Satuan Pendidikan</label>' +
             '<input id="rdmExMadrasah" type="text" class="rdm-ex-input" value="LP Maarif NU Silanggaya" />' +
@@ -609,6 +914,7 @@
                 '<option value="rdm_sumatif_saja">Format RDM: Nilai Sumatif (1 File / Sheet 1)</option>' +
                 '<option value="rdm_sas_saja">Format RDM: Nilai SAS (Sheet PAS)</option>' +
                 '<option value="rdm_lm_sas">Format RDM: Unduh 2 File Terpisah (Sumatif &amp; SAS)</option>' +
+                '<option value="wali_leger">Leger Wali Kelas Lintas Mapel (Rekap_Wali_RDM)</option>' +
                 '<option value="lengkap">Paket Lengkap (Identitas, Sumatif, SAS, Rekap, Riwayat)</option>' +
                 '<option value="matriks_saja">Hanya Sheet Matriks / Leger</option>' +
               '</select>' +
@@ -637,15 +943,25 @@
             '</div>' +
             '<div class="rdm-ex-tpl-hint">Unggah file kosong atau file lama dari RDM agar kolom <b>ID Siswa</b>, <b>NIS</b>, urutan baris, teks <b>Kelas/Mapel</b>, kolom dan baris tersembunyi, serta proteksi sheet tetap asli. Sistem hanya menulis kolom <b>Nilai (F)</b> untuk murid yang memiliki skor, serta <b>KKTP (C5)</b> dan <b>Materi (B3)</b> pada template Sumatif.</div>' +
           '</div>' +
-          '<div class="rdm-ex-grid">' +
+          '<div class="rdm-ex-grid" id="rdmExKktpWrap">' +
             '<div class="rdm-ex-field" id="rdmExFieldUmum">' +
-              '<label for="rdmExKktpUmum" id="rdmExLblUmum">KKTP Mapel Umum</label>' +
-              '<input id="rdmExKktpUmum" type="number" min="0" max="100" class="rdm-ex-input" value="' + DEFAULT_KKTP_UMUM + '" />' +
+              '<div class="rdm-ex-label-row">' +
+                '<label for="rdmExKktpUmum" id="rdmExLblUmum">KKTP Mapel Umum</label>' +
+                '<span class="rdm-ex-tag default" id="rdmExTagUmum">Default</span>' +
+              '</div>' +
+              '<input id="rdmExKktpUmum" type="number" step="1" min="0" max="100" class="rdm-ex-input" value="' + DEFAULT_KKTP_UMUM + '" />' +
             '</div>' +
             '<div class="rdm-ex-field" id="rdmExFieldPai">' +
-              '<label for="rdmExKktpPai" id="rdmExLblPai">KKTP Mapel PAI</label>' +
-              '<input id="rdmExKktpPai" type="number" min="0" max="100" class="rdm-ex-input" value="' + DEFAULT_KKTP_PAI + '" />' +
+              '<div class="rdm-ex-label-row">' +
+                '<label for="rdmExKktpPai" id="rdmExLblPai">KKTP Mapel PAI</label>' +
+                '<span class="rdm-ex-tag default" id="rdmExTagPai">Default</span>' +
+              '</div>' +
+              '<input id="rdmExKktpPai" type="number" step="1" min="0" max="100" class="rdm-ex-input" value="' + DEFAULT_KKTP_PAI + '" />' +
             '</div>' +
+          '</div>' +
+          '<div class="rdm-ex-kktp-meta" id="rdmExKktpMetaWrap">' +
+            '<span id="rdmExKktpMeta">KKTP dapat diubah manual untuk file Nilai Sumatif dan rekap rapor.</span>' +
+            '<button type="button" class="rdm-ex-reset-btn" id="rdmExResetKktp">Reset ke bawaan</button>' +
           '</div>' +
           '<div class="rdm-ex-grid" id="rdmExBobotWrap">' +
             '<div class="rdm-ex-field">' +
@@ -682,34 +998,49 @@
       if (ev.target === wrap) tutup();
     });
 
+    document.getElementById("rdmExBtnPilihMapel").addEventListener("click", fokusKeFilterMapel_);
+
     document.getElementById("rdmExPaket").addEventListener("change", function () {
       const tplInput = document.getElementById("rdmExTplFile");
       if (tplInput) tplInput.value = "";
       perbaruiPilihanLm_();
+      sinkronkanInputKktp_(false);
       perbaruiInfoMode_();
     });
     document.getElementById("rdmExSemester").addEventListener("change", function () {
       perbaruiPilihanLm_();
+      sinkronkanInputKktp_(false);
       perbaruiInfoMode_();
     });
     document.getElementById("rdmExKecualiLatihan").addEventListener("change", function () {
       perbaruiPilihanLm_();
+      sinkronkanInputKktp_(false);
       perbaruiInfoMode_();
     });
     document.getElementById("rdmExLmPilih").addEventListener("change", function () {
       perbaruiInputMateriDariPilihan_();
+      sinkronkanInputKktp_(false);
       perbaruiInfoMode_();
     });
     document.getElementById("rdmExTplFile").addEventListener("change", function () {
       perbaruiPilihanLm_();
+      sinkronkanInputKktp_(false);
       perbaruiInfoMode_();
     });
     document.getElementById("rdmExKktpUmum").addEventListener("input", function () {
       kktpUmumDiubah = true;
+      perbaruiPilihanLm_();
       perbaruiInfoMode_();
     });
     document.getElementById("rdmExKktpPai").addEventListener("input", function () {
       kktpPaiDiubah = true;
+      perbaruiPilihanLm_();
+      perbaruiInfoMode_();
+    });
+    document.getElementById("rdmExResetKktp").addEventListener("click", function () {
+      sinkronkanInputKktp_(true);
+      perbaruiPilihanLm_();
+      sinkronkanInputKktp_(false);
       perbaruiInfoMode_();
     });
 
@@ -745,6 +1076,7 @@
     const materiEl = document.getElementById("rdmExMateri");
     const pilihLmEl = document.getElementById("rdmExLmPilih");
 
+    const isWali = !!(dataMatriksAktif && dataMatriksAktif.mode === "wali");
     const kktpUmum = bacaAngkaKktp_("rdmExKktpUmum", DEFAULT_KKTP_UMUM);
     const kktpPai = bacaAngkaKktp_("rdmExKktpPai", DEFAULT_KKTP_PAI);
     const bobotLm = Math.max(0, Math.min(100, bobotLmEl ? Number(bobotLmEl.value) || 0 : DEFAULT_BOBOT_LM));
@@ -754,6 +1086,7 @@
     const kktpAktif = kelompokAktif === "PAI" ? kktpPai : kktpUmum;
 
     return {
+      isWali: isWali,
       madrasah: madrasahEl ? (madrasahEl.value.trim() || "LP Maarif NU Silanggaya") : "LP Maarif NU Silanggaya",
       paket: paketEl ? paketEl.value : "rdm_sumatif_saja",
       semester: semEl ? semEl.value : "SEMUA",
@@ -777,14 +1110,12 @@
 
   function siapkanKolomFinal_(opsi) {
     const sumber = Array.isArray(dataMatriksAktif.kolom) ? dataMatriksAktif.kolom : [];
-    const isWali = dataMatriksAktif.mode === "wali";
-    const elMapel = document.getElementById("matriksMapel");
-    const adaFilterMapel = !!(elMapel && elMapel.value);
-    const kelompokAktifMapel = kelompokMapelAktifUi_();
+    const isWali = opsi.isWali;
 
     if (sumber.length > 0) {
       const hasil = [];
       sumber.forEach(function (c) {
+        const kktpServerRaw = angkaAtauNull_(c.kktp);
         const kolomNorm = {
           key: c.key,
           label: c.label || c.key,
@@ -795,6 +1126,7 @@
           aturan_skor: String(c.aturan_skor || "").trim(),
           mode_akses: String(c.mode_akses || "").trim(),
           mapel_baku: String(c.mapel_baku || "").trim(),
+          kktpServer: kktpServerRaw !== null ? Math.max(0, Math.min(100, Math.round(kktpServerRaw))) : null,
           kosong: false
         };
 
@@ -803,15 +1135,10 @@
           if (kolomNorm.semester.toLowerCase() !== opsi.semester.toLowerCase()) return;
         }
 
-        const kelompok = isWali
+        kolomNorm.kelompok = isWali
           ? deteksiKelompokMapel_(kolomNorm)
-          : (adaFilterMapel ? kelompokAktifMapel : deteksiKelompokMapel_(kolomNorm));
-        const kktpServer = angkaAtauNull_(c.kktp);
-        const adaOverride = kelompok === "PAI" ? opsi.overridePai : opsi.overrideUmum;
-        const kktpDefault = kelompok === "PAI" ? opsi.kktpPai : opsi.kktpUmum;
-
-        kolomNorm.kelompok = kelompok;
-        kolomNorm.kktp = (!adaOverride && kktpServer !== null) ? kktpServer : kktpDefault;
+          : (opsi.adaFilterMapel ? opsi.kelompokAktif : deteksiKelompokMapel_(kolomNorm));
+        kolomNorm.kktp = hitungKktpUntukKolom_(kolomNorm, opsi);
         hasil.push(kolomNorm);
       });
       if (hasil.length > 0 || !opsi.templateKosong) return hasil;
@@ -833,26 +1160,27 @@
           aturan_skor: "",
           mode_akses: "",
           kelompok: m.kelompok,
+          kktpServer: null,
           kktp: m.kelompok === "PAI" ? opsi.kktpPai : opsi.kktpUmum,
           kosong: true
         };
       });
     }
 
-    const kelompokDef = adaFilterMapel ? kelompokAktifMapel : "Umum";
+    const kelompokDef = opsi.adaFilterMapel ? opsi.kelompokAktif : "Umum";
     const kktpDef = kelompokDef === "PAI" ? opsi.kktpPai : opsi.kktpUmum;
     return [
       {
         key: "__tpl__LM1", label: "Sumatif 1", kategori_rdm: "SUMATIF_LM",
         semester: opsi.semester !== "SEMUA" ? opsi.semester : "", kelompok_slm: "SLM 1",
         materi_rdm: "", aturan_skor: "", mode_akses: "", kelompok: kelompokDef,
-        kktp: kktpDef, kosong: true
+        kktpServer: null, kktp: kktpDef, kosong: true
       },
       {
         key: "__tpl__SAS", label: "SAS", kategori_rdm: "SAS",
         semester: opsi.semester !== "SEMUA" ? opsi.semester : "", kelompok_slm: "SAS",
         materi_rdm: "", aturan_skor: "", mode_akses: "", kelompok: kelompokDef,
-        kktp: kktpDef, kosong: true
+        kktpServer: null, kktp: kktpDef, kosong: true
       }
     ];
   }
@@ -887,10 +1215,10 @@
     const sel = document.getElementById("rdmExLmPilih");
     const matEl = document.getElementById("rdmExMateri");
     if (!sel || !matEl) return;
-    const item = petaOpsiSumatifAktif[sel.value];
-    if (item && item.materi_rdm) {
-      matEl.value = item.materi_rdm;
-    } else if (sel.value === "PILIH_DULU" || sel.value === "SEMUA") {
+    const materi = petaMateriSumatif[sel.value];
+    if (materi) {
+      matEl.value = materi;
+    } else if (sel.value === "PILIH_DULU" || sel.value === "SEMUA" || !sel.value) {
       matEl.value = "";
     }
   }
@@ -902,11 +1230,11 @@
     const opsi = bacaOpsiUi_(false);
     const kolom = siapkanKolomFinal_(opsi);
     const kolomLm = kolom.filter(function (k) { return !isKolomSas_(k); });
-    const paketSumatif = bangunOpsiSumatif_(kolomLm);
+    const paketSumatif = bangunOpsiSumatif_(kolomLm, opsi);
     const tplInput = document.getElementById("rdmExTplFile");
     const adaFileTpl = !!(tplInput && tplInput.files && tplInput.files.length > 0);
 
-    petaOpsiSumatifAktif = {};
+    petaMateriSumatif = {};
     sel.innerHTML = "";
 
     if (paketSumatif.semua.length > 1) {
@@ -929,7 +1257,7 @@
       const grpEl = document.createElement("optgroup");
       grpEl.label = "Kelompok SLM";
       paketSumatif.grup.forEach(function (g) {
-        petaOpsiSumatifAktif[g.value] = g;
+        petaMateriSumatif[g.value] = g.materi_rdm || "";
         const opt = document.createElement("option");
         opt.value = g.value;
         opt.textContent = "Sheet 1 ← " + g.label;
@@ -942,7 +1270,7 @@
       const indEl = document.createElement("optgroup");
       indEl.label = "Kuis Satuan";
       paketSumatif.individu.forEach(function (item) {
-        petaOpsiSumatifAktif[item.value] = item;
+        petaMateriSumatif[item.value] = item.materi_rdm || "";
         const opt = document.createElement("option");
         opt.value = item.value;
         opt.textContent = "Sheet 1 ← " + item.label;
@@ -951,22 +1279,32 @@
       sel.appendChild(indEl);
     }
 
+    const adaDiDaftar = nilaiLama && paketSumatif.semua.some(function (x) {
+      return x.value === nilaiLama;
+    });
+
     if (paketSumatif.semua.length === 1) {
       sel.value = paketSumatif.semua[0].value;
-      perbaruiInputMateriDariPilihan_();
-    } else if (petaOpsiSumatifAktif[nilaiLama]) {
+    } else if (adaDiDaftar) {
       sel.value = nilaiLama;
+    } else if (!adaFileTpl && nilaiLama === "SEMUA" && paketSumatif.semua.length > 1) {
+      sel.value = "SEMUA";
     } else {
       sel.value = adaFileTpl ? "PILIH_DULU" : "SEMUA";
+    }
+
+    if (sel.value !== nilaiLama) {
       perbaruiInputMateriDariPilihan_();
     }
   }
 
   function perbaruiInfoMode_() {
     if (!dataMatriksAktif) return;
-    const isWali = dataMatriksAktif.mode === "wali";
     const opsi = bacaOpsiUi_(false);
+    const isWali = opsi.isWali;
     const paket = opsi.paket;
+    const blokirWali = isWali && isPaketRdmPerMapel_(paket);
+
     const sembunyikanBobot = isWali || paket !== "lengkap";
     document.getElementById("rdmExBobotWrap").style.display = sembunyikanBobot ? "none" : "grid";
 
@@ -978,12 +1316,20 @@
 
     const kolom = siapkanKolomFinal_(opsi);
     const kolomLm = kolom.filter(function (k) { return !isKolomSas_(k); });
-    const paketSumatif = bangunOpsiSumatif_(kolomLm);
+    const paketSumatif = bangunOpsiSumatif_(kolomLm, opsi);
     document.getElementById("rdmExLmWrap").style.display =
       (!isWali && paket === "rdm_sumatif_saja" && paketSumatif.semua.length > 0) ? "block" : "none";
 
+    const sembunyikanKktp = !isWali && paket === "rdm_sas_saja";
+    document.getElementById("rdmExKktpWrap").style.display = (blokirWali || sembunyikanKktp) ? "none" : "grid";
+    document.getElementById("rdmExKktpMetaWrap").style.display = (blokirWali || sembunyikanKktp) ? "none" : "flex";
+
     const tplInput = document.getElementById("rdmExTplFile");
     const adaFileTpl = modeTpl && tplInput && tplInput.files && tplInput.files.length > 0;
+
+    const infoServer = ambilKktpServerPerKelompok_(opsi.semester, opsi.kecualiLatihan);
+    perbaruiTagKktp_("rdmExTagUmum", opsi.overrideUmum, infoServer.Umum.sumber);
+    perbaruiTagKktp_("rdmExTagPai", opsi.overridePai, infoServer.PAI.sumber);
 
     const fieldUmum = document.getElementById("rdmExFieldUmum");
     const fieldPai = document.getElementById("rdmExFieldPai");
@@ -997,12 +1343,36 @@
     lblUmum.textContent = sorotUmum ? "KKTP Mapel Umum (Aktif)" : "KKTP Mapel Umum";
     lblPai.textContent = sorotPai ? "KKTP Mapel PAI (Aktif)" : "KKTP Mapel PAI";
 
-    const kktpKolomAktif = kolom.length > 0 ? kolom[0].kktp : opsi.kktpAktif;
-    const infoKktp = isWali
-      ? "KKTP Umum " + opsi.kktpUmum + " / PAI " + opsi.kktpPai
-      : (opsi.adaFilterMapel
-        ? "Kelompok " + opsi.kelompokAktif + " • KKTP " + kktpKolomAktif
-        : "KKTP Umum " + opsi.kktpUmum + " / PAI " + opsi.kktpPai);
+    const metaEl = document.getElementById("rdmExKktpMeta");
+    const infoAktifSrv = opsi.kelompokAktif === "PAI" ? infoServer.PAI : infoServer.Umum;
+    const overrideAktif = opsi.kelompokAktif === "PAI" ? opsi.overridePai : opsi.overrideUmum;
+    if (isWali) {
+      metaEl.textContent = (infoServer.Umum.beragam || infoServer.PAI.beragam)
+        ? "Beberapa kolom server memiliki KKTP berbeda; ubah manual untuk menyamakan."
+        : "KKTP terpisah otomatis per kelompok mapel PAI dan Umum.";
+    } else if (!overrideAktif && infoAktifSrv.beragam) {
+      metaEl.textContent = "KKTP tiap kuis dari server beragam; ketik manual untuk menyeragamkan C5.";
+    } else if (overrideAktif) {
+      metaEl.textContent = "KKTP manual aktif dan menggantikan nilai server pada sel C5 serta rekap.";
+    } else {
+      metaEl.textContent = "KKTP dapat diubah manual untuk file Nilai Sumatif dan rekap rapor.";
+    }
+
+    let infoKktp = "KKTP Umum " + opsi.kktpUmum + " / PAI " + opsi.kktpPai;
+    if (!isWali && opsi.adaFilterMapel) {
+      if (paket === "rdm_sas_saja") {
+        infoKktp = "Kelompok " + opsi.kelompokAktif + " • Template SAS tanpa sel KKTP";
+      } else if (paket === "rdm_sumatif_saja" && opsi.pilihLmVal && opsi.pilihLmVal !== "PILIH_DULU" && opsi.pilihLmVal !== "SEMUA") {
+        const itemAktif = paketSumatif.semua.find(function (x) { return x.value === opsi.pilihLmVal; });
+        if (itemAktif) {
+          const resK = resolveKktpOpsiSumatif_(itemAktif, opsi);
+          infoKktp = "Kelompok " + resK.kelompok + " • KKTP C5: " + resK.nilai + " (" + resK.sumber + ")";
+        }
+      } else {
+        const sumberLbl = overrideAktif ? "Manual" : infoAktifSrv.sumber;
+        infoKktp = "Kelompok " + opsi.kelompokAktif + " • KKTP " + opsi.kktpAktif + " (" + sumberLbl + ")";
+      }
+    }
 
     const jmlSiswa = Array.isArray(dataMatriksAktif.matriks) ? dataMatriksAktif.matriks.length : 0;
     document.getElementById("rdmExRingkas").textContent =
@@ -1010,22 +1380,38 @@
       " • " + (isWali ? "Mode Wali Kelas" : "Mode Mapel: " + mapelLabelDariUi_()) +
       " • " + jmlSiswa + " murid" +
       " • " + kolom.length + " kolom nilai" +
-      " • " + infoKktp +
+      (blokirWali ? "" : " • " + infoKktp) +
       (adaFileTpl ? " • Template asli: " + tplInput.files[0].name : "") +
       (dataMatriksAktif.ta ? " • TA " + dataMatriksAktif.ta : "") + ".";
 
     const warnEl = document.getElementById("rdmExWaliNote");
-    if (isWali && (paket === "rdm_sumatif_saja" || paket === "rdm_sas_saja" || paket === "rdm_lm_sas")) {
-      warnEl.textContent = "Mode Wali Kelas menghasilkan leger lintas mapel Rekap_Wali_RDM dengan KKTP otomatis per mapel. Untuk menghasilkan file format RDM Nilai Sumatif atau Nilai SAS, ubah filter ke Mode Mapel terlebih dahulu.";
-      warnEl.style.display = "block";
+    const warnTextEl = document.getElementById("rdmExWaliHintText");
+    const btnPilihMapel = document.getElementById("rdmExBtnPilihMapel");
+    const btnUnduh = document.getElementById("rdmExUnduh");
+
+    if (blokirWali) {
+      warnTextEl.textContent = "Sesuai Opsi B, ekspor format RDM Nilai Sumatif dan Nilai SAS wajib dilakukan per mata pelajaran. Pilih satu mata pelajaran pada filter utama lalu klik Muat Matriks terlebih dahulu, atau ubah Isi File Excel ke Leger Wali Kelas Lintas Mapel.";
+      btnPilihMapel.style.display = "inline-block";
+      warnEl.style.display = "grid";
+      btnUnduh.disabled = true;
+      btnUnduh.textContent = "Pilih Mapel Dahulu";
     } else if (!isWali && paket === "rdm_lm_sas") {
-      warnEl.textContent = "Browser dapat meminta izin untuk beberapa unduhan agar file kedua Nilai SAS ikut tersimpan.";
-      warnEl.style.display = "block";
+      warnTextEl.textContent = "Browser dapat meminta izin untuk beberapa unduhan agar file kedua Nilai SAS ikut tersimpan.";
+      btnPilihMapel.style.display = "none";
+      warnEl.style.display = "grid";
+      btnUnduh.disabled = false;
+      btnUnduh.textContent = "Unduh Excel (.xlsx)";
     } else if (!isWali && !adaFileTpl && (paket === "rdm_sumatif_saja" || paket === "rdm_sas_saja")) {
-      warnEl.textContent = "Tanpa mengunggah template asli RDM, kolom ID Siswa dan NIS akan kosong apabila belum dikirim server. Untuk mengunggah langsung ke RDM tanpa galat, disarankan menggunakan file template asli dari RDM.";
-      warnEl.style.display = "block";
+      warnTextEl.textContent = "Tanpa mengunggah template asli RDM, kolom ID Siswa dan NIS akan kosong apabila belum dikirim server. Untuk mengunggah langsung ke RDM tanpa galat, disarankan menggunakan file template asli dari RDM.";
+      btnPilihMapel.style.display = "none";
+      warnEl.style.display = "grid";
+      btnUnduh.disabled = false;
+      btnUnduh.textContent = "Unduh Excel (.xlsx)";
     } else {
+      btnPilihMapel.style.display = "none";
       warnEl.style.display = "none";
+      btnUnduh.disabled = false;
+      btnUnduh.textContent = "Unduh Excel (.xlsx)";
     }
   }
 
@@ -1371,7 +1757,7 @@
 
   async function isiKeTemplateRdm_(ExcelJS, fileTpl, opsi, kolomLm, kolomSas) {
     const isSas = opsi.paket === "rdm_sas_saja";
-    const paketSumatif = bangunOpsiSumatif_(kolomLm);
+    const paketSumatif = bangunOpsiSumatif_(kolomLm, opsi);
     let opsiTerpilih = null;
 
     if (!isSas) {
@@ -1384,7 +1770,7 @@
         if (!opsi.pilihLmVal || opsi.pilihLmVal === "PILIH_DULU" || opsi.pilihLmVal === "SEMUA") {
           throw new Error("Pilih satu kuis atau kelompok SLM terlebih dahulu agar nilai tidak salah masuk ke template RDM.");
         }
-        opsiTerpilih = petaOpsiSumatifAktif[opsi.pilihLmVal] || paketSumatif.semua.find(function (x) {
+        opsiTerpilih = paketSumatif.semua.find(function (x) {
           return x.value === opsi.pilihLmVal;
         });
         if (!opsiTerpilih) {
@@ -1415,19 +1801,18 @@
       throw new Error("File yang diunggah terdeteksi sebagai template Nilai SAS atau PAS, bukan template Nilai Sumatif.");
     }
 
-    // Pastikan kolom tersembunyi serta baris tersembunyi SAS tetap terjaga
     ws.getColumn(2).hidden = true;
     ws.getColumn(7).hidden = true;
+
+    let infoKktpHasil = null;
     if (isSas) {
       ws.getRow(3).hidden = true;
       ws.getRow(4).hidden = true;
     } else {
       const a5 = teksSelExcel_(ws.getCell(5, 1).value).trim().toUpperCase();
       if (a5 === "KKTP") {
-        const kktpTarget = (opsiTerpilih && angkaAtauNull_(opsiTerpilih.kktp) !== null)
-          ? Number(opsiTerpilih.kktp)
-          : opsi.kktpAktif;
-        ws.getCell(5, 3).value = kktpTarget;
+        infoKktpHasil = resolveKktpOpsiSumatif_(opsiTerpilih, opsi);
+        ws.getCell(5, 3).value = infoKktpHasil.nilai;
       }
       if (opsi.materiKustom) {
         ws.getCell(3, 2).value = opsi.materiKustom;
@@ -1506,6 +1891,8 @@
       cocokNama: cocokNama,
       terisi: totalTerisi,
       tanpaSkor: tanpaSkor,
+      kktpDitulis: infoKktpHasil ? infoKktpHasil.nilai : null,
+      sumberKktp: infoKktpHasil ? infoKktpHasil.sumber : "",
       belumCocok: belumCocok,
       namaAmbigu: namaAmbigu
     };
@@ -1534,13 +1921,13 @@
       ws,
       3,
       "REKAPITULASI NILAI & TEMPLATE RDM",
-      opsi.madrasah + " • " + (dataMatriksAktif.mode === "wali" ? "Wali Kelas" : namaMapel) + " " + kelasRdm + (dataMatriksAktif.ta ? " • TA " + dataMatriksAktif.ta : "")
+      opsi.madrasah + " • " + (opsi.isWali ? "Wali Kelas" : namaMapel) + " " + kelasRdm + (dataMatriksAktif.ta ? " • TA " + dataMatriksAktif.ta : "")
     );
 
     const tglUnduh = new Date().toLocaleString("id-ID", {
       day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
     });
-    const modeLabel = dataMatriksAktif.mode === "wali"
+    const modeLabel = opsi.isWali
       ? "Rekap Wali Kelas Lintas Mapel"
       : "Rekap Guru Mapel " + namaMapel;
     const infoBaris = [
@@ -1551,8 +1938,8 @@
       ["Filter Semester", opsi.semester],
       ["Semester / Tahun Ajaran", dataMatriksAktif.ta || "-"],
       ["Aturan Agregasi Skor", labelAturanSkor_(dataMatriksAktif.aturan)],
-      ["KKTP Mapel Umum", opsi.kktpUmum],
-      ["KKTP Mapel PAI", opsi.kktpPai],
+      ["KKTP Mapel Umum", opsi.kktpUmum + (opsi.overrideUmum ? " (Manual)" : "")],
+      ["KKTP Mapel PAI", opsi.kktpPai + (opsi.overridePai ? " (Manual)" : "")],
       ["Bobot Nilai Akhir Mode Mapel", "Sumatif " + opsi.bobotLm + "% + SAS " + opsi.bobotSas + "%"],
       ["Kecualikan Kuis LATIHAN", opsi.kecualiLatihan ? "Ya" : "Tidak"],
       ["Jumlah Murid", dataMatriksAktif.matriks.length],
@@ -1757,9 +2144,11 @@
     const colKet = colNilaiAkhir !== null ? colCursor++ : null;
     const totalCols = Math.max(4, colCursor - 1);
 
-    const kktpNa = (kolomFinal.length > 0 && angkaAtauNull_(kolomFinal[0].kktp) !== null)
-      ? kolomFinal[0].kktp
-      : opsi.kktpAktif;
+    const adaOverrideNa = opsi.kelompokAktif === "PAI" ? opsi.overridePai : opsi.overrideUmum;
+    const kktpNa = adaOverrideNa
+      ? opsi.kktpAktif
+      : ((kolomFinal.length > 0 && angkaAtauNull_(kolomFinal[0].kktp) !== null) ? kolomFinal[0].kktp : opsi.kktpAktif);
+
     const namaMapel = mapelLabelDariUi_();
     const kelasRdm = formatKelasRdm_(dataMatriksAktif.kelas);
     tambahHeaderJudul_(
@@ -1864,7 +2253,6 @@
         cRSas.numFmt = "0.0";
       }
 
-      // Pembulatan dilakukan satu kali pada Nilai Akhir
       if (colNilaiAkhir !== null) {
         const refLm = colRataLm !== null ? colToLetter_(colRataLm) + rowNum : null;
         const refSas = colRataSas !== null
@@ -1938,7 +2326,7 @@
   }
 
   function bangunSheetMatriks_(wb, opsi, kolomFinal) {
-    const isWali = dataMatriksAktif.mode === "wali";
+    const isWali = opsi.isWali;
     const ws = wb.addWorksheet("Matriks_RDM", {
       views: [{ state: "frozen", xSplit: 4, ySplit: 5, showGridLines: true }]
     });
@@ -2191,7 +2579,7 @@
   }
 
   function siapkanDaftarItemSumatif_(opsi, kolomLm, modeSemua) {
-    const paketSumatif = bangunOpsiSumatif_(kolomLm);
+    const paketSumatif = bangunOpsiSumatif_(kolomLm, opsi);
     if (modeSemua || opsi.pilihLmVal === "SEMUA") {
       if (paketSumatif.grup.length > 0) return paketSumatif.grup;
       if (paketSumatif.individu.length > 0) return paketSumatif.individu;
@@ -2200,11 +2588,11 @@
         namaPendek: "1",
         label: "",
         materi_rdm: opsi.materiKustom || "",
-        kktp: opsi.kktpAktif,
-        sumberKolom: [{ key: "__tpl__LM1", label: "", kosong: true }]
+        kelompok: opsi.kelompokAktif,
+        sumberKolom: [{ key: "__tpl__LM1", label: "", kelompok: opsi.kelompokAktif, kktpServer: null, kosong: true }]
       }];
     }
-    const pilihan = petaOpsiSumatifAktif[opsi.pilihLmVal] || paketSumatif.semua.find(function (x) {
+    const pilihan = paketSumatif.semua.find(function (x) {
       return x.value === opsi.pilihLmVal;
     });
     if (pilihan) return [pilihan];
@@ -2223,12 +2611,13 @@
       const materi = (daftarItem.length === 1 && opsi.materiKustom)
         ? opsi.materiKustom
         : (item.materi_rdm || "");
+      const infoKktp = resolveKktpOpsiSumatif_(item, opsi);
       bangunSheetRdmStandar_(wb, {
         jenis: "sumatif",
         sheetName: String(idx + 1),
         namaPenilaian: idx + 1,
         materi: materi,
-        kktp: angkaAtauNull_(item.kktp) !== null ? item.kktp : opsi.kktpAktif,
+        kktp: infoKktp.nilai,
         opsiItem: item
       });
     });
@@ -2256,8 +2645,39 @@
     const btn = document.getElementById("rdmExUnduh");
     errBox.style.display = "none";
 
+    const opsiAwal = bacaOpsiUi_();
+    if (opsiAwal.isWali && isPaketRdmPerMapel_(opsiAwal.paket)) {
+      errBox.textContent = "Pilih satu mata pelajaran pada filter utama lalu klik Muat Matriks terlebih dahulu sebelum mengekspor format RDM.";
+      errBox.style.display = "block";
+      return;
+    }
+
+    try {
+      if (opsiAwal.isWali) {
+        validasiInputKktp_("rdmExKktpUmum", "KKTP Mapel Umum", true);
+        validasiInputKktp_("rdmExKktpPai", "KKTP Mapel PAI", true);
+      } else if (opsiAwal.paket !== "rdm_sas_saja") {
+        if (opsiAwal.adaFilterMapel) {
+          if (opsiAwal.kelompokAktif === "PAI") {
+            validasiInputKktp_("rdmExKktpPai", "KKTP Mapel PAI", true);
+            validasiInputKktp_("rdmExKktpUmum", "KKTP Mapel Umum", false);
+          } else {
+            validasiInputKktp_("rdmExKktpUmum", "KKTP Mapel Umum", true);
+            validasiInputKktp_("rdmExKktpPai", "KKTP Mapel PAI", false);
+          }
+        } else {
+          validasiInputKktp_("rdmExKktpUmum", "KKTP Mapel Umum", true);
+          validasiInputKktp_("rdmExKktpPai", "KKTP Mapel PAI", true);
+        }
+      }
+    } catch (errValidasi) {
+      errBox.textContent = errValidasi.message;
+      errBox.style.display = "block";
+      return;
+    }
+
     const opsi = bacaOpsiUi_();
-    const isWali = dataMatriksAktif.mode === "wali";
+    const isWali = opsi.isWali;
     const tplInput = document.getElementById("rdmExTplFile");
     const fileTpl = (!isWali && (opsi.paket === "rdm_sumatif_saja" || opsi.paket === "rdm_sas_saja") &&
       tplInput && tplInput.files && tplInput.files[0]) ? tplInput.files[0] : null;
@@ -2288,6 +2708,9 @@
             "Nilai terisi: " + hasil.terisi,
             "Tanpa skor: " + hasil.tanpaSkor
           ];
+          if (hasil.kktpDitulis !== null) {
+            bagian.push("KKTP C5: " + hasil.kktpDitulis + " (" + hasil.sumberKktp + ")");
+          }
           if (hasil.namaAmbigu.length) bagian.push("Nama ganda dilewati: " + hasil.namaAmbigu.join(", "));
           if (hasil.belumCocok.length) bagian.push("Belum cocok: " + hasil.belumCocok.join(", "));
           tampilkanNotifPanel_(bagian.join(" • "), false);
@@ -2360,12 +2783,13 @@
         bangunSheetIdentitas_(wb, opsi, kolomFinal);
         const daftarItem = siapkanDaftarItemSumatif_(opsi, kolomLm, true);
         daftarItem.forEach(function (item, idx) {
+          const infoKktp = resolveKktpOpsiSumatif_(item, opsi);
           bangunSheetRdmStandar_(wb, {
             jenis: "sumatif",
             sheetName: String(idx + 1),
             namaPenilaian: idx + 1,
             materi: (daftarItem.length === 1 && opsi.materiKustom) ? opsi.materiKustom : (item.materi_rdm || ""),
-            kktp: angkaAtauNull_(item.kktp) !== null ? item.kktp : opsi.kktpAktif,
+            kktp: infoKktp.nilai,
             opsiItem: item
           });
         });
@@ -2403,8 +2827,7 @@
       errBox.textContent = err.message || "Gagal membuat file Excel.";
       errBox.style.display = "block";
     } finally {
-      btn.disabled = false;
-      btn.textContent = "Unduh Excel (.xlsx)";
+      perbaruiInfoMode_();
     }
   }
 
@@ -2426,15 +2849,41 @@
     }
 
     buatModalEkspor_();
-    kktpUmumDiubah = false;
-    kktpPaiDiubah = false;
+
+    const konteksBaru = kunciKonteksAktif_();
+    const konteksBerubah = konteksBaru !== konteksModalTerakhir;
+    konteksModalTerakhir = konteksBaru;
+
+    const isWali = dataMatriksAktif.mode === "wali";
+    const selPaket = document.getElementById("rdmExPaket");
+    const optWaliLeger = selPaket.querySelector('option[value="wali_leger"]');
+    if (optWaliLeger) {
+      optWaliLeger.hidden = !isWali;
+      optWaliLeger.disabled = !isWali;
+    }
+
+    if (konteksBerubah) {
+      kktpUmumDiubah = false;
+      kktpPaiDiubah = false;
+      const matEl = document.getElementById("rdmExMateri");
+      if (matEl) matEl.value = "";
+      const selLm = document.getElementById("rdmExLmPilih");
+      if (selLm) {
+        selLm.innerHTML = "";
+        selLm.value = "";
+      }
+      if (!isWali && selPaket.value === "wali_leger") {
+        selPaket.value = "rdm_sumatif_saja";
+      }
+    }
+
     const tplInput = document.getElementById("rdmExTplFile");
     if (tplInput) tplInput.value = "";
-    const matEl = document.getElementById("rdmExMateri");
-    if (matEl) matEl.value = "";
 
     perbaruiPilihanSemester_();
+    sinkronkanInputKktp_(konteksBerubah);
     perbaruiPilihanLm_();
+    sinkronkanInputKktp_(false);
     perbaruiInfoMode_();
     document.getElementById("rdmExError").style.display = "none";
     document.getElementById("rdmExOverlay").classList.add("aktif");
