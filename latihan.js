@@ -3,6 +3,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjXksv3NIBZmuc
 let latihanData = [];
 let bankKuis = {};
 let siswaPerKelas = {};
+let modeServerAman = false;
 let statusDaftarSiswa = "memuat"; // "memuat" | "siap" | "kosong" | "gagal"
 let pesanDaftarSiswa = "Memuat daftar kelas dan siswa...";
 
@@ -18,6 +19,172 @@ const modalKuis = document.getElementById("modal-kuis");
 const kuisJudul = document.getElementById("kuis-judul");
 const kuisKonten = document.getElementById("kuis-konten");
 const btnTutupKuis = document.getElementById("btn-tutup-kuis");
+
+function pasangStyleKuisAman() {
+  if (document.getElementById("style-kuis-aman")) return;
+  const style = document.createElement("style");
+  style.id = "style-kuis-aman";
+  style.textContent = `
+    .btn-opsi.dipilih {
+      border-color: #0b6e4f !important;
+      background-color: #ecfdf5 !important;
+      color: #065f46 !important;
+      font-weight: 600;
+      box-shadow: 0 0 0 2px rgba(11, 110, 79, 0.16);
+    }
+    .badge-sas {
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+    .kotak-peringatan-lintas {
+      margin: 10px 0 4px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #fcd34d;
+      background-color: #fffbeb;
+      color: #92400e;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .cek-konfirmasi-lintas {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cek-konfirmasi-lintas input {
+      margin-top: 3px;
+      cursor: pointer;
+    }
+    .kuis-meta-atas {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .kuis-badge-aman {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+    .kuis-badge-lintas {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .nav-kuis-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .btn-nav-sekunder {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #1e293b;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-nav-sekunder:hover:not(:disabled) {
+      background-color: #e2e8f0;
+    }
+    .btn-nav-sekunder:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .skor-meta-pill {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+    .review-list {
+      margin-top: 18px;
+      text-align: left;
+      display: grid;
+      gap: 10px;
+      max-height: 44vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .review-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 11px 13px;
+      background-color: #f8fafc;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+    .review-item.benar {
+      border-color: #a7f3d0;
+      background-color: #f0fdf4;
+    }
+    .review-item.salah {
+      border-color: #fecaca;
+      background-color: #fef2f2;
+    }
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .review-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .review-badge.benar {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+    .review-badge.salah {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+    .review-badge.kosong {
+      background-color: #e2e8f0;
+      color: #334155;
+    }
+    .review-soal {
+      font-weight: 600;
+      color: #0f172a;
+      margin: 0 0 6px;
+    }
+    .review-baris {
+      margin: 2px 0;
+      color: #334155;
+    }
+    .review-bahas {
+      margin: 6px 0 0;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+      color: #0f172a;
+    }
+  `;
+  document.head.appendChild(style);
+}
 
 function bersihkanTeks(nilai) {
   return String(nilai ?? "").replace(/\s+/g, " ").trim();
@@ -47,7 +214,8 @@ function konversiNomorUrut(teks) {
 
 function ekstrakInfoMapelBab(item) {
   const judul = bersihkanTeks(item.judul);
-  const mapelManual = bersihkanTeks(item.mapel || item.mata_pelajaran || "");
+  const mapelBakuRaw = bersihkanTeks(item.mapel_baku || item.mapel || item.mata_pelajaran || "");
+  const mapelManual = mapelBakuRaw.toLowerCase() === "umum" ? "" : mapelBakuRaw;
   const polaBab = /^(.*?)\s+(?:(Bab|Unit|Tema|Modul|Pelajaran|Pertemuan)\s+([IVXLCDM]+|\d+)\s*(?:[:\-–]\s*(.*))?)$/i;
   const cocok = judul.match(polaBab);
 
@@ -134,8 +302,12 @@ const aksesValid = sesiAktif && Boolean(namaLogin) && (isGuru || (isSiswa && Boo
 let kuisAktif = [];
 let indeksSoal = 0;
 let skor = 0;
+let jawabanSiswa = [];
+let pakaiModeAmanAktif = true;
+let sedangKirimSkor = false;
 let idKuisAktif = "";
 let judulKuisAktif = "";
+let kelasKuisAktifKode = "";
 let namaSiswa = isSiswa ? namaLogin : "";
 let kelasKodeSiswa = isSiswa ? normalisasiKelas(kelasAsliLogin) : "";
 if (kelasKodeSiswa && !kelasDalamRentang(kelasKodeSiswa, rentangKelasAktif)) {
@@ -427,12 +599,17 @@ async function muatDataDariSheet() {
   muatDaftarSiswa();
 
   try {
-    const response = await fetch(`${APPS_SCRIPT_URL}?aksi=latihan_soal`);
+    const response = await fetch(`${APPS_SCRIPT_URL}?aksi=latihan_soal&mode=aman`);
     const hasil = await response.json();
     if (hasil.status !== "ok") {
       throw new Error(hasil.message || "Respon server tidak valid");
     }
-    latihanData = Array.isArray(hasil.latihanData) ? hasil.latihanData : [];
+    modeServerAman = String(hasil.mode || "").toLowerCase() === "aman";
+    const semuaKatalog = Array.isArray(hasil.latihanData) ? hasil.latihanData : [];
+    // Sembunyikan kuis yang diarsipkan dari halaman publik siswa
+    latihanData = semuaKatalog.filter(
+      (item) => bersihkanTeks(item.status || "AKTIF").toUpperCase() !== "ARSIP"
+    );
     bankKuis = hasil.bankKuis || {};
     renderLatihan(filterAktif);
   } catch (err) {
@@ -496,7 +673,7 @@ function renderLatihan(filterJenjang = filterAktif) {
         const infoTipe = labelTipe(item.tipe);
         const infoMapel = ekstrakInfoMapelBab(item);
         const teksGabungan = bersihkanTeks(
-          `${item.judul} ${infoMapel.mapel} ${infoMapel.labelBab} ${item.deskripsi} ${item.jenjang} ${item.kelas} ${item.tipe} ${infoTipe.teks}`
+          `${item.judul} ${infoMapel.mapel} ${item.kode_mapel || ""} ${infoMapel.labelBab} ${item.deskripsi} ${item.jenjang} ${item.kelas} ${item.tipe} ${infoTipe.teks} ${item.kategori_rdm || ""}`
         ).toLowerCase();
         return daftarKata.every((kata) => teksGabungan.includes(kata));
       });
@@ -552,6 +729,13 @@ function renderLatihan(filterJenjang = filterAktif) {
     badgeTipe.textContent = infoTipe.teks;
 
     badgeBaris.append(badgeJenjang, badgeTipe);
+
+    if (bersihkanTeks(item.kategori_rdm).toUpperCase() === "SAS") {
+      const badgeSas = document.createElement("span");
+      badgeSas.className = "badge badge-sas";
+      badgeSas.textContent = "SAS";
+      badgeBaris.appendChild(badgeSas);
+    }
 
     const judul = document.createElement("h3");
     judul.textContent = item.judul;
@@ -642,8 +826,29 @@ function isiOpsiNama(selectNama, kodeKelas, namaSebelumnya = "") {
   }
 }
 
-function perbaruiStatusTombolMulai(selectKelas, selectNama, btnMulai) {
-  btnMulai.disabled = statusDaftarSiswa !== "siap" || !selectKelas.value || !selectNama.value;
+function cekLintasKelasAktif(kodeKelasSiswa) {
+  return Boolean(kelasKuisAktifKode && kodeKelasSiswa && kelasKuisAktifKode !== kodeKelasSiswa);
+}
+
+function perbaruiPeringatanLintasKelas(selectKelas, selectNama, boxLintas, teksLintas, cekLintas, btnMulai) {
+  const kodeDipilih = selectKelas.value;
+  const lintas = cekLintasKelasAktif(kodeDipilih);
+
+  if (boxLintas && teksLintas && cekLintas) {
+    if (lintas) {
+      teksLintas.textContent =
+        `Peringatan lintas kelas: Anda memilih Kelas ${kodeDipilih}, sedangkan kuis ini ditujukan untuk Kelas ${kelasKuisAktifKode}. Pastikan Anda tidak salah memilih kelas atau kuis.`;
+      boxLintas.classList.remove("tersembunyi");
+      btnMulai.textContent = "Tetap Mulai (Lintas Kelas)";
+    } else {
+      boxLintas.classList.add("tersembunyi");
+      cekLintas.checked = false;
+      btnMulai.textContent = "Mulai Mengerjakan";
+    }
+  }
+
+  const konfirmasiOk = !lintas || (cekLintas && cekLintas.checked);
+  btnMulai.disabled = statusDaftarSiswa !== "siap" || !kodeDipilih || !selectNama.value || !konfirmasiOk;
 }
 
 function isiDropdownKelasDanNama(selectKelas, selectNama, infoEl, btnMuatUlang, btnMulai, izinkanPulih) {
@@ -688,7 +893,11 @@ function isiDropdownKelasDanNama(selectKelas, selectNama, infoEl, btnMuatUlang, 
   }
 
   btnMuatUlang.classList.toggle("tersembunyi", statusDaftarSiswa !== "gagal" && statusDaftarSiswa !== "kosong");
-  perbaruiStatusTombolMulai(selectKelas, selectNama, btnMulai);
+
+  const boxLintas = document.getElementById("peringatan-lintas-kelas");
+  const teksLintas = document.getElementById("teks-peringatan-lintas");
+  const cekLintas = document.getElementById("cek-konfirmasi-lintas");
+  perbaruiPeringatanLintasKelas(selectKelas, selectNama, boxLintas, teksLintas, cekLintas, btnMulai);
 }
 
 function perbaruiDropdownJikaTerbuka() {
@@ -704,8 +913,10 @@ function perbaruiDropdownJikaTerbuka() {
 
 function bukaFormIdentitas(id, judul) {
   const soalList = bankKuis[id];
+  const metaKuis = latihanData.find((item) => bersihkanTeks(item.id) === bersihkanTeks(id));
   idKuisAktif = id;
   judulKuisAktif = judul;
+  kelasKuisAktifKode = metaKuis ? normalisasiKelas(metaKuis.kelas) : "";
   kuisJudul.textContent = judul;
   modalKuis.classList.remove("tersembunyi");
   kuisKonten.innerHTML = "";
@@ -738,6 +949,23 @@ function bukaFormIdentitas(id, judul) {
   selectNama.required = true;
   selectNama.disabled = true;
 
+  const boxLintas = document.createElement("div");
+  boxLintas.id = "peringatan-lintas-kelas";
+  boxLintas.className = "kotak-peringatan-lintas tersembunyi";
+
+  const teksLintas = document.createElement("div");
+  teksLintas.id = "teks-peringatan-lintas";
+
+  const labelCekLintas = document.createElement("label");
+  labelCekLintas.className = "cek-konfirmasi-lintas";
+  const cekLintas = document.createElement("input");
+  cekLintas.type = "checkbox";
+  cekLintas.id = "cek-konfirmasi-lintas";
+  const teksCekLintas = document.createElement("span");
+  teksCekLintas.textContent = "Saya mengerti, tetap lanjutkan kuis lintas kelas (akan diberi tanda di rekap guru).";
+  labelCekLintas.append(cekLintas, teksCekLintas);
+  boxLintas.append(teksLintas, labelCekLintas);
+
   const infoEl = document.createElement("p");
   infoEl.id = "info-daftar-siswa";
   infoEl.className = "info-daftar-siswa tersembunyi";
@@ -758,20 +986,26 @@ function bukaFormIdentitas(id, judul) {
 
   selectKelas.addEventListener("change", () => {
     isiOpsiNama(selectNama, selectKelas.value, "");
-    perbaruiStatusTombolMulai(selectKelas, selectNama, btnMulai);
+    perbaruiPeringatanLintasKelas(selectKelas, selectNama, boxLintas, teksLintas, cekLintas, btnMulai);
   });
 
   selectNama.addEventListener("change", () => {
-    perbaruiStatusTombolMulai(selectKelas, selectNama, btnMulai);
+    perbaruiPeringatanLintasKelas(selectKelas, selectNama, boxLintas, teksLintas, cekLintas, btnMulai);
   });
 
-  form.append(labelKelas, selectKelas, labelNama, selectNama, infoEl, btnMuatUlang, btnMulai);
+  cekLintas.addEventListener("change", () => {
+    perbaruiPeringatanLintasKelas(selectKelas, selectNama, boxLintas, teksLintas, cekLintas, btnMulai);
+  });
+
+  form.append(labelKelas, selectKelas, labelNama, selectNama, boxLintas, infoEl, btnMuatUlang, btnMulai);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const kodeKelas = selectKelas.value;
     const namaDipilih = selectNama.value;
     if (!kodeKelas || !namaDipilih) return;
     if (!kelasDalamRentang(kodeKelas, rentangKelasAktif)) return;
+    if (cekLintasKelasAktif(kodeKelas) && !cekLintas.checked) return;
+
     kelasKodeSiswa = kodeKelas;
     kelasSiswa = `Kelas ${kodeKelas}`;
     namaSiswa = namaDipilih;
@@ -786,6 +1020,10 @@ function mulaiKuis(soalList) {
   kuisAktif = soalList;
   indeksSoal = 0;
   skor = 0;
+  jawabanSiswa = new Array(soalList.length).fill(-1);
+  sedangKirimSkor = false;
+  // Aktifkan mode aman bila server tidak mengirimkan kunci jawaban
+  pakaiModeAmanAktif = modeServerAman || typeof soalList[0].jawaban !== "number";
   renderSoal();
 }
 
@@ -793,9 +1031,31 @@ function renderSoal() {
   const data = kuisAktif[indeksSoal];
   kuisKonten.innerHTML = "";
 
+  const metaAtas = document.createElement("div");
+  metaAtas.className = "kuis-meta-atas";
+
   const progres = document.createElement("div");
   progres.className = "kuis-progres";
-  progres.textContent = `Soal ${indeksSoal + 1} dari ${kuisAktif.length}`;
+  progres.style.marginBottom = "0";
+  const sudahDijawab = jawabanSiswa.filter((j) => j >= 0).length;
+  progres.textContent = pakaiModeAmanAktif
+    ? `Soal ${indeksSoal + 1} dari ${kuisAktif.length} • Terjawab: ${sudahDijawab}/${kuisAktif.length}`
+    : `Soal ${indeksSoal + 1} dari ${kuisAktif.length}`;
+
+  metaAtas.appendChild(progres);
+
+  if (pakaiModeAmanAktif) {
+    const badgeAman = document.createElement("span");
+    badgeAman.className = "kuis-badge-aman";
+    badgeAman.textContent = "Penilaian Server Aman";
+    metaAtas.appendChild(badgeAman);
+  }
+  if (cekLintasKelasAktif(kelasKodeSiswa)) {
+    const badgeLintas = document.createElement("span");
+    badgeLintas.className = "kuis-badge-lintas";
+    badgeLintas.textContent = `Lintas Kelas (Kuis Kelas ${kelasKuisAktifKode})`;
+    metaAtas.appendChild(badgeLintas);
+  }
 
   const teksSoal = document.createElement("div");
   teksSoal.className = "kuis-soal";
@@ -804,6 +1064,67 @@ function renderSoal() {
   const opsiList = document.createElement("div");
   opsiList.className = "opsi-list";
 
+  if (pakaiModeAmanAktif) {
+    const navBar = document.createElement("div");
+    navBar.className = "nav-kuis-bar";
+
+    const btnPrev = document.createElement("button");
+    btnPrev.type = "button";
+    btnPrev.className = "btn-nav-sekunder";
+    btnPrev.textContent = "Sebelumnya";
+    btnPrev.disabled = indeksSoal === 0;
+    btnPrev.addEventListener("click", () => {
+      if (indeksSoal > 0) {
+        indeksSoal--;
+        renderSoal();
+      }
+    });
+
+    const isTerakhir = indeksSoal === kuisAktif.length - 1;
+    const btnNext = document.createElement("button");
+    btnNext.type = "button";
+    btnNext.className = "btn-aksi btn-lanjut";
+    btnNext.style.marginTop = "0";
+    btnNext.textContent = isTerakhir ? "Kirim & Lihat Skor" : "Soal Berikutnya";
+    btnNext.addEventListener("click", () => {
+      if (!isTerakhir) {
+        indeksSoal++;
+        renderSoal();
+        return;
+      }
+      const belum = jawabanSiswa.filter((j) => j < 0).length;
+      if (belum > 0) {
+        const lanjut = window.confirm(
+          `Masih ada ${belum} soal yang belum dijawab. Tetap kirim jawaban sekarang?`
+        );
+        if (!lanjut) return;
+      }
+      tampilkanSkorModeAman();
+    });
+
+    data.opsi.forEach((teksOpsi, idx) => {
+      const tombol = document.createElement("button");
+      tombol.type = "button";
+      tombol.className = "btn-opsi";
+      if (jawabanSiswa[indeksSoal] === idx) tombol.classList.add("dipilih");
+      tombol.textContent = teksOpsi;
+      tombol.addEventListener("click", () => {
+        jawabanSiswa[indeksSoal] = idx;
+        opsiList.querySelectorAll(".btn-opsi").forEach((t, i) => {
+          t.classList.toggle("dipilih", i === idx);
+        });
+        const totalTerjawab = jawabanSiswa.filter((j) => j >= 0).length;
+        progres.textContent = `Soal ${indeksSoal + 1} dari ${kuisAktif.length} • Terjawab: ${totalTerjawab}/${kuisAktif.length}`;
+      });
+      opsiList.appendChild(tombol);
+    });
+
+    navBar.append(btnPrev, btnNext);
+    kuisKonten.append(metaAtas, teksSoal, opsiList, navBar);
+    return;
+  }
+
+  // Fallback jika server masih berjalan pada mode kompatibel lama
   const pembahasan = document.createElement("div");
   pembahasan.className = "kuis-pembahasan tersembunyi";
   pembahasan.textContent = data.pembahasan ? `Pembahasan: ${data.pembahasan}` : "";
@@ -827,12 +1148,13 @@ function renderSoal() {
     tombol.addEventListener("click", () => {
       const semuaTombol = opsiList.querySelectorAll(".btn-opsi");
       semuaTombol.forEach((t) => { t.disabled = true; });
+      jawabanSiswa[indeksSoal] = idx;
       if (idx === data.jawaban) {
         tombol.classList.add("benar");
         skor++;
       } else {
         tombol.classList.add("salah");
-        semuaTombol[data.jawaban].classList.add("benar");
+        if (semuaTombol[data.jawaban]) semuaTombol[data.jawaban].classList.add("benar");
       }
       if (data.pembahasan) {
         pembahasan.classList.remove("tersembunyi");
@@ -842,20 +1164,30 @@ function renderSoal() {
     opsiList.appendChild(tombol);
   });
 
-  kuisKonten.append(progres, teksSoal, opsiList, pembahasan, btnLanjut);
+  kuisKonten.append(metaAtas, teksSoal, opsiList, pembahasan, btnLanjut);
 }
 
-async function kirimSkorKeSheet(nilai) {
+async function kirimSkorKeSheet(nilai, modeAman) {
+  const tokenSiswa = sessionStorage.getItem("maarif_siswa_token") || "";
   const payload = {
     aksi: "simpan_skor",
     id_kuis: idKuisAktif,
     judul_kuis: judulKuisAktif,
     nama_siswa: namaSiswa,
-    kelas_siswa: kelasSiswa,
-    benar: skor,
-    total_soal: kuisAktif.length,
-    nilai: nilai
+    kelas_siswa: kelasSiswa
   };
+
+  if (tokenSiswa) {
+    payload.token = tokenSiswa;
+  }
+
+  if (modeAman) {
+    payload.jawaban = jawabanSiswa.map((j) => (Number.isInteger(j) && j >= 0 ? j : -1));
+  } else {
+    payload.benar = skor;
+    payload.total_soal = kuisAktif.length;
+    payload.nilai = nilai;
+  }
 
   const response = await fetch(APPS_SCRIPT_URL, {
     method: "POST",
@@ -867,6 +1199,151 @@ async function kirimSkorKeSheet(nilai) {
   if (hasil.status !== "ok") {
     throw new Error(hasil.message || "Gagal menyimpan");
   }
+  return hasil;
+}
+
+function tampilkanSkorModeAman() {
+  if (sedangKirimSkor) return;
+  sedangKirimSkor = true;
+  kuisKonten.innerHTML = "";
+
+  const box = document.createElement("div");
+  box.className = "skor-box";
+
+  const infoSiswa = document.createElement("p");
+  infoSiswa.textContent = `${namaSiswa} (${kelasSiswa})`;
+
+  const label = document.createElement("p");
+  label.textContent = "Memeriksa jawaban di server...";
+
+  const angka = document.createElement("div");
+  angka.className = "skor-angka";
+  angka.textContent = "...";
+
+  const metaWrap = document.createElement("div");
+  metaWrap.className = "skor-meta-pill";
+
+  const statusSimpan = document.createElement("p");
+  statusSimpan.className = "status-simpan";
+  statusSimpan.textContent = "Mengirim jawaban dan menyimpan skor ke Google Sheets...";
+
+  const btnKirimUlang = document.createElement("button");
+  btnKirimUlang.type = "button";
+  btnKirimUlang.className = "btn-aksi btn-lanjut tersembunyi";
+  btnKirimUlang.textContent = "Kirim Ulang Jawaban";
+  btnKirimUlang.addEventListener("click", () => tampilkanSkorModeAman());
+
+  const btnUlang = document.createElement("button");
+  btnUlang.type = "button";
+  btnUlang.className = "btn-aksi btn-lanjut tersembunyi";
+  btnUlang.textContent = "Ulangi Kuis";
+  btnUlang.addEventListener("click", () => bukaFormIdentitas(idKuisAktif, judulKuisAktif));
+
+  const reviewWrap = document.createElement("div");
+  reviewWrap.className = "review-list tersembunyi";
+
+  box.append(infoSiswa, label, angka, metaWrap, statusSimpan, btnKirimUlang, btnUlang, reviewWrap);
+  kuisKonten.appendChild(box);
+
+  kirimSkorKeSheet(0, true)
+    .then((hasil) => {
+      sedangKirimSkor = false;
+      const benarServer = Number(hasil.benar) || 0;
+      const totalServer = Number(hasil.total_soal) || kuisAktif.length;
+      const nilaiServer = Number(hasil.nilai) || 0;
+
+      label.textContent = `Jawaban benar: ${benarServer} dari ${totalServer} soal`;
+      angka.textContent = `${nilaiServer}`;
+
+      metaWrap.innerHTML = "";
+      if (hasil.percobaan_ke) {
+        const pillCoba = document.createElement("span");
+        pillCoba.className = "kuis-badge-aman";
+        pillCoba.textContent = `Percobaan ke-${hasil.percobaan_ke}`;
+        metaWrap.appendChild(pillCoba);
+      }
+      if (hasil.ta_semester) {
+        const pillTa = document.createElement("span");
+        pillTa.className = "kuis-badge-aman";
+        pillTa.textContent = `TA ${hasil.ta_semester}`;
+        metaWrap.appendChild(pillTa);
+      }
+      if (hasil.lintas_kelas) {
+        const pillLintas = document.createElement("span");
+        pillLintas.className = "kuis-badge-lintas";
+        pillLintas.textContent = "Tercatat Lintas Kelas";
+        metaWrap.appendChild(pillLintas);
+      }
+
+      statusSimpan.className = "status-simpan sukses";
+      const adaWaliKosong = String(hasil.status_kirim || "").includes("WALI_BELUM_SET");
+      statusSimpan.textContent = adaWaliKosong
+        ? "Skor berhasil tersimpan (catatan: wali kelas untuk kelas ini belum diatur di spreadsheet)."
+        : "Skor terverifikasi server dan berhasil tercatat di rekap guru.";
+
+      btnKirimUlang.classList.add("tersembunyi");
+      btnUlang.classList.remove("tersembunyi");
+
+      if (Array.isArray(hasil.pembahasan) && hasil.pembahasan.length > 0) {
+        reviewWrap.innerHTML = "";
+        hasil.pembahasan.forEach((p, idx) => {
+          const itemSoal = kuisAktif[idx];
+          if (!itemSoal) return;
+
+          const card = document.createElement("div");
+          const kosong = p.jawaban_anda < 0;
+          card.className = `review-item ${p.benar ? "benar" : (kosong ? "" : "salah")}`;
+
+          const head = document.createElement("div");
+          head.className = "review-head";
+          const noEl = document.createElement("strong");
+          noEl.textContent = `Soal ${p.no || idx + 1}`;
+          const badge = document.createElement("span");
+          badge.className = `review-badge ${p.benar ? "benar" : (kosong ? "kosong" : "salah")}`;
+          badge.textContent = p.benar ? "Benar" : (kosong ? "Tidak Dijawab" : "Kurang Tepat");
+          head.append(noEl, badge);
+
+          const soalEl = document.createElement("p");
+          soalEl.className = "review-soal";
+          soalEl.textContent = itemSoal.soal;
+
+          const jawabAndaEl = document.createElement("p");
+          jawabAndaEl.className = "review-baris";
+          const teksJawabAnda = (!kosong && itemSoal.opsi[p.jawaban_anda] !== undefined)
+            ? itemSoal.opsi[p.jawaban_anda]
+            : "(Tidak dijawab)";
+          jawabAndaEl.textContent = `Jawaban Anda: ${teksJawabAnda}`;
+
+          const kunciEl = document.createElement("p");
+          kunciEl.className = "review-baris";
+          const teksKunci = (p.kunci >= 0 && itemSoal.opsi[p.kunci] !== undefined)
+            ? itemSoal.opsi[p.kunci]
+            : "-";
+          kunciEl.textContent = `Kunci Jawaban: ${teksKunci}`;
+
+          card.append(head, soalEl, jawabAndaEl, kunciEl);
+
+          if (p.pembahasan) {
+            const bahasEl = document.createElement("p");
+            bahasEl.className = "review-bahas";
+            bahasEl.textContent = `Pembahasan: ${p.pembahasan}`;
+            card.appendChild(bahasEl);
+          }
+
+          reviewWrap.appendChild(card);
+        });
+        reviewWrap.classList.remove("tersembunyi");
+      }
+    })
+    .catch((err) => {
+      sedangKirimSkor = false;
+      label.textContent = "Jawaban belum berhasil diperiksa oleh server.";
+      angka.textContent = "-";
+      statusSimpan.className = "status-simpan gagal";
+      statusSimpan.textContent = `Gagal mengirim skor (${err.message || "periksa koneksi internet"}). Jawaban Anda tetap aman, silakan kirim ulang.`;
+      btnKirimUlang.classList.remove("tersembunyi");
+      btnUlang.classList.remove("tersembunyi");
+    });
 }
 
 function tampilkanSkor() {
@@ -898,7 +1375,7 @@ function tampilkanSkor() {
   box.append(infoSiswa, label, angka, statusSimpan, btnUlang);
   kuisKonten.appendChild(box);
 
-  kirimSkorKeSheet(nilai)
+  kirimSkorKeSheet(nilai, false)
     .then(() => {
       statusSimpan.className = "status-simpan sukses";
       statusSimpan.textContent = "Skor berhasil tercatat di rekap guru.";
@@ -977,6 +1454,7 @@ modalKuis.addEventListener("click", (event) => {
 if (!aksesValid) {
   window.location.replace("index.html");
 } else {
+  pasangStyleKuisAman();
   terapkanAksesFilterJenjang();
   perbaruiDropdownKelas([]);
   perbaruiDropdownMapel([]);
