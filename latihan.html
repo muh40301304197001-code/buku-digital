@@ -110,7 +110,7 @@
       display: none;
     }
 
-    /* Tombol dan Modal Hasil Rekapan Nilai */
+    /* Header & Modal Hasil Rekapan Nilai */
     .header-latihan-wrap {
       display: flex;
       justify-content: space-between;
@@ -165,7 +165,7 @@
       inset: 0;
       background-color: rgba(15, 23, 42, 0.62);
       z-index: 9999;
-      padding: 16px;
+      padding: 14px;
       align-items: center;
       justify-content: center;
       box-sizing: border-box;
@@ -177,8 +177,8 @@
       background-color: #ffffff;
       color: #0f172a;
       width: 100%;
-      max-width: 980px;
-      max-height: 90vh;
+      max-width: 1120px;
+      max-height: 92vh;
       border-radius: 14px;
       overflow: hidden;
       display: flex;
@@ -188,7 +188,7 @@
     .rekap-card-head {
       background-color: #0b6e4f;
       color: #ffffff;
-      padding: 16px 20px;
+      padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -198,6 +198,12 @@
       margin: 0;
       font-size: 1.05rem;
       color: #ffffff;
+    }
+    .rekap-head-sub {
+      display: block;
+      font-size: 0.75rem;
+      color: #d1fae5;
+      margin-top: 2px;
     }
     .rekap-close {
       background: transparent;
@@ -209,21 +215,24 @@
       padding: 0 4px;
     }
     .rekap-body {
-      padding: 20px;
+      padding: 18px 20px;
       overflow-y: auto;
     }
     .rekap-form {
       max-width: 440px;
-      margin: 6px auto;
+      margin: 8px auto;
       display: grid;
       gap: 14px;
     }
-    .rekap-form label {
+    .rekap-form label,
+    .rekap-field label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: #334155;
       margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
     }
     .rekap-hint {
       margin: 5px 0 0;
@@ -232,13 +241,18 @@
     }
     .rekap-input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1px solid #cbd5e1;
       border-radius: 9px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: #0f172a;
       background-color: #ffffff;
       box-sizing: border-box;
+    }
+    .rekap-input-sm {
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      border-radius: 7px;
     }
     .rekap-input:focus {
       outline: none;
@@ -250,8 +264,8 @@
       color: #ffffff;
       border: none;
       border-radius: 9px;
-      padding: 11px 16px;
-      font-size: 0.92rem;
+      padding: 10px 15px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -262,18 +276,39 @@
       opacity: 0.65;
       cursor: not-allowed;
     }
+    .rekap-btn-amber {
+      background-color: #d97706;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rekap-btn-amber:hover {
+      background-color: #b45309;
+    }
+    .rekap-btn-amber:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
     .rekap-btn-outline {
       background-color: #ffffff;
       color: #0b6e4f;
       border: 1px solid #0b6e4f;
       border-radius: 8px;
       padding: 8px 12px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
     }
     .rekap-btn-outline:hover {
       background-color: #ecfdf5;
+    }
+    .rekap-btn-outline:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
     .rekap-error {
       display: none;
@@ -282,7 +317,23 @@
       border: 1px solid #fecaca;
       padding: 10px 12px;
       border-radius: 9px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    .rekap-notice {
+      display: none;
+      color: #065f46;
+      background-color: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    .rekap-notice.peringatan {
+      color: #92400e;
+      background-color: #fffbeb;
+      border-color: #fcd34d;
     }
     .rekap-meta {
       display: flex;
@@ -290,7 +341,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding-bottom: 12px;
       border-bottom: 1px solid #e2e8f0;
     }
@@ -299,11 +350,50 @@
       background-color: #ecfdf5;
       color: #0b6e4f;
       border: 1px solid #a7f3d0;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       margin: 5px 5px 0 0;
+    }
+    .rekap-chip-biru {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+    .rekap-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+    }
+    .rekap-tab-btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background-color: #f8fafc;
+      color: #334155;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .rekap-tab-btn:hover {
+      background-color: #ecfdf5;
+      color: #0b6e4f;
+    }
+    .rekap-tab-btn.aktif {
+      background-color: #0b6e4f;
+      color: #ffffff;
+      border-color: #0b6e4f;
+    }
+    .rekap-panel {
+      display: none;
+    }
+    .rekap-panel.aktif {
+      display: block;
     }
     .rekap-tools {
       display: flex;
@@ -312,14 +402,25 @@
       align-items: center;
     }
     .rekap-tools .rekap-input {
-      width: 210px;
+      width: 220px;
       padding: 8px 10px;
+    }
+    .rekap-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      align-items: end;
     }
     .rekap-stats {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .rekap-stat-box {
       background-color: #f8fafc;
@@ -333,36 +434,108 @@
       color: #64748b;
     }
     .rekap-stat-box strong {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       color: #0b6e4f;
     }
     .rekap-table-wrap {
       overflow-x: auto;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
+      max-height: 46vh;
+      overflow-y: auto;
     }
     .rekap-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
     .rekap-table th,
     .rekap-table td {
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-bottom: 1px solid #e2e8f0;
       text-align: left;
       color: #0f172a;
-      vertical-align: top;
+      vertical-align: middle;
     }
     .rekap-table th {
       background-color: #f1f5f9;
       font-weight: 700;
       white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
     }
     .rekap-table tr:nth-child(even) td {
       background-color: #f8fafc;
     }
-.rekap-combo {
+    .rekap-table tr.rekap-dirty td {
+      background-color: #fffbeb !important;
+    }
+    .rekap-sticky-1 {
+      position: sticky;
+      left: 0;
+      background-color: #ffffff;
+      z-index: 1;
+      border-right: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .rekap-table th.rekap-sticky-1 {
+      background-color: #f1f5f9;
+      z-index: 3;
+    }
+    .rekap-table tr:nth-child(even) td.rekap-sticky-1 {
+      background-color: #f8fafc;
+    }
+    .rekap-nilai-rendah {
+      background-color: #fef2f2 !important;
+      color: #991b1b !important;
+      font-weight: 700;
+    }
+    .rekap-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .rekap-badge-hijau {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+    .rekap-badge-biru {
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+    .rekap-badge-amber {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    .rekap-badge-merah {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+    .rekap-badge-abu {
+      background-color: #e2e8f0;
+      color: #334155;
+    }
+    .rekap-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .rekap-check-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #334155;
+      cursor: pointer;
+    }
+    .rekap-combo {
       position: relative;
     }
     .rekap-combo-input-wrap {
@@ -445,6 +618,12 @@
     .rekap-muat-ulang:hover {
       background-color: #ecfdf5;
     }
+    .rekap-subteks {
+      display: block;
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
     @media (max-width: 900px) {
       .grid-dropdown-latihan {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -456,6 +635,9 @@
       }
       .rekap-tools .rekap-input {
         width: 100%;
+      }
+      .rekap-body {
+        padding: 14px;
       }
     }
     @media (max-width: 560px) {
@@ -552,7 +734,10 @@
   <div id="rekapModal" class="rekap-overlay" role="dialog" aria-modal="true" aria-labelledby="rekapJudul">
     <div class="rekap-card">
       <div class="rekap-card-head">
-        <h3 id="rekapJudul">Hasil Rekapan Nilai Guru &amp; Wali Kelas</h3>
+        <div>
+          <h3 id="rekapJudul">Hasil Rekapan Nilai Guru &amp; Wali Kelas</h3>
+          <span class="rekap-head-sub" id="rekapSubJudul">LP Maarif NU Silanggaya</span>
+        </div>
         <button type="button" class="rekap-close" onclick="tutupModalRekap()" aria-label="Tutup">&times;</button>
       </div>
       <div class="rekap-body">
@@ -588,6 +773,7 @@
           <div>
             <label for="rekapTgl">Tanggal Lahir</label>
             <input id="rekapTgl" type="date" class="rekap-input" required />
+            <p class="rekap-hint">Tanggal lahir hanya dipakai untuk verifikasi server dan tidak disimpan di peramban.</p>
           </div>
           <div id="rekapPesanError" class="rekap-error"></div>
           <button id="rekapBtnMasuk" type="submit" class="rekap-btn-primary">Lihat Rekap Nilai</button>
@@ -600,42 +786,260 @@
               <div id="rekapInfoAkses"></div>
             </div>
             <div class="rekap-tools">
-              <input id="rekapCari" type="search" class="rekap-input" placeholder="Cari siswa, kelas, kuis..." oninput="renderTabelRekap()" />
-              <button type="button" class="rekap-btn-outline" onclick="unduhCsvRekap()">Unduh CSV</button>
-              <button type="button" class="rekap-btn-outline" onclick="resetModalRekap()">Ganti Akun</button>
+              <button type="button" class="rekap-btn-outline" onclick="segarkanDataRekap_()">Segarkan Data</button>
+              <button type="button" class="rekap-btn-outline" onclick="resetModalRekap(true)">Ganti Akun</button>
             </div>
           </div>
 
-          <div class="rekap-stats">
-            <div class="rekap-stat-box">
-              <small>Total Kiriman</small>
-              <strong id="rekapStatTotal">0</strong>
+          <div id="rekapNotif" class="rekap-notice"></div>
+          <div id="rekapErrorPanel" class="rekap-error"></div>
+
+          <div class="rekap-tabs" role="tablist">
+            <button type="button" class="rekap-tab-btn aktif" data-tab="riwayat" onclick="pilihTabRekap('riwayat')">Riwayat Kiriman</button>
+            <button type="button" class="rekap-tab-btn" data-tab="matriks" onclick="pilihTabRekap('matriks')">Matriks RDM</button>
+            <button type="button" class="rekap-tab-btn" data-tab="manual" onclick="pilihTabRekap('manual')">+ Input Manual</button>
+            <button type="button" class="rekap-tab-btn" data-tab="audit" onclick="pilihTabRekap('audit')">Audit Kuis</button>
+          </div>
+
+          <!-- TAB 1: RIWAYAT KIRIMAN -->
+          <div id="panelTab-riwayat" class="rekap-panel aktif">
+            <div class="rekap-action-bar" style="margin-top: 0; margin-bottom: 12px;">
+              <div class="rekap-tools">
+                <input id="rekapCari" type="search" class="rekap-input" placeholder="Cari siswa, NISN, kelas, kuis..." oninput="renderTabelRekap()" />
+              </div>
+              <div class="rekap-tools">
+                <button type="button" class="rekap-btn-outline" onclick="unduhCsvRekap()">Unduh CSV</button>
+              </div>
             </div>
-            <div class="rekap-stat-box">
-              <small>Rata-rata Nilai</small>
-              <strong id="rekapStatRata">-</strong>
+
+            <div class="rekap-stats">
+              <div class="rekap-stat-box">
+                <small>Total Kiriman</small>
+                <strong id="rekapStatTotal">0</strong>
+              </div>
+              <div class="rekap-stat-box">
+                <small>Rata-rata Nilai</small>
+                <strong id="rekapStatRata">-</strong>
+              </div>
+              <div class="rekap-stat-box">
+                <small>Nilai Tertinggi</small>
+                <strong id="rekapStatMax">-</strong>
+              </div>
             </div>
-            <div class="rekap-stat-box">
-              <small>Nilai Tertinggi</small>
-              <strong id="rekapStatMax">-</strong>
+
+            <div class="rekap-table-wrap">
+              <table class="rekap-table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>NISN</th>
+                    <th>Nama Siswa</th>
+                    <th>Kelas</th>
+                    <th>Judul Kuis &amp; Mapel</th>
+                    <th>Benar</th>
+                    <th>Nilai</th>
+                    <th>Sumber</th>
+                    <th>Status</th>
+                    <th>Peran Akses</th>
+                  </tr>
+                </thead>
+                <tbody id="rekapBodyTabel"></tbody>
+              </table>
             </div>
           </div>
 
-          <div class="rekap-table-wrap">
-            <table class="rekap-table">
-              <thead>
-                <tr>
-                  <th>Waktu</th>
-                  <th>Nama Siswa</th>
-                  <th>Kelas</th>
-                  <th>Judul Kuis</th>
-                  <th>Benar</th>
-                  <th>Nilai</th>
-                  <th>Peran Akses</th>
-                </tr>
-              </thead>
-              <tbody id="rekapBodyTabel"></tbody>
-            </table>
+          <!-- TAB 2: MATRIKS RDM -->
+          <div id="panelTab-matriks" class="rekap-panel">
+            <div class="rekap-filter-grid">
+              <div class="rekap-field">
+                <label for="matriksMode">Mode Rekap</label>
+                <select id="matriksMode" class="rekap-input" onchange="perbaruiFilterMatriks_()">
+                  <option value="mapel">Rekap Mapel</option>
+                  <option value="wali">Rekap Wali Kelas</option>
+                </select>
+              </div>
+              <div class="rekap-field">
+                <label for="matriksKelas">Kelas</label>
+                <select id="matriksKelas" class="rekap-input"></select>
+              </div>
+              <div class="rekap-field" id="wrapMatriksMapel">
+                <label for="matriksMapel">Kode Mapel</label>
+                <select id="matriksMapel" class="rekap-input"></select>
+              </div>
+              <div class="rekap-field">
+                <label for="matriksAturan">Aturan Skor</label>
+                <select id="matriksAturan" class="rekap-input">
+                  <option value="tertinggi">Tertinggi</option>
+                  <option value="pertama">Percobaan Pertama</option>
+                  <option value="terakhir">Percobaan Terakhir</option>
+                  <option value="remedial_kktp">Remedial Maks KKTP</option>
+                </select>
+              </div>
+              <div class="rekap-field">
+                <label for="matriksTa">Semester / TA</label>
+                <input id="matriksTa" type="text" class="rekap-input" placeholder="2026/2027-Genap" />
+              </div>
+              <div>
+                <button type="button" id="btnMuatMatriks" class="rekap-btn-primary" style="width: 100%;" onclick="muatMatriksRdm_()">Muat Matriks</button>
+              </div>
+            </div>
+
+            <div class="rekap-stats">
+              <div class="rekap-stat-box">
+                <small>Jumlah Siswa</small>
+                <strong id="matriksStatSiswa">0</strong>
+              </div>
+              <div class="rekap-stat-box">
+                <small>Sudah Punya Nilai</small>
+                <strong id="matriksStatDinilai">0</strong>
+              </div>
+              <div class="rekap-stat-box">
+                <small>Rata-rata Kelas</small>
+                <strong id="matriksStatRata">-</strong>
+              </div>
+            </div>
+
+            <div class="rekap-table-wrap">
+              <table class="rekap-table" id="tabelMatriksRdm">
+                <thead id="matriksHead"></thead>
+                <tbody id="matriksBody">
+                  <tr><td style="text-align:center;color:#64748b;padding:20px;">Pilih kelas lalu klik <strong>Muat Matriks</strong>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="rekap-action-bar">
+              <span class="rekap-hint" id="matriksInfoKaki">Sel merah muda menandakan nilai di bawah KKTP.</span>
+              <div class="rekap-tools">
+                <button type="button" class="rekap-btn-outline" onclick="unduhCsvMatriks_()">Unduh CSV Matriks</button>
+                <button type="button" class="rekap-btn-amber" onclick="bukaEksporExcelRdm_()">Ekspor Excel RDM (.xlsx)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: INPUT NILAI MANUAL / SAS / REMEDIAL -->
+          <div id="panelTab-manual" class="rekap-panel">
+            <div class="rekap-filter-grid">
+              <div class="rekap-field">
+                <label for="manualKelas">Kelas</label>
+                <select id="manualKelas" class="rekap-input" onchange="perbaruiOpsiManual_()"></select>
+              </div>
+              <div class="rekap-field">
+                <label for="manualSumber">Sumber Nilai</label>
+                <select id="manualSumber" class="rekap-input">
+                  <option value="MANUAL">MANUAL (SAS / Tugas / Praktik)</option>
+                  <option value="REMEDIAL">REMEDIAL</option>
+                </select>
+              </div>
+              <div class="rekap-field">
+                <label for="manualKuisPilih">Target Penilaian</label>
+                <select id="manualKuisPilih" class="rekap-input" onchange="toggleFormKuisBaruManual_()"></select>
+              </div>
+              <div class="rekap-field">
+                <label for="manualTa">Semester / TA</label>
+                <input id="manualTa" type="text" class="rekap-input" placeholder="2026/2027-Genap" />
+              </div>
+            </div>
+
+            <div id="manualKuisBaruWrap" class="rekap-filter-grid" style="background-color: #fffbeb; border-color: #fde68a;">
+              <div class="rekap-field">
+                <label for="manualMapelKode">Mata Pelajaran</label>
+                <select id="manualMapelKode" class="rekap-input" onchange="sinkronIdManualBaru_()"></select>
+              </div>
+              <div class="rekap-field">
+                <label for="manualKategori">Kategori</label>
+                <select id="manualKategori" class="rekap-input" onchange="sinkronIdManualBaru_()">
+                  <option value="SAS">SAS / PAS</option>
+                  <option value="SUMATIF_LM">Sumatif LM</option>
+                  <option value="TUGAS">Tugas / Praktik</option>
+                </select>
+              </div>
+              <div class="rekap-field">
+                <label for="manualJudulBaru">Judul Penilaian</label>
+                <input id="manualJudulBaru" type="text" class="rekap-input" placeholder="Contoh: SAS Akidah Akhlak Kelas 7" />
+              </div>
+              <div class="rekap-field">
+                <label for="manualIdBaru">ID Kuis</label>
+                <input id="manualIdBaru" type="text" class="rekap-input" placeholder="Contoh: aa-7-sas" />
+              </div>
+            </div>
+
+            <div class="rekap-table-wrap">
+              <table class="rekap-table">
+                <thead>
+                  <tr>
+                    <th style="width: 48px;">No</th>
+                    <th>NISN</th>
+                    <th>Nama Siswa</th>
+                    <th style="width: 140px;">Nilai (0–100)</th>
+                  </tr>
+                </thead>
+                <tbody id="manualBodySiswa"></tbody>
+              </table>
+            </div>
+
+            <div class="rekap-action-bar">
+              <span class="rekap-hint">Kosongkan baris siswa yang belum ingin diisi nilai.</span>
+              <div class="rekap-tools">
+                <button type="button" class="rekap-btn-outline" onclick="bersihkanInputManual_()">Kosongkan Form</button>
+                <button type="button" id="btnSimpanManual" class="rekap-btn-amber" onclick="simpanNilaiManual_()">Simpan Nilai Manual</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: AUDIT KATALOG KUIS -->
+          <div id="panelTab-audit" class="rekap-panel">
+            <div class="rekap-filter-grid">
+              <div class="rekap-field">
+                <label for="auditCari">Cari Kuis</label>
+                <input id="auditCari" type="search" class="rekap-input" placeholder="Cari ID, judul, atau mapel..." oninput="renderTabelAudit_()" />
+              </div>
+              <div class="rekap-field">
+                <label for="auditKelas">Filter Kelas</label>
+                <select id="auditKelas" class="rekap-input" onchange="renderTabelAudit_()"></select>
+              </div>
+              <div class="rekap-field">
+                <label for="auditStatus">Filter Status</label>
+                <select id="auditStatus" class="rekap-input" onchange="renderTabelAudit_()">
+                  <option value="">Semua Status</option>
+                  <option value="AKTIF">AKTIF</option>
+                  <option value="ARSIP">ARSIP</option>
+                </select>
+              </div>
+              <div style="padding-bottom: 8px;">
+                <label class="rekap-check-wrap">
+                  <input type="checkbox" id="auditHanyaAkses" checked onchange="renderTabelAudit_()" />
+                  <span>Utamakan kelas saya</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="rekap-table-wrap">
+              <table class="rekap-table">
+                <thead>
+                  <tr>
+                    <th>ID Kuis &amp; Judul</th>
+                    <th>Kelas</th>
+                    <th>Kode Mapel</th>
+                    <th>Mapel Baku</th>
+                    <th>Kategori RDM</th>
+                    <th style="width: 82px;">KKTP</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="auditBodyTabel">
+                  <tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px;">Klik tab <strong>Audit Kuis</strong> untuk memuat katalog.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="rekap-action-bar">
+              <span class="rekap-hint" id="auditInfoDirty">Belum ada perubahan status kuis.</span>
+              <div class="rekap-tools">
+                <button type="button" class="rekap-btn-outline" onclick="muatKatalogAudit_(true)">Muat Ulang Katalog</button>
+                <button type="button" id="btnSimpanAudit" class="rekap-btn-amber" onclick="simpanPerubahanAudit_()" disabled>Simpan Status &amp; KKTP</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -645,7 +1049,47 @@
   <script src="latihan.js"></script>
   <script>
     const REKAP_API_URL = "https://script.google.com/macros/s/AKfycbzjXksv3NIBZmucRvTwF46BHoDLDhJnowrzNMsmL-Hr_WQHsy731AqI6pAvUiCBteuy/exec";
-   let dataRekapAktif = [];
+    const SESSION_KEY_TOKEN = "maarif_rekap_token";
+    const SESSION_KEY_USER = "maarif_rekap_user";
+    const SESSION_KEY_TA = "maarif_rekap_ta";
+
+    const DAFTAR_MAPEL_BAKU = [
+      { kode: "QH", baku: "Al-Qur'an Hadis" },
+      { kode: "AA", baku: "Akidah Akhlak" },
+      { kode: "FIK", baku: "Fikih" },
+      { kode: "SKI", baku: "SKI" },
+      { kode: "BAR", baku: "Bahasa Arab" },
+      { kode: "BIND", baku: "Bahasa Indonesia" },
+      { kode: "BING", baku: "Bahasa Inggris" },
+      { kode: "BINGL", baku: "Bahasa Inggris Tingkat Lanjut" },
+      { kode: "MTK", baku: "Matematika" },
+      { kode: "MTKL", baku: "Matematika Tingkat Lanjut" },
+      { kode: "PP", baku: "Pendidikan Pancasila" },
+      { kode: "IPAS", baku: "IPAS" },
+      { kode: "IPA", baku: "IPA" },
+      { kode: "IPS", baku: "IPS" },
+      { kode: "INF", baku: "Informatika" },
+      { kode: "KKA", baku: "Koding dan Kecerdasan Artifisial" },
+      { kode: "SBD", baku: "Seni Budaya" },
+      { kode: "PJOK", baku: "PJOK" },
+      { kode: "ANT", baku: "Antropologi" },
+      { kode: "EKO", baku: "Ekonomi" },
+      { kode: "GEO", baku: "Geografi" },
+      { kode: "SOS", baku: "Sosiologi" },
+      { kode: "SEJ", baku: "Sejarah" },
+      { kode: "UMUM", baku: "Umum" }
+    ];
+
+    let rekapToken = sessionStorage.getItem(SESSION_KEY_TOKEN) || "";
+    let rekapGuruMeta = null;
+    let rekapTaAktif = sessionStorage.getItem(SESSION_KEY_TA) || "";
+    let dataRekapAktif = [];
+    let daftarSiswaDiizinkan = {};
+    let dataMatriksAktif = { kolom: [], matriks: [], mode: "mapel", kelas: "", aturan: "tertinggi", ta: "" };
+    let katalogAuditData = [];
+    let auditSudahDimuat = false;
+    let perubahanAuditMap = {};
+
     let daftarGuruAktif = [];
     let daftarGuruTersaring = [];
     let guruSudahDimuat = false;
@@ -654,7 +1098,11 @@
 
     function bukaModalRekap() {
       document.getElementById("rekapModal").classList.add("aktif");
-      if (!guruSudahDimuat) muatDaftarGuru_(false);
+      if (rekapToken) {
+        cobaPulihkanSesiGuru_();
+      } else if (!guruSudahDimuat) {
+        muatDaftarGuru_(false);
+      }
     }
 
     function tutupModalRekap() {
@@ -662,8 +1110,18 @@
       document.getElementById("rekapModal").classList.remove("aktif");
     }
 
-    function resetModalRekap() {
+    function resetModalRekap(hapusSesi) {
+      if (hapusSesi) {
+        rekapToken = "";
+        rekapGuruMeta = null;
+        sessionStorage.removeItem(SESSION_KEY_TOKEN);
+        sessionStorage.removeItem(SESSION_KEY_USER);
+        sessionStorage.removeItem(SESSION_KEY_TA);
+      }
       dataRekapAktif = [];
+      daftarSiswaDiizinkan = {};
+      dataMatriksAktif = { kolom: [], matriks: [], mode: "mapel", kelas: "", aturan: "tertinggi", ta: "" };
+      perubahanAuditMap = {};
       tutupDropdownGuru_();
       document.getElementById("rekapFormLogin").reset();
       document.getElementById("rekapFormLogin").style.display = "grid";
@@ -671,7 +1129,60 @@
       document.getElementById("rekapCari").value = "";
       document.getElementById("rekapBodyTabel").innerHTML = "";
       document.getElementById("rekapPesanError").style.display = "none";
+      sembunyikanNotifPanel_();
+      pilihTabRekap("riwayat");
+      if (!guruSudahDimuat) muatDaftarGuru_(false);
     }
+
+    function pilihTabRekap(namaTab) {
+      document.querySelectorAll(".rekap-tab-btn").forEach(function (btn) {
+        btn.classList.toggle("aktif", btn.getAttribute("data-tab") === namaTab);
+      });
+      document.querySelectorAll(".rekap-panel").forEach(function (panel) {
+        panel.classList.toggle("aktif", panel.id === "panelTab-" + namaTab);
+      });
+      if (namaTab === "audit" && !auditSudahDimuat && rekapToken) {
+        muatKatalogAudit_(false);
+      }
+      if (namaTab === "manual") {
+        perbaruiOpsiManual_();
+        if (!auditSudahDimuat && rekapToken) muatKatalogAudit_(false);
+      }
+    }
+
+    function tampilkanNotifPanel_(pesan, isPeringatan) {
+      const box = document.getElementById("rekapNotif");
+      box.textContent = pesan;
+      box.className = isPeringatan ? "rekap-notice peringatan" : "rekap-notice";
+      box.style.display = "block";
+    }
+
+    function tampilkanErrorPanel_(pesan) {
+      const box = document.getElementById("rekapErrorPanel");
+      box.textContent = pesan;
+      box.style.display = "block";
+    }
+
+    function sembunyikanNotifPanel_() {
+      document.getElementById("rekapNotif").style.display = "none";
+      document.getElementById("rekapErrorPanel").style.display = "none";
+    }
+
+    async function postRekapApi_(payload) {
+      const resp = await fetch(REKAP_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const teks = await resp.text();
+      try {
+        return JSON.parse(teks);
+      } catch (err) {
+        throw new Error("Respons server tidak sesuai. Pastikan deployment Apps Script terbaru sudah aktif.");
+      }
+    }
+
+    /* ==================== DROPDOWN GURU ==================== */
 
     async function muatDaftarGuru_(paksa) {
       if (sedangMuatGuru || (guruSudahDimuat && !paksa)) return;
@@ -723,9 +1234,7 @@
       }
 
       daftarGuruTersaring = q
-        ? daftarGuruAktif.filter(function (nama) {
-            return nama.toLowerCase().includes(q);
-          })
+        ? daftarGuruAktif.filter(function (nama) { return nama.toLowerCase().includes(q); })
         : daftarGuruAktif.slice();
 
       if (!daftarGuruAktif.length) {
@@ -793,9 +1302,7 @@
       const items = document.querySelectorAll("#rekapDaftarGuru .rekap-combo-item");
       if (!items.length) return;
       indeksSorotGuru = (indeksBaru + items.length) % items.length;
-      items.forEach(function (el, i) {
-        el.classList.toggle("sorot", i === indeksSorotGuru);
-      });
+      items.forEach(function (el, i) { el.classList.toggle("sorot", i === indeksSorotGuru); });
       items[indeksSorotGuru].scrollIntoView({ block: "nearest" });
     }
 
@@ -804,12 +1311,10 @@
         bukaDropdownGuru_(false);
       }
     });
-
     document.getElementById("rekapNama").addEventListener("input", function (ev) {
       bukaDropdownGuru_(false);
       renderDropdownGuru_(ev.target.value);
     });
-
     document.getElementById("rekapNama").addEventListener("keydown", function (ev) {
       const listEl = document.getElementById("rekapDaftarGuru");
       if (ev.key === "ArrowDown") {
@@ -828,44 +1333,29 @@
         tutupDropdownGuru_();
       }
     });
-
     document.getElementById("rekapDaftarGuru").addEventListener("click", function (ev) {
       const tombol = ev.target.closest(".rekap-combo-item");
       if (!tombol) return;
       pilihGuru_(Number(tombol.getAttribute("data-idx")));
     });
-
     document.addEventListener("click", function (ev) {
       const combo = document.getElementById("rekapComboGuru");
       if (combo && !combo.contains(ev.target)) tutupDropdownGuru_();
     });
 
-    function escapeRekapHtml_(teks) {
-      return String(teks == null ? "" : teks)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-    function formatBenarRekap_(benar, total) {
-      const b = benar == null ? "" : String(benar).trim();
-      const t = total == null ? "" : String(total).trim();
-      if (b === "") return "-";
-      return t !== "" ? b + "/" + t : b;
-    }
+    /* ==================== LOGIN & SESI TOKEN ==================== */
 
-    function ambilBarisTersaringRekap_() {
-      const q = document.getElementById("rekapCari").value.trim().toLowerCase();
-      if (!q) return dataRekapAktif;
-      return dataRekapAktif.filter(function (item) {
-        return (
-          String(item.nama_siswa || "") + " " +
-          String(item.kelas_siswa || "") + " " +
-          String(item.judul_kuis || "") + " " +
-          String(item.akses || "")
-        ).toLowerCase().includes(q);
-      });
+    async function cobaPulihkanSesiGuru_() {
+      try {
+        const storedUser = sessionStorage.getItem(SESSION_KEY_USER);
+        if (storedUser) rekapGuruMeta = JSON.parse(storedUser);
+      } catch (e) {
+        rekapGuruMeta = null;
+      }
+      document.getElementById("rekapFormLogin").style.display = "none";
+      document.getElementById("rekapAreaHasil").style.display = "block";
+      if (rekapGuruMeta) tampilkanHeaderGuru_(rekapGuruMeta);
+      await segarkanDataRekap_(true);
     }
 
     async function muatRekapGuru(e) {
@@ -877,9 +1367,8 @@
       const btn = document.getElementById("rekapBtnMasuk");
 
       errBox.style.display = "none";
-
       if (!REKAP_API_URL || REKAP_API_URL.includes("TEMPEL_URL_WEB_APP")) {
-        errBox.textContent = "URL Web App Apps Script belum diisi pada baris REKAP_API_URL di file latihan.html.";
+        errBox.textContent = "URL Web App Apps Script belum diisi pada REKAP_API_URL.";
         errBox.style.display = "block";
         return;
       }
@@ -888,45 +1377,45 @@
       btn.textContent = "Memverifikasi...";
 
       try {
-        const resp = await fetch(REKAP_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            aksi: "rekap_guru",
-            nama: nama,
-            tanggalLahir: tanggalLahir
-          })
+        const loginJson = await postRekapApi_({
+          aksi: "verifikasi_login",
+          peran: "Guru",
+          nama: nama,
+          tanggalLahir: tanggalLahir
         });
 
-        const teksResp = await resp.text();
-        let json = null;
-        try {
-          json = JSON.parse(teksResp);
-        } catch (parseErr) {
-          throw new Error("Respons server tidak sesuai. Pastikan URL Web App benar dan deployment sudah diperbarui.");
-        }
-
-        if (json.status !== "success") {
-          errBox.textContent = json.message || "Verifikasi gagal.";
+        if (!loginJson.valid) {
+          errBox.textContent = "Nama guru atau tanggal lahir tidak cocok dengan Data_Pengguna.";
           errBox.style.display = "block";
           return;
         }
 
-        dataRekapAktif = Array.isArray(json.data) ? json.data : [];
-        document.getElementById("rekapNamaGuru").textContent = (json.guru && json.guru.nama) ? json.guru.nama : nama;
+        rekapToken = loginJson.token || "";
+        rekapTaAktif = loginJson.ta_semester || "";
+        if (rekapToken) {
+          sessionStorage.setItem(SESSION_KEY_TOKEN, rekapToken);
+          if (rekapTaAktif) sessionStorage.setItem(SESSION_KEY_TA, rekapTaAktif);
+        }
 
-        const chips = [];
-        ((json.guru && json.guru.kelas_wali) || []).forEach(function (k) {
-          chips.push('<span class="rekap-chip">Wali ' + escapeRekapHtml_(k) + '</span>');
-        });
-        ((json.guru && json.guru.mapel_diampu) || []).forEach(function (m) {
-          chips.push('<span class="rekap-chip">' + escapeRekapHtml_(m) + '</span>');
-        });
-        document.getElementById("rekapInfoAkses").innerHTML = chips.join("");
+        // Kosongkan input tanggal lahir agar tidak tertinggal di halaman
+        document.getElementById("rekapTgl").value = "";
 
+        const payloadRekap = rekapToken
+          ? { aksi: "rekap_guru", token: rekapToken }
+          : { aksi: "rekap_guru", nama: nama, tanggalLahir: tanggalLahir };
+
+        const json = await postRekapApi_(payloadRekap);
+        if (json.status !== "success") {
+          errBox.textContent = json.message || "Gagal memuat rekap nilai.";
+          errBox.style.display = "block";
+          return;
+        }
+
+        terapkanDataRekap_(json, nama);
         document.getElementById("rekapFormLogin").style.display = "none";
         document.getElementById("rekapAreaHasil").style.display = "block";
-        renderTabelRekap();
+        pilihTabRekap("riwayat");
+        muatKatalogAudit_(false);
       } catch (err) {
         errBox.textContent = err.message || "Tidak dapat terhubung ke server spreadsheet.";
         errBox.style.display = "block";
@@ -934,6 +1423,137 @@
         btn.disabled = false;
         btn.textContent = "Lihat Rekap Nilai";
       }
+    }
+
+    async function segarkanDataRekap_(senyap) {
+      if (!rekapToken) {
+        resetModalRekap(true);
+        return;
+      }
+      if (!senyap) sembunyikanNotifPanel_();
+      try {
+        const json = await postRekapApi_({ aksi: "rekap_guru", token: rekapToken });
+        if (json.status !== "success") {
+          if (/wajib diisi|tidak sesuai|sesi/i.test(String(json.message || ""))) {
+            resetModalRekap(true);
+            const errBox = document.getElementById("rekapPesanError");
+            errBox.textContent = "Sesi telah berakhir. Silakan masuk kembali.";
+            errBox.style.display = "block";
+            return;
+          }
+          tampilkanErrorPanel_(json.message || "Gagal menyegarkan data.");
+          return;
+        }
+        terapkanDataRekap_(json, (rekapGuruMeta && rekapGuruMeta.nama) || "");
+        if (!senyap) tampilkanNotifPanel_("Data nilai terbaru berhasil dimuat.", false);
+      } catch (err) {
+        tampilkanErrorPanel_(err.message || "Gagal menyegarkan data.");
+      }
+    }
+
+    function terapkanDataRekap_(json, fallbackNama) {
+      dataRekapAktif = Array.isArray(json.data) ? json.data : [];
+      daftarSiswaDiizinkan = json.daftar_siswa || {};
+      rekapTaAktif = json.ta_semester || rekapTaAktif || "";
+      rekapGuruMeta = json.guru || { nama: fallbackNama, kelas_wali: [], kelas_wali_key: [], mapel_diampu: [] };
+
+      sessionStorage.setItem(SESSION_KEY_USER, JSON.stringify(rekapGuruMeta));
+      if (rekapTaAktif) sessionStorage.setItem(SESSION_KEY_TA, rekapTaAktif);
+
+      tampilkanHeaderGuru_(rekapGuruMeta);
+      isiOpsiFilterRdm_();
+      renderTabelRekap();
+      perbaruiOpsiManual_();
+    }
+
+    function tampilkanHeaderGuru_(guru) {
+      document.getElementById("rekapNamaGuru").textContent = guru.nama || "-";
+      document.getElementById("rekapSubJudul").textContent =
+        "LP Maarif NU Silanggaya" + (rekapTaAktif ? " • TA " + rekapTaAktif : "");
+
+      const chips = [];
+      if (guru.peran) {
+        chips.push('<span class="rekap-chip rekap-chip-biru">' + escapeRekapHtml_(guru.peran) + "</span>");
+      }
+      (guru.kelas_wali || []).forEach(function (k) {
+        chips.push('<span class="rekap-chip">Wali ' + escapeRekapHtml_(k) + "</span>");
+      });
+      (guru.mapel_diampu || []).forEach(function (m) {
+        chips.push('<span class="rekap-chip">' + escapeRekapHtml_(m) + "</span>");
+      });
+      document.getElementById("rekapInfoAkses").innerHTML = chips.join("");
+    }
+
+    function isiOpsiFilterRdm_() {
+      const kelasSet = {};
+      Object.keys(daftarSiswaDiizinkan).forEach(function (k) { kelasSet[k] = true; });
+      ((rekapGuruMeta && rekapGuruMeta.kelas_wali) || []).forEach(function (k) { kelasSet[k] = true; });
+      dataRekapAktif.forEach(function (r) { if (r.kelas_siswa) kelasSet[r.kelas_siswa] = true; });
+
+      const kelasList = Object.keys(kelasSet).sort(function (a, b) {
+        const na = parseInt(String(a).replace(/\D+/g, ""), 10) || 99;
+        const nb = parseInt(String(b).replace(/\D+/g, ""), 10) || 99;
+        return na - nb;
+      });
+
+      const opsiKelas = kelasList.length
+        ? kelasList.map(function (k) { return '<option value="' + escapeRekapHtml_(k) + '">' + escapeRekapHtml_(k) + "</option>"; }).join("")
+        : '<option value="">Belum ada kelas</option>';
+
+      const elMatriksKelas = document.getElementById("matriksKelas");
+      const prevMatriks = elMatriksKelas.value;
+      elMatriksKelas.innerHTML = opsiKelas;
+      if (prevMatriks && kelasSet[prevMatriks]) elMatriksKelas.value = prevMatriks;
+
+      const elManualKelas = document.getElementById("manualKelas");
+      const prevManual = elManualKelas.value;
+      elManualKelas.innerHTML = opsiKelas;
+      if (prevManual && kelasSet[prevManual]) elManualKelas.value = prevManual;
+
+      const opsiMapelMatriks = ['<option value="">Semua Mapel</option>']
+        .concat(DAFTAR_MAPEL_BAKU.map(function (m) {
+          return '<option value="' + m.kode + '">' + escapeRekapHtml_(m.kode + " — " + m.baku) + "</option>";
+        })).join("");
+      document.getElementById("matriksMapel").innerHTML = opsiMapelMatriks;
+
+      const opsiMapelManual = DAFTAR_MAPEL_BAKU
+        .filter(function (m) { return m.kode !== "UMUM"; })
+        .map(function (m) {
+          return '<option value="' + m.kode + '">' + escapeRekapHtml_(m.baku) + "</option>";
+        }).join("");
+      document.getElementById("manualMapelKode").innerHTML = opsiMapelManual;
+
+      if (!document.getElementById("matriksTa").value && rekapTaAktif) {
+        document.getElementById("matriksTa").value = rekapTaAktif;
+      }
+      if (!document.getElementById("manualTa").value && rekapTaAktif) {
+        document.getElementById("manualTa").value = rekapTaAktif;
+      }
+
+      const modeEl = document.getElementById("matriksMode");
+      if (rekapGuruMeta && (rekapGuruMeta.kelas_wali_key || []).length > 0 && !dataMatriksAktif.kelas) {
+        modeEl.value = "wali";
+      }
+      perbaruiFilterMatriks_();
+    }
+
+    /* ==================== TAB 1: RIWAYAT KIRIMAN ==================== */
+
+    function ambilBarisTersaringRekap_() {
+      const q = document.getElementById("rekapCari").value.trim().toLowerCase();
+      if (!q) return dataRekapAktif;
+      return dataRekapAktif.filter(function (item) {
+        return (
+          String(item.nama_siswa || "") + " " +
+          String(item.nisn || "") + " " +
+          String(item.kelas_siswa || "") + " " +
+          String(item.judul_kuis || "") + " " +
+          String(item.mapel_baku || "") + " " +
+          String(item.sumber || "") + " " +
+          String(item.status_kirim || "") + " " +
+          String(item.akses || "")
+        ).toLowerCase().includes(q);
+      });
     }
 
     function renderTabelRekap() {
@@ -944,7 +1564,7 @@
       const nilaiAngka = baris
         .map(function (r) {
           const s = String(r.nilai == null ? "" : r.nilai).trim();
-          return s === "" ? NaN : Number(s);
+          return s === "" || s === "-" ? NaN : Number(s);
         })
         .filter(function (n) { return Number.isFinite(n); });
 
@@ -956,19 +1576,45 @@
         : "-";
 
       if (baris.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px;">Belum ada data nilai yang sesuai.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">Belum ada data nilai yang sesuai.</td></tr>';
         return;
       }
 
       tbody.innerHTML = baris.map(function (item) {
+        const sumber = String(item.sumber || "KUIS").toUpperCase();
+        const badgeSumber = sumber === "MANUAL"
+          ? '<span class="rekap-badge rekap-badge-biru">MANUAL</span>'
+          : (sumber === "REMEDIAL"
+              ? '<span class="rekap-badge rekap-badge-amber">REMEDIAL</span>'
+              : '<span class="rekap-badge rekap-badge-hijau">KUIS</span>');
+
+        const statusRaw = String(item.status_kirim || "").trim();
+        let statusHtml = '<span class="rekap-badge rekap-badge-abu">' + escapeRekapHtml_(statusRaw || "-") + "</span>";
+        if (statusRaw.includes("LINTAS_KELAS")) {
+          statusHtml = '<span class="rekap-badge rekap-badge-amber">Lintas Kelas</span>';
+        } else if (statusRaw.includes("WALI_BELUM_SET")) {
+          statusHtml = '<span class="rekap-badge rekap-badge-merah">Wali Kosong</span>';
+        } else if (statusRaw.startsWith("INPUT_GURU")) {
+          statusHtml = '<span class="rekap-badge rekap-badge-biru">Input Guru</span>';
+        } else if (statusRaw.startsWith("TERKIRIM")) {
+          statusHtml = '<span class="rekap-badge rekap-badge-hijau">Terkirim</span>';
+        }
+
+        const percobaan = item.percobaan_ke ? " • ke-" + escapeRekapHtml_(item.percobaan_ke) : "";
         return (
           "<tr>" +
-            "<td>" + escapeRekapHtml_(item.waktu) + "</td>" +
+            "<td style='white-space:nowrap;'>" + escapeRekapHtml_(item.waktu) + "</td>" +
+            "<td>" + escapeRekapHtml_(item.nisn || "-") + "</td>" +
             "<td>" + escapeRekapHtml_(item.nama_siswa) + "</td>" +
-            "<td>" + escapeRekapHtml_(item.kelas_siswa) + "</td>" +
-            "<td>" + escapeRekapHtml_(item.judul_kuis) + "</td>" +
+            "<td style='white-space:nowrap;'>" + escapeRekapHtml_(item.kelas_siswa) + "</td>" +
+            "<td>" +
+              escapeRekapHtml_(item.judul_kuis) +
+              '<span class="rekap-subteks">' + escapeRekapHtml_((item.kode_mapel || "") + (item.mapel_baku ? " • " + item.mapel_baku : "")) + percobaan + "</span>" +
+            "</td>" +
             "<td>" + escapeRekapHtml_(formatBenarRekap_(item.benar, item.total_soal)) + "</td>" +
             "<td><strong>" + escapeRekapHtml_(item.nilai) + "</strong></td>" +
+            "<td>" + badgeSumber + "</td>" +
+            "<td>" + statusHtml + "</td>" +
             "<td>" + escapeRekapHtml_(item.akses) + "</td>" +
           "</tr>"
         );
@@ -978,25 +1624,518 @@
     function unduhCsvRekap() {
       const baris = ambilBarisTersaringRekap_();
       if (!baris.length) return;
-      const kolom = ["Waktu", "Nama Siswa", "Kelas", "Judul Kuis", "Benar", "Total Soal", "Nilai", "Peran Akses"];
+      const kolom = [
+        "Waktu", "NISN", "Nama Siswa", "Kelas", "ID Kuis", "Judul Kuis",
+        "Kode Mapel", "Mapel Baku", "Kategori RDM", "Benar", "Total Soal",
+        "Nilai", "Percobaan Ke", "Sumber", "Semester", "Status Kirim", "Peran Akses"
+      ];
+      const rows = baris.map(function (r) {
+        return [
+          r.waktu, r.nisn, r.nama_siswa, r.kelas_siswa, r.id_kuis, r.judul_kuis,
+          r.kode_mapel, r.mapel_baku, r.kategori_rdm, r.benar, r.total_soal,
+          r.nilai, r.percobaan_ke, r.sumber, r.ta_semester, r.status_kirim, r.akses
+        ];
+      });
+      unduhFileCsv_("rekap-nilai-maarif.csv", kolom, rows);
+    }
+
+    /* ==================== TAB 2: MATRIKS RDM ==================== */
+
+    function perbaruiFilterMatriks_() {
+      const mode = document.getElementById("matriksMode").value;
+      document.getElementById("wrapMatriksMapel").style.display = mode === "wali" ? "none" : "block";
+    }
+
+    async function muatMatriksRdm_() {
+      sembunyikanNotifPanel_();
+      const mode = document.getElementById("matriksMode").value;
+      const kelas = document.getElementById("matriksKelas").value;
+      const kodeMapel = mode === "mapel" ? document.getElementById("matriksMapel").value : "";
+      const aturan = document.getElementById("matriksAturan").value;
+      const ta = document.getElementById("matriksTa").value.trim();
+
+      if (!kelas) {
+        tampilkanErrorPanel_("Pilih kelas terlebih dahulu untuk memuat matriks.");
+        return;
+      }
+
+      const btn = document.getElementById("btnMuatMatriks");
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+
+      try {
+        const json = await postRekapApi_({
+          aksi: "rekap_guru",
+          token: rekapToken,
+          mode: mode,
+          kelas: kelas,
+          kode_mapel: kodeMapel,
+          aturan_skor: aturan,
+          ta_semester: ta
+        });
+
+        if (json.status !== "success") {
+          tampilkanErrorPanel_(json.message || "Gagal memuat matriks rekap.");
+          return;
+        }
+
+        dataMatriksAktif = {
+          kolom: Array.isArray(json.kolom_matriks) ? json.kolom_matriks : [],
+          matriks: Array.isArray(json.matriks_rekap) ? json.matriks_rekap : [],
+          mode: mode,
+          kelas: kelas,
+          aturan: aturan,
+          ta: json.ta_semester || ta
+        };
+
+        renderMatriksRdm_();
+      } catch (err) {
+        tampilkanErrorPanel_(err.message || "Tidak dapat terhubung ke server.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Muat Matriks";
+      }
+    }
+
+    function renderMatriksRdm_() {
+      const thead = document.getElementById("matriksHead");
+      const tbody = document.getElementById("matriksBody");
+      const kolom = dataMatriksAktif.kolom;
+      const rows = dataMatriksAktif.matriks;
+
+      document.getElementById("matriksStatSiswa").textContent = rows.length;
+      const rataList = rows.map(function (r) { return r.rata_rata; }).filter(function (n) { return typeof n === "number"; });
+      document.getElementById("matriksStatDinilai").textContent = rataList.length;
+      document.getElementById("matriksStatRata").textContent = rataList.length
+        ? (rataList.reduce(function (a, b) { return a + b; }, 0) / rataList.length).toFixed(1)
+        : "-";
+
+      if (rows.length === 0) {
+        thead.innerHTML = "";
+        tbody.innerHTML = '<tr><td style="text-align:center;color:#64748b;padding:20px;">Daftar siswa untuk kelas ini belum ditemukan di tab Data_Pengguna.</td></tr>';
+        return;
+      }
+
+      const thCols = kolom.map(function (c) {
+        const sub = c.kategori_rdm ? '<span class="rekap-subteks">' + escapeRekapHtml_(c.kategori_rdm + " • KKTP " + (c.kktp || 75)) + "</span>" : '<span class="rekap-subteks">KKTP ' + escapeRekapHtml_(c.kktp || 75) + "</span>";
+        return "<th>" + escapeRekapHtml_(c.label || c.key) + sub + "</th>";
+      }).join("");
+
+      thead.innerHTML =
+        '<tr>' +
+          '<th class="rekap-sticky-1">Nama Siswa</th>' +
+          '<th>NISN</th>' +
+          thCols +
+          '<th>Rata-rata</th>' +
+          '<th>Status</th>' +
+        '</tr>';
+
+      tbody.innerHTML = rows.map(function (s) {
+        const tdNilai = kolom.map(function (c) {
+          const val = s.nilai ? s.nilai[c.key] : null;
+          if (val === null || val === undefined) return '<td style="text-align:center;color:#94a3b8;">-</td>';
+          const kktp = Number(c.kktp) || 75;
+          const cls = val < kktp ? ' class="rekap-nilai-rendah"' : "";
+          return '<td' + cls + ' style="text-align:center;">' + escapeRekapHtml_(val) + "</td>";
+        }).join("");
+
+        const rata = s.rata_rata;
+        let badge = '<span class="rekap-badge rekap-badge-abu">Belum Ada</span>';
+        if (typeof rata === "number") {
+          badge = rata >= 75
+            ? '<span class="rekap-badge rekap-badge-hijau">Tuntas</span>'
+            : '<span class="rekap-badge rekap-badge-amber">Remedial</span>';
+        }
+
+        return (
+          "<tr>" +
+            '<td class="rekap-sticky-1"><strong>' + escapeRekapHtml_(s.nama) + "</strong></td>" +
+            "<td>" + escapeRekapHtml_(s.nisn || "-") + "</td>" +
+            tdNilai +
+            '<td style="text-align:center;"><strong>' + (rata !== null && rata !== undefined ? escapeRekapHtml_(rata) : "-") + "</strong></td>" +
+            "<td>" + badge + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    function unduhCsvMatriks_() {
+      if (!dataMatriksAktif.matriks.length) {
+        tampilkanErrorPanel_("Muat matriks kelas terlebih dahulu sebelum mengunduh CSV.");
+        return;
+      }
+      const header = ["NISN", "Nama Siswa", "Kelas"]
+        .concat(dataMatriksAktif.kolom.map(function (c) { return c.label || c.key; }))
+        .concat(["Rata-rata"]);
+      const rows = dataMatriksAktif.matriks.map(function (s) {
+        return [s.nisn || "", s.nama, s.kelas]
+          .concat(dataMatriksAktif.kolom.map(function (c) {
+            const v = s.nilai ? s.nilai[c.key] : "";
+            return v === null || v === undefined ? "" : v;
+          }))
+          .concat([s.rata_rata === null || s.rata_rata === undefined ? "" : s.rata_rata]);
+      });
+      const namaFile = ("matriks-rdm-" + dataMatriksAktif.kelas + "-" + dataMatriksAktif.mode + ".csv")
+        .toLowerCase().replace(/\s+/g, "-");
+      unduhFileCsv_(namaFile, header, rows);
+    }
+
+    function bukaEksporExcelRdm_() {
+      tampilkanNotifPanel_(
+        "Tombol Ekspor Excel RDM (.xlsx) sudah disiapkan dan akan dihubungkan ke modul ExcelJS pada Fase 4. Untuk sementara, Anda dapat menggunakan tombol Unduh CSV Matriks.",
+        true
+      );
+    }
+
+    /* ==================== TAB 3: INPUT NILAI MANUAL ==================== */
+
+    function perbaruiOpsiManual_() {
+      const kelas = document.getElementById("manualKelas").value;
+      const kelasNum = normalisasiKelasUi_(kelas);
+      const selectTarget = document.getElementById("manualKuisPilih");
+
+      const opsiKuis = katalogAuditData
+        .filter(function (k) {
+          return (!kelasNum || normalisasiKelasUi_(k.kelas) === kelasNum) && k.status !== "ARSIP";
+        })
+        .map(function (k) {
+          return (
+            '<option value="' + escapeRekapHtml_(k.id) + '" data-judul="' + escapeRekapHtml_(k.judul) + '">' +
+              escapeRekapHtml_(k.judul + " (" + k.kode_mapel + ")") +
+            "</option>"
+          );
+        });
+
+      selectTarget.innerHTML =
+        '<option value="__BARU__">+ Buat Penilaian Baru (mis. SAS / Tugas)</option>' +
+        opsiKuis.join("");
+
+      toggleFormKuisBaruManual_();
+      sinkronIdManualBaru_();
+      renderTabelSiswaManual_(kelas);
+    }
+
+    function toggleFormKuisBaruManual_() {
+      const val = document.getElementById("manualKuisPilih").value;
+      document.getElementById("manualKuisBaruWrap").style.display = val === "__BARU__" ? "grid" : "none";
+    }
+
+    function sinkronIdManualBaru_() {
+      const kelas = document.getElementById("manualKelas").value;
+      const kelasNum = normalisasiKelasUi_(kelas) || "x";
+      const kode = document.getElementById("manualMapelKode").value || "mapel";
+      const kat = document.getElementById("manualKategori").value || "SAS";
+      const mapelObj = DAFTAR_MAPEL_BAKU.find(function (m) { return m.kode === kode; });
+      const namaMapel = mapelObj ? mapelObj.baku : kode;
+      const labelKat = kat === "SAS" ? "SAS" : (kat === "TUGAS" ? "Tugas" : "Sumatif LM");
+
+      document.getElementById("manualJudulBaru").value = labelKat + " " + namaMapel + (kelas ? " " + kelas : "");
+      document.getElementById("manualIdBaru").value = (kode + "-" + kelasNum + "-" + kat.replace(/_/g, "")).toLowerCase();
+    }
+
+    function renderTabelSiswaManual_(kelas) {
+      const tbody = document.getElementById("manualBodySiswa");
+      const daftar = daftarSiswaDiizinkan[kelas] || [];
+      if (!daftar.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#64748b;padding:20px;">Belum ada daftar siswa untuk kelas ini.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = daftar.map(function (s, idx) {
+        return (
+          "<tr>" +
+            "<td>" + (idx + 1) + "</td>" +
+            "<td>" + escapeRekapHtml_(s.nisn || "-") + "</td>" +
+            "<td><strong>" + escapeRekapHtml_(s.nama) + "</strong></td>" +
+            "<td>" +
+              '<input type="number" min="0" max="100" step="1" class="rekap-input rekap-input-sm manual-skor-input" ' +
+                'data-nama="' + escapeRekapHtml_(s.nama) + '" ' +
+                'data-nisn="' + escapeRekapHtml_(s.nisn || "") + '" ' +
+                'placeholder="0–100" />' +
+            "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    function bersihkanInputManual_() {
+      document.querySelectorAll(".manual-skor-input").forEach(function (inp) { inp.value = ""; });
+    }
+
+    async function simpanNilaiManual_() {
+      sembunyikanNotifPanel_();
+      const kelas = document.getElementById("manualKelas").value;
+      const sumber = document.getElementById("manualSumber").value;
+      const ta = document.getElementById("manualTa").value.trim() || rekapTaAktif;
+      const targetVal = document.getElementById("manualKuisPilih").value;
+
+      let idKuis = "";
+      let judulKuis = "";
+      if (targetVal === "__BARU__") {
+        idKuis = document.getElementById("manualIdBaru").value.trim();
+        judulKuis = document.getElementById("manualJudulBaru").value.trim();
+      } else {
+        idKuis = targetVal;
+        const opt = document.getElementById("manualKuisPilih").selectedOptions[0];
+        judulKuis = opt ? (opt.getAttribute("data-judul") || opt.textContent) : idKuis;
+      }
+
+      if (!kelas || !idKuis || !judulKuis) {
+        tampilkanErrorPanel_("Kelas, ID Kuis, dan Judul Penilaian wajib diisi.");
+        return;
+      }
+
+      const items = [];
+      document.querySelectorAll(".manual-skor-input").forEach(function (inp) {
+        const raw = inp.value.trim();
+        if (raw === "") return;
+        const angka = Number(raw);
+        if (!Number.isFinite(angka) || angka < 0 || angka > 100) return;
+        items.push({
+          kelas_siswa: kelas,
+          id_kuis: idKuis,
+          judul_kuis: judulKuis,
+          nama_siswa: inp.getAttribute("data-nama"),
+          nisn: inp.getAttribute("data-nisn") || "",
+          nilai: Math.round(angka),
+          sumber: sumber,
+          ta_semester: ta
+        });
+      });
+
+      if (!items.length) {
+        tampilkanErrorPanel_("Isi minimal satu nilai siswa antara 0 hingga 100 sebelum menyimpan.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSimpanManual");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        const json = await postRekapApi_({
+          aksi: "simpan_nilai_manual",
+          token: rekapToken,
+          items: items
+        });
+
+        if (json.status !== "ok") {
+          tampilkanErrorPanel_(json.message || "Gagal menyimpan nilai manual.");
+          return;
+        }
+
+        bersihkanInputManual_();
+        await segarkanDataRekap_(true);
+        tampilkanNotifPanel_(
+          "Berhasil menyimpan " + (json.tersimpan || 0) + " nilai (" + sumber + ") untuk " + judulKuis + ".",
+          json.tersimpan < items.length
+        );
+      } catch (err) {
+        tampilkanErrorPanel_(err.message || "Tidak dapat terhubung ke server.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Nilai Manual";
+      }
+    }
+
+    /* ==================== TAB 4: AUDIT KATALOG KUIS ==================== */
+
+    async function muatKatalogAudit_(paksa) {
+      if (auditSudahDimuat && !paksa) return;
+      const tbody = document.getElementById("auditBodyTabel");
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px;">Memuat katalog kuis...</td></tr>';
+
+      try {
+        const resp = await fetch(REKAP_API_URL + "?aksi=latihan_soal&mode=aman");
+        const json = await resp.json();
+        if (json.status !== "ok" || !Array.isArray(json.latihanData)) {
+          throw new Error(json.message || "Gagal memuat katalog kuis.");
+        }
+
+        katalogAuditData = json.latihanData;
+        auditSudahDimuat = true;
+        perubahanAuditMap = {};
+        perbaruiStatusDirtyAudit_();
+
+        const klsSet = {};
+        katalogAuditData.forEach(function (k) { if (k.kelas) klsSet[k.kelas] = true; });
+        const klsList = Object.keys(klsSet).sort(function (a, b) {
+          return (parseInt(normalisasiKelasUi_(a), 10) || 99) - (parseInt(normalisasiKelasUi_(b), 10) || 99);
+        });
+        document.getElementById("auditKelas").innerHTML =
+          '<option value="">Semua Kelas</option>' +
+          klsList.map(function (k) { return '<option value="' + escapeRekapHtml_(k) + '">' + escapeRekapHtml_(k) + "</option>"; }).join("");
+
+        renderTabelAudit_();
+        perbaruiOpsiManual_();
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#991b1b;padding:20px;">' + escapeRekapHtml_(err.message) + "</td></tr>";
+      }
+    }
+
+    function renderTabelAudit_() {
+      const tbody = document.getElementById("auditBodyTabel");
+      const q = document.getElementById("auditCari").value.trim().toLowerCase();
+      const filterKelas = document.getElementById("auditKelas").value;
+      const filterStatus = document.getElementById("auditStatus").value;
+      const hanyaAkses = document.getElementById("auditHanyaAkses").checked;
+      const waliKeys = (rekapGuruMeta && rekapGuruMeta.kelas_wali_key) || [];
+      const isAdmin = rekapGuruMeta && String(rekapGuruMeta.peran || "").toLowerCase() === "admin";
+
+      const tampil = katalogAuditData.filter(function (k) {
+        const st = (perubahanAuditMap[k.id] && perubahanAuditMap[k.id].status) || k.status || "AKTIF";
+        if (filterKelas && k.kelas !== filterKelas) return false;
+        if (filterStatus && st !== filterStatus) return false;
+        if (q) {
+          const hay = (k.id + " " + k.judul + " " + k.kode_mapel + " " + k.mapel_baku).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (hanyaAkses && !isAdmin && waliKeys.length > 0) {
+          return waliKeys.includes(normalisasiKelasUi_(k.kelas));
+        }
+        return true;
+      });
+
+      if (!tampil.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px;">Tidak ada kuis yang cocok dengan filter ini. Hapus centang "Utamakan kelas saya" untuk melihat semua kuis.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = tampil.slice(0, 150).map(function (k) {
+        const patch = perubahanAuditMap[k.id] || {};
+        const kode = patch.kode_mapel !== undefined ? patch.kode_mapel : k.kode_mapel;
+        const baku = patch.mapel_baku !== undefined ? patch.mapel_baku : k.mapel_baku;
+        const kat = patch.kategori_rdm !== undefined ? patch.kategori_rdm : k.kategori_rdm;
+        const kktp = patch.kktp !== undefined ? patch.kktp : k.kktp;
+        const status = patch.status !== undefined ? patch.status : k.status;
+        const trClass = perubahanAuditMap[k.id] ? ' class="rekap-dirty"' : "";
+        const idAttr = escapeRekapHtml_(k.id);
+
+        const opsiKode = DAFTAR_MAPEL_BAKU.map(function (m) {
+          return '<option value="' + m.kode + '"' + (m.kode === kode ? " selected" : "") + ">" + m.kode + "</option>";
+        }).join("");
+
+        return (
+          "<tr" + trClass + ' data-id-kuis="' + idAttr + '">' +
+            "<td><strong>" + escapeRekapHtml_(k.id) + '</strong><span class="rekap-subteks">' + escapeRekapHtml_(k.judul) + "</span></td>" +
+            "<td style='white-space:nowrap;'>" + escapeRekapHtml_(k.kelas) + "</td>" +
+            '<td><select class="rekap-input rekap-input-sm" onchange="ubahFieldAudit_(\'' + idAttr + '\', \'kode_mapel\', this.value)">' + opsiKode + "</select></td>" +
+            '<td><input type="text" class="rekap-input rekap-input-sm" value="' + escapeRekapHtml_(baku) + '" onchange="ubahFieldAudit_(\'' + idAttr + '\', \'mapel_baku\', this.value)" /></td>' +
+            '<td><select class="rekap-input rekap-input-sm" onchange="ubahFieldAudit_(\'' + idAttr + '\', \'kategori_rdm\', this.value)">' +
+              '<option value="SUMATIF_LM"' + (kat === "SUMATIF_LM" ? " selected" : "") + ">SUMATIF_LM</option>" +
+              '<option value="SAS"' + (kat === "SAS" ? " selected" : "") + ">SAS</option>" +
+            "</select></td>" +
+            '<td><input type="number" min="0" max="100" class="rekap-input rekap-input-sm" value="' + escapeRekapHtml_(kktp) + '" onchange="ubahFieldAudit_(\'' + idAttr + '\', \'kktp\', Number(this.value))" /></td>' +
+            '<td><select class="rekap-input rekap-input-sm" onchange="ubahFieldAudit_(\'' + idAttr + '\', \'status\', this.value)">' +
+              '<option value="AKTIF"' + (status === "AKTIF" ? " selected" : "") + ">AKTIF</option>" +
+              '<option value="ARSIP"' + (status === "ARSIP" ? " selected" : "") + ">ARSIP</option>" +
+            "</select></td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    function ubahFieldAudit_(idKuis, field, value) {
+      if (!perubahanAuditMap[idKuis]) perubahanAuditMap[idKuis] = { id_kuis: idKuis };
+      perubahanAuditMap[idKuis][field] = value;
+
+      if (field === "kode_mapel") {
+        const found = DAFTAR_MAPEL_BAKU.find(function (m) { return m.kode === value; });
+        if (found) perubahanAuditMap[idKuis].mapel_baku = found.baku;
+        renderTabelAudit_();
+      } else {
+        const tr = document.querySelector('#auditBodyTabel tr[data-id-kuis="' + idKuis.replace(/"/g, '\\"') + '"]');
+        if (tr) tr.classList.add("rekap-dirty");
+      }
+      perbaruiStatusDirtyAudit_();
+    }
+
+    function perbaruiStatusDirtyAudit_() {
+      const jumlah = Object.keys(perubahanAuditMap).length;
+      document.getElementById("auditInfoDirty").textContent = jumlah
+        ? jumlah + " kuis memiliki perubahan yang belum disimpan."
+        : "Belum ada perubahan status kuis.";
+      document.getElementById("btnSimpanAudit").disabled = jumlah === 0;
+    }
+
+    async function simpanPerubahanAudit_() {
+      sembunyikanNotifPanel_();
+      const items = Object.values(perubahanAuditMap);
+      if (!items.length) return;
+
+      const btn = document.getElementById("btnSimpanAudit");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        const json = await postRekapApi_({
+          aksi: "update_kuis",
+          token: rekapToken,
+          items: items
+        });
+
+        if (json.status !== "ok") {
+          tampilkanErrorPanel_(json.message || "Gagal memperbarui katalog kuis.");
+          return;
+        }
+
+        const updatedCount = Number(json.diperbarui) || 0;
+        tampilkanNotifPanel_(
+          updatedCount + " dari " + items.length + " kuis berhasil diperbarui di Latihan_Katalog." +
+          (updatedCount < items.length ? " Kuis di luar kelas/mapel Anda tidak diubah." : ""),
+          updatedCount < items.length
+        );
+        await muatKatalogAudit_(true);
+      } catch (err) {
+        tampilkanErrorPanel_(err.message || "Tidak dapat terhubung ke server.");
+      } finally {
+        btn.textContent = "Simpan Status & KKTP";
+        perbaruiStatusDirtyAudit_();
+      }
+    }
+
+    /* ==================== HELPER UMUM ==================== */
+
+    function normalisasiKelasUi_(teks) {
+      const s = String(teks || "").trim().toLowerCase();
+      const m = s.match(/\d+/);
+      if (m) return String(parseInt(m[0], 10));
+      const rom = { xii: "12", xi: "11", x: "10", ix: "9", viii: "8", vii: "7", vi: "6", v: "5", iv: "4", iii: "3", ii: "2", i: "1" };
+      const clean = s.replace(/^kelas\s+/, "").trim();
+      return rom[clean] || "";
+    }
+
+    function escapeRekapHtml_(teks) {
+      return String(teks == null ? "" : teks)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatBenarRekap_(benar, total) {
+      const b = benar == null ? "" : String(benar).trim();
+      const t = total == null ? "" : String(total).trim();
+      if (b === "") return "-";
+      return t !== "" ? b + "/" + t : b;
+    }
+
+    function unduhFileCsv_(namaFile, header, rows) {
       const escCsv = function (v) {
         let s = String(v == null ? "" : v);
         if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
         return '"' + s.replace(/"/g, '""') + '"';
       };
-      const isi = [
-        kolom.map(escCsv).join(","),
-        ...baris.map(function (r) {
-          return [r.waktu, r.nama_siswa, r.kelas_siswa, r.judul_kuis, r.benar, r.total_soal, r.nilai, r.akses]
-            .map(escCsv).join(",");
-        })
-      ].join("\n");
+      const isi = [header.map(escCsv).join(",")]
+        .concat(rows.map(function (r) { return r.map(escCsv).join(","); }))
+        .join("\n");
 
       const blob = new Blob(["\uFEFF" + isi], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "rekap-nilai-maarif.csv";
+      a.download = namaFile;
       a.click();
       URL.revokeObjectURL(url);
     }
