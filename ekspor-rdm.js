@@ -1,5 +1,5 @@
 /**
- * Modul Ekspor Excel RDM (.xlsx) - Fase 4
+ * Modul Ekspor Excel RDM (.xlsx) - Fase 4 (Format RDM Sumatif LM & Nilai SAS)
  * LP Maarif NU Silanggaya
  * Membutuhkan ExcelJS 4.x (dimuat otomatis dari CDN bila belum tersedia).
  */
@@ -7,6 +7,11 @@
   "use strict";
 
   const EXCELJS_CDN = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+
+  const ROMAWI_KELAS = [
+    "", "I", "II", "III", "IV", "V", "VI",
+    "VII", "VIII", "IX", "X", "XI", "XII"
+  ];
 
   const MAPEL_TEMPLATE_JENJANG = {
     MI: [
@@ -20,8 +25,8 @@
       { key: "MTK", label: "Matematika" },
       { key: "IPAS", label: "IPAS" },
       { key: "BING", label: "Bahasa Inggris" },
-      { key: "PJOK", label: "PJOK" },
-      { key: "SBD", label: "Seni Budaya" }
+      { key: "SBP", label: "SBP" },
+      { key: "PJOK", label: "PJOK" }
     ],
     MTs: [
       { key: "QH", label: "Al-Qur'an Hadis" },
@@ -67,10 +72,59 @@
     return out;
   }
 
+  function normKelas_(val) {
+    if (typeof normalisasiKelasUi_ === "function") {
+      return normalisasiKelasUi_(val);
+    }
+    return String(val || "").replace(/^kelas\s*/i, "").trim().toUpperCase();
+  }
+
+  function formatKelasRdm_(kelas) {
+    const raw = String(kelas || "").trim();
+    if (!raw) return "-";
+    if (/^([IVX]+)\s*\.?\s*(\d+[A-Z]?)$/i.test(raw)) {
+      return raw.replace(/\s+/g, "").toUpperCase();
+    }
+    const stripped = raw.replace(/^kelas\s*/i, "").trim();
+    const m = stripped.match(/^(\d+)\s*([A-Z]?)$/i);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (n >= 1 && n <= 12) {
+        return ROMAWI_KELAS[n] + "." + n + (m[2] ? m[2].toUpperCase() : "");
+      }
+    }
+    return raw;
+  }
+
   function angkaAtauNull_(val) {
     if (val === null || val === undefined || val === "") return null;
     const n = Number(val);
     return Number.isFinite(n) ? n : null;
+  }
+
+  function bersihkanNisn_(val) {
+    const s = String(val || "").trim();
+    return s === "-" ? "" : s;
+  }
+
+  function normalisasiGender_(val) {
+    const s = String(val || "").trim().toUpperCase();
+    if (!s || s === "-") return "";
+    if (s === "L" || s.startsWith("LAKI") || s === "M" || s === "MALE" || s === "PRIA") return "L";
+    if (s === "P" || s.startsWith("PEREMPUAN") || s === "F" || s === "FEMALE" || s === "WANITA") return "P";
+    return s.slice(0, 1);
+  }
+
+  function ambilGenderSiswa_(s) {
+    if (!s) return "";
+    return normalisasiGender_(s.lp || s.jk || s.jenis_kelamin || s.gender || "");
+  }
+
+  function isKolomSas_(k) {
+    const kat = String((k && k.kategori_rdm) || "").toUpperCase();
+    const lbl = String((k && k.label) || "").toUpperCase();
+    return kat === "SAS" || kat === "PAS" || kat === "UAS" ||
+      kat.indexOf("AKHIR_SEMESTER") !== -1 || /\b(SAS|PAS|UAS)\b/.test(lbl);
   }
 
   function bersihkanNamaFile_(teks) {
@@ -83,11 +137,21 @@
   }
 
   function deteksiJenjangDariKelas_(kelas) {
-    const n = parseInt(normalisasiKelasUi_(kelas), 10);
+    const n = parseInt(normKelas_(kelas), 10);
     if (!Number.isFinite(n)) return "MTs";
     if (n <= 6) return "MI";
     if (n <= 9) return "MTs";
     return "MA";
+  }
+
+  function mapelLabelDariUi_() {
+    const el = document.getElementById("matriksMapel");
+    if (!el || !el.value) return "Semua Mapel";
+    const teks = el.selectedOptions && el.selectedOptions[0]
+      ? el.selectedOptions[0].textContent
+      : el.value;
+    const bagian = String(teks).split(/\s+[—–]\s+/);
+    return (bagian.length > 1 ? bagian[1] : bagian[0]).trim();
   }
 
   function labelAturanSkor_(aturan) {
@@ -150,7 +214,7 @@
         background: #ffffff;
         color: #0f172a;
         width: 100%;
-        max-width: 540px;
+        max-width: 560px;
         border-radius: 14px;
         overflow: hidden;
         box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
@@ -210,6 +274,16 @@
         font-size: 0.82rem;
         line-height: 1.4;
       }
+      .rdm-ex-warn {
+        display: none;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #92400e;
+        border-radius: 9px;
+        padding: 9px 11px;
+        font-size: 0.81rem;
+        line-height: 1.4;
+      }
       .rdm-ex-check {
         display: flex;
         align-items: flex-start;
@@ -259,6 +333,7 @@
         '</div>' +
         '<div class="rdm-ex-body">' +
           '<div class="rdm-ex-info" id="rdmExRingkas"></div>' +
+          '<div class="rdm-ex-warn" id="rdmExWaliNote"></div>' +
           '<div class="rdm-ex-field">' +
             '<label for="rdmExMadrasah">Nama Satuan Pendidikan</label>' +
             '<input id="rdmExMadrasah" type="text" class="rdm-ex-input" value="LP Maarif NU Silanggaya" />' +
@@ -267,9 +342,11 @@
             '<div class="rdm-ex-field">' +
               '<label for="rdmExPaket">Isi File Excel</label>' +
               '<select id="rdmExPaket" class="rdm-ex-input">' +
-                '<option value="lengkap">Paket Lengkap (Identitas, Matriks, RDM, Riwayat)</option>' +
-                '<option value="rdm_saja">Hanya Sheet Rekap / Impor RDM</option>' +
-                '<option value="matriks_saja">Hanya Sheet Matriks</option>' +
+                '<option value="rdm_lm_sas">Impor RDM: 2 Sheet (Sumatif_LM &amp; Nilai_SAS)</option>' +
+                '<option value="rdm_lm_saja">Hanya Sumatif LM (No, NISN, Nama, L/P, Nilai 1, 2...)</option>' +
+                '<option value="rdm_sas_saja">Hanya Nilai SAS (No, NISN, Nama, L/P, Nilai)</option>' +
+                '<option value="lengkap">Paket Lengkap (Identitas, LM, SAS, Rekap, Riwayat)</option>' +
+                '<option value="matriks_saja">Hanya Sheet Matriks / Leger</option>' +
               '</select>' +
             '</div>' +
             '<div class="rdm-ex-field">' +
@@ -289,7 +366,7 @@
           '</div>' +
           '<label class="rdm-ex-check">' +
             '<input id="rdmExTemplateKosong" type="checkbox" checked />' +
-            '<span>Sertakan kolom kosong LM/SAS atau Mapel otomatis bila nilai pada kelas ini belum tersedia, agar file tetap siap diisi di Excel.</span>' +
+            '<span>Sertakan kolom kosong LM/SAS atau Mapel otomatis bila nilai pada kelas ini belum tersedia.</span>' +
           '</label>' +
           '<div id="rdmExError" class="rdm-ex-err"></div>' +
         '</div>' +
@@ -307,6 +384,8 @@
     wrap.addEventListener("click", function (ev) {
       if (ev.target === wrap) tutup();
     });
+
+    document.getElementById("rdmExPaket").addEventListener("change", perbaruiInfoMode_);
 
     const elLm = document.getElementById("rdmExBobotLm");
     const elSas = document.getElementById("rdmExBobotSas");
@@ -328,6 +407,21 @@
         tutup();
       }
     }, true);
+  }
+
+  function perbaruiInfoMode_() {
+    const isWali = dataMatriksAktif.mode === "wali";
+    const paket = document.getElementById("rdmExPaket").value;
+    const sembunyikanBobot = isWali || paket !== "lengkap";
+    document.getElementById("rdmExBobotWrap").style.display = sembunyikanBobot ? "none" : "grid";
+
+    const warnEl = document.getElementById("rdmExWaliNote");
+    if (isWali && (paket === "rdm_lm_sas" || paket === "rdm_lm_saja" || paket === "rdm_sas_saja")) {
+      warnEl.textContent = "Mode Wali Kelas menghasilkan leger lintas mapel (Rekap_Wali_RDM). Untuk sheet Sumatif_LM dan Nilai_SAS per mata pelajaran seperti di RDM, ubah filter ke Mode Mapel terlebih dahulu.";
+      warnEl.style.display = "block";
+    } else {
+      warnEl.style.display = "none";
+    }
   }
 
   function siapkanKolomFinal_(opsi) {
@@ -378,7 +472,7 @@
     return {
       top: { style: "thin", color: { argb: "FF08543C" } },
       left: { style: "thin", color: { argb: "FF08543C" } },
-      bottom: { style: "medium", color: { argb: "FF064E3B" } },
+      bottom: { style: "thin", color: { argb: "FF064E3B" } },
       right: { style: "thin", color: { argb: "FF08543C" } }
     };
   }
@@ -395,7 +489,7 @@
   }
 
   function tambahHeaderJudul_(ws, jumlahKolom, judul, subJudul) {
-    const colAkhir = colToLetter_(Math.max(jumlahKolom, 4));
+    const colAkhir = colToLetter_(Math.max(jumlahKolom, 5));
     ws.mergeCells("A1:" + colAkhir + "1");
     const c1 = ws.getCell("A1");
     c1.value = judul;
@@ -413,6 +507,20 @@
     ws.getRow(2).height = 20;
 
     ws.getRow(3).height = 8;
+  }
+
+  function terapkanGayaHeaderDuaBaris_(ws, totalCols) {
+    for (let r = 4; r <= 5; r++) {
+      for (let c = 1; c <= totalCols; c++) {
+        const cell = ws.getCell(r, c);
+        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0B6E4F" } };
+        cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+        cell.border = gayaBorderHeader_();
+      }
+    }
+    ws.getRow(4).height = 22;
+    ws.getRow(5).height = 22;
   }
 
   function tambahConditionalKktp_(ws, ref, kktp) {
@@ -435,20 +543,24 @@
 
   function bangunSheetIdentitas_(wb, opsi, kolomFinal) {
     const ws = wb.addWorksheet("Identitas", { views: [{ showGridLines: true }] });
+    const namaMapel = mapelLabelDariUi_();
+    const kelasRdm = formatKelasRdm_(dataMatriksAktif.kelas);
     tambahHeaderJudul_(
       ws,
       3,
       "REKAPITULASI NILAI & TEMPLATE RDM",
-      opsi.madrasah + " • " + (dataMatriksAktif.kelas || "-") + (dataMatriksAktif.ta ? " • TA " + dataMatriksAktif.ta : "")
+      opsi.madrasah + " • " + (dataMatriksAktif.mode === "wali" ? "Wali Kelas" : namaMapel) + " " + kelasRdm + (dataMatriksAktif.ta ? " • TA " + dataMatriksAktif.ta : "")
     );
 
     const tglUnduh = new Date().toLocaleString("id-ID", {
       day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
     });
-    const modeLabel = dataMatriksAktif.mode === "wali" ? "Rekap Wali Kelas (Lintas Mapel)" : "Rekap Mata Pelajaran";
+    const modeLabel = dataMatriksAktif.mode === "wali"
+      ? "Rekap Wali Kelas (Lintas Mapel)"
+      : "Rekap Guru Mapel (" + namaMapel + ")";
     const infoBaris = [
       ["Satuan Pendidikan", opsi.madrasah],
-      ["Jenjang / Kelas", deteksiJenjangDariKelas_(dataMatriksAktif.kelas) + " / " + (dataMatriksAktif.kelas || "-")],
+      ["Jenjang / Kelas (RDM)", deteksiJenjangDariKelas_(dataMatriksAktif.kelas) + " / " + kelasRdm],
       ["Mode Rekap", modeLabel],
       ["Nama Guru / Wali Kelas", (rekapGuruMeta && rekapGuruMeta.nama) || "-"],
       ["Semester / Tahun Ajaran", dataMatriksAktif.ta || "-"],
@@ -490,20 +602,508 @@
     });
 
     const catRow = 5 + infoBaris.length + 1;
-    ws.mergeCells("A" + catRow + ":C" + catRow);
+    ws.mergeCells("A" + catRow + ":E" + catRow);
     const cat = ws.getCell("A" + catRow);
-    cat.value = "Catatan: Kolom NISN diformat sebagai teks (@) agar angka nol di depan tidak hilang saat disalin atau diimpor ke RDM. Sel merah muda menandakan nilai di bawah KKTP.";
+    cat.value = "Catatan: Tab Sumatif_LM mengikuti format RDM Nilai Sumatif Lingkup Materi (header 2 baris: No, NISN, Nama, L/P, Nilai → 1, 2, ...). Tab Nilai_SAS mengikuti format RDM Nilai SAS (header 1 baris: No, NISN, Nama, L/P, Nilai). Kolom NISN berformat teks (@) agar angka nol di depan tidak hilang.";
     cat.font = { name: "Calibri", size: 9, italic: true, color: { argb: "FF334155" } };
     cat.alignment = { wrapText: true, vertical: "middle" };
-    ws.getRow(catRow).height = 30;
+    ws.getRow(catRow).height = 34;
 
-    ws.columns = [{ width: 6 }, { width: 32 }, { width: 46 }];
+    ws.columns = [{ width: 6 }, { width: 32 }, { width: 42 }, { width: 8 }, { width: 8 }];
+    terapkanCetakLandscape_(ws);
+  }
+
+  // Sheet persis format RDM: Nilai Sumatif Lingkup Materi (No | NISN | Nama | L/P | Nilai -> 1, 2, ...)
+  function bangunSheetSumatifLm_(wb, opsi, kolomFinal) {
+    const ws = wb.addWorksheet("Sumatif_LM", {
+      views: [{ state: "frozen", xSplit: 4, ySplit: 5, showGridLines: true }]
+    });
+
+    let kolomLm = kolomFinal.filter(function (k) { return !isKolomSas_(k); });
+    if (kolomLm.length === 0 && opsi.templateKosong) {
+      kolomLm = [{ key: "__tpl__LM1", label: "LM 1", kategori_rdm: "SUMATIF_LM", kktp: opsi.kktp, kosong: true }];
+    }
+
+    const siswaList = dataMatriksAktif.matriks;
+    const colStartLm = 5;
+    const colEndLm = colStartLm + kolomLm.length - 1;
+    const totalCols = Math.max(4, colEndLm);
+    const namaMapel = mapelLabelDariUi_();
+    const kelasRdm = formatKelasRdm_(dataMatriksAktif.kelas);
+
+    tambahHeaderJudul_(
+      ws,
+      totalCols,
+      "Nilai Sumatif Lingkup Materi",
+      namaMapel + " " + kelasRdm + " • " + opsi.madrasah + (dataMatriksAktif.ta ? " • TA " + dataMatriksAktif.ta : "")
+    );
+
+    ws.mergeCells(4, 1, 5, 1); ws.getCell(4, 1).value = "No";
+    ws.mergeCells(4, 2, 5, 2); ws.getCell(4, 2).value = "NISN";
+    ws.mergeCells(4, 3, 5, 3); ws.getCell(4, 3).value = "Nama";
+    ws.mergeCells(4, 4, 5, 4); ws.getCell(4, 4).value = "L/P";
+
+    if (kolomLm.length > 0) {
+      if (kolomLm.length > 1) {
+        ws.mergeCells(4, colStartLm, 4, colEndLm);
+      }
+      ws.getCell(4, colStartLm).value = "Nilai";
+      kolomLm.forEach(function (k, kIdx) {
+        const subCell = ws.getCell(5, colStartLm + kIdx);
+        subCell.value = kIdx + 1;
+        subCell.note = k.label;
+      });
+    }
+
+    terapkanGayaHeaderDuaBaris_(ws, totalCols);
+
+    const firstRow = 6;
+    siswaList.forEach(function (s, idx) {
+      const rowNum = firstRow + idx;
+      const r = ws.getRow(rowNum);
+      const fillBg = idx % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF";
+
+      r.getCell(1).value = idx + 1;
+      r.getCell(2).value = bersihkanNisn_(s.nisn);
+      r.getCell(2).numFmt = "@";
+      r.getCell(3).value = s.nama || "";
+      r.getCell(4).value = ambilGenderSiswa_(s);
+
+      kolomLm.forEach(function (k, kIdx) {
+        const val = k.kosong ? null : angkaAtauNull_(s.nilai ? s.nilai[k.key] : null);
+        const cell = r.getCell(colStartLm + kIdx);
+        cell.value = val !== null ? Math.round(val) : null;
+        cell.numFmt = "0";
+      });
+
+      for (let c = 1; c <= totalCols; c++) {
+        const cell = r.getCell(c);
+        cell.font = { name: "Calibri", size: 10, color: { argb: "FF0F172A" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillBg } };
+        cell.border = gayaBorderTipis_();
+        cell.alignment = { vertical: "middle", horizontal: c === 3 ? "left" : "center" };
+      }
+      r.height = 20;
+    });
+
+    const lastRow = firstRow + siswaList.length - 1;
+    if (siswaList.length > 0 && kolomLm.length > 0) {
+      tambahConditionalKktp_(
+        ws,
+        colToLetter_(colStartLm) + firstRow + ":" + colToLetter_(colEndLm) + lastRow,
+        opsi.kktp
+      );
+    }
+
+    if (kolomLm.length > 0) {
+      const rLegHead = (siswaList.length > 0 ? lastRow : firstRow) + 2;
+      const maxLegCol = Math.min(Math.max(totalCols, 5), 6);
+      ws.mergeCells(rLegHead, 1, rLegHead, maxLegCol);
+      const cLh = ws.getCell(rLegHead, 1);
+      cLh.value = "Keterangan Nomor Kolom Nilai:";
+      cLh.font = { name: "Calibri", size: 9, bold: true, color: { argb: "FF065F46" } };
+
+      kolomLm.forEach(function (k, kIdx) {
+        const rL = rLegHead + 1 + kIdx;
+        ws.mergeCells(rL, 1, rL, maxLegCol);
+        const cItem = ws.getCell(rL, 1);
+        cItem.value = (kIdx + 1) + " = " + k.label + " (KKTP " + k.kktp + ")";
+        cItem.font = { name: "Calibri", size: 9, color: { argb: "FF334155" } };
+      });
+    }
+
+    const widths = [6, 15, 34, 7];
+    kolomLm.forEach(function () { widths.push(10); });
+    ws.columns = widths.map(function (w) { return { width: w }; });
+    terapkanCetakLandscape_(ws);
+  }
+
+  // Sheet persis format RDM: Nilai SAS (Header 1 baris: No | NISN | Nama | L/P | Nilai)
+  function bangunSheetNilaiSas_(wb, opsi, kolomFinal) {
+    const ws = wb.addWorksheet("Nilai_SAS", {
+      views: [{ state: "frozen", xSplit: 4, ySplit: 4, showGridLines: true }]
+    });
+
+    const kolomSas = kolomFinal.filter(function (k) { return isKolomSas_(k); });
+    const siswaList = dataMatriksAktif.matriks;
+    const totalCols = 5;
+    const namaMapel = mapelLabelDariUi_();
+    const kelasRdm = formatKelasRdm_(dataMatriksAktif.kelas);
+
+    tambahHeaderJudul_(
+      ws,
+      totalCols,
+      "Nilai SAS",
+      namaMapel + " " + kelasRdm + " • " + opsi.madrasah + (dataMatriksAktif.ta ? " • TA " + dataMatriksAktif.ta : "")
+    );
+
+    const header = ["No", "NISN", "Nama", "L/P", "Nilai"];
+    const hRow = ws.getRow(4);
+    header.forEach(function (teks, idx) {
+      const cell = hRow.getCell(idx + 1);
+      cell.value = teks;
+      cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0B6E4F" } };
+      cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+      cell.border = gayaBorderHeader_();
+    });
+    if (kolomSas.length > 0) {
+      hRow.getCell(5).note = kolomSas.map(function (k) { return k.label; }).join(", ");
+    }
+    hRow.height = 26;
+
+    const firstRow = 5;
+    siswaList.forEach(function (s, idx) {
+      const rowNum = firstRow + idx;
+      const r = ws.getRow(rowNum);
+      const fillBg = idx % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF";
+
+      let nilaiSas = null;
+      if (kolomSas.length === 1) {
+        const k = kolomSas[0];
+        const v = k.kosong ? null : angkaAtauNull_(s.nilai ? s.nilai[k.key] : null);
+        nilaiSas = v !== null ? Math.round(v) : null;
+      } else if (kolomSas.length > 1) {
+        const vals = [];
+        kolomSas.forEach(function (k) {
+          if (k.kosong) return;
+          const v = angkaAtauNull_(s.nilai ? s.nilai[k.key] : null);
+          if (v !== null) vals.push(v);
+        });
+        if (vals.length > 0) {
+          const sum = vals.reduce(function (a, b) { return a + b; }, 0);
+          nilaiSas = Math.round(sum / vals.length);
+        }
+      }
+
+      r.getCell(1).value = idx + 1;
+      r.getCell(2).value = bersihkanNisn_(s.nisn);
+      r.getCell(2).numFmt = "@";
+      r.getCell(3).value = s.nama || "";
+      r.getCell(4).value = ambilGenderSiswa_(s);
+      r.getCell(5).value = nilaiSas;
+      r.getCell(5).numFmt = "0";
+
+      for (let c = 1; c <= totalCols; c++) {
+        const cell = r.getCell(c);
+        cell.font = { name: "Calibri", size: 10, color: { argb: "FF0F172A" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillBg } };
+        cell.border = gayaBorderTipis_();
+        cell.alignment = { vertical: "middle", horizontal: c === 3 ? "left" : "center" };
+      }
+      r.height = 20;
+    });
+
+    const lastRow = firstRow + siswaList.length - 1;
+    if (siswaList.length > 0) {
+      tambahConditionalKktp_(ws, "E" + firstRow + ":E" + lastRow, opsi.kktp);
+    }
+
+    const rNote = (siswaList.length > 0 ? lastRow : firstRow) + 2;
+    ws.mergeCells(rNote, 1, rNote, 5);
+    const cNote = ws.getCell(rNote, 1);
+    if (kolomSas.length === 0) {
+      cNote.value = "Keterangan: Belum ada kuis berkategori SAS/PAS pada kelas ini. Kolom Nilai disediakan kosong agar siap diisi langsung.";
+    } else if (kolomSas.length === 1) {
+      cNote.value = "Sumber Nilai SAS: " + kolomSas[0].label + " (KKTP " + kolomSas[0].kktp + ").";
+    } else {
+      cNote.value = "Sumber Nilai SAS (rata-rata bulat): " + kolomSas.map(function (k) { return k.label; }).join(" + ") + ".";
+    }
+    cNote.font = { name: "Calibri", size: 9, italic: true, color: { argb: "FF334155" } };
+
+    ws.columns = [{ width: 6 }, { width: 15 }, { width: 34 }, { width: 7 }, { width: 13 }];
+    terapkanCetakLandscape_(ws);
+  }
+
+  // Sheet leger lintas mapel khusus Mode Wali Kelas
+  function bangunSheetRekapWali_(wb, opsi, kolomFinal) {
+    const ws = wb.addWorksheet("Rekap_Wali_RDM", {
+      views: [{ state: "frozen", xSplit: 4, ySplit: 5, showGridLines: true }]
+    });
+
+    const siswaList = dataMatriksAktif.matriks;
+    const colStartMapel = 5;
+    const colEndMapel = colStartMapel + kolomFinal.length - 1;
+    let colCursor = colStartMapel + kolomFinal.length;
+    const colRata = kolomFinal.length > 0 ? colCursor++ : null;
+    const colJml = kolomFinal.length > 0 ? colCursor++ : null;
+    const colRem = kolomFinal.length > 0 ? colCursor++ : null;
+    const colKet = kolomFinal.length > 0 ? colCursor++ : null;
+    const totalCols = Math.max(4, colCursor - 1);
+    const kelasRdm = formatKelasRdm_(dataMatriksAktif.kelas);
+
+    tambahHeaderJudul_(
+      ws,
+      totalCols,
+      "REKAPITULASI NILAI WALI KELAS (LEGER RDM) - " + kelasRdm,
+      opsi.madrasah + (dataMatriksAktif.ta ? " • TA " + dataMatriksAktif.ta : "") + " • KKTP " + opsi.kktp
+    );
+
+    ws.mergeCells(4, 1, 5, 1); ws.getCell(4, 1).value = "No";
+    ws.mergeCells(4, 2, 5, 2); ws.getCell(4, 2).value = "NISN";
+    ws.mergeCells(4, 3, 5, 3); ws.getCell(4, 3).value = "Nama";
+    ws.mergeCells(4, 4, 5, 4); ws.getCell(4, 4).value = "L/P";
+
+    if (kolomFinal.length > 0) {
+      if (kolomFinal.length > 1) ws.mergeCells(4, colStartMapel, 4, colEndMapel);
+      ws.getCell(4, colStartMapel).value = "Nilai Mata Pelajaran";
+      kolomFinal.forEach(function (k, kIdx) {
+        ws.getCell(5, colStartMapel + kIdx).value = k.label;
+      });
+    }
+
+    if (colRata !== null) { ws.mergeCells(4, colRata, 5, colRata); ws.getCell(4, colRata).value = "Rata-rata"; }
+    if (colJml !== null) { ws.mergeCells(4, colJml, 5, colJml); ws.getCell(4, colJml).value = "Mapel Terisi"; }
+    if (colRem !== null) { ws.mergeCells(4, colRem, 5, colRem); ws.getCell(4, colRem).value = "Mapel < KKTP"; }
+    if (colKet !== null) { ws.mergeCells(4, colKet, 5, colKet); ws.getCell(4, colKet).value = "Status"; }
+
+    terapkanGayaHeaderDuaBaris_(ws, totalCols);
+
+    const firstRow = 6;
+    siswaList.forEach(function (s, idx) {
+      const rowNum = firstRow + idx;
+      const r = ws.getRow(rowNum);
+      const fillBg = idx % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF";
+
+      r.getCell(1).value = idx + 1;
+      r.getCell(2).value = bersihkanNisn_(s.nisn);
+      r.getCell(2).numFmt = "@";
+      r.getCell(3).value = s.nama || "";
+      r.getCell(4).value = ambilGenderSiswa_(s);
+
+      kolomFinal.forEach(function (k, kIdx) {
+        const val = k.kosong ? null : angkaAtauNull_(s.nilai ? s.nilai[k.key] : null);
+        const cell = r.getCell(colStartMapel + kIdx);
+        cell.value = val !== null ? Math.round(val) : null;
+        cell.numFmt = "0";
+      });
+
+      if (colRata !== null) {
+        const rng = colToLetter_(colStartMapel) + rowNum + ":" + colToLetter_(colEndMapel) + rowNum;
+        r.getCell(colRata).value = { formula: 'IFERROR(ROUND(AVERAGE(' + rng + '),1),"")' };
+        r.getCell(colRata).numFmt = "0.0";
+        r.getCell(colJml).value = { formula: "COUNT(" + rng + ")" };
+        r.getCell(colRem).value = { formula: 'COUNTIF(' + rng + ',"<' + opsi.kktp + '")' };
+        const refR = colToLetter_(colRata) + rowNum;
+        r.getCell(colKet).value = {
+          formula: 'IF(ISNUMBER(' + refR + '),IF(' + refR + ">=" + opsi.kktp + ',"Tuntas","Perlu Remedial"),"")'
+        };
+      }
+
+      for (let c = 1; c <= totalCols; c++) {
+        const cell = r.getCell(c);
+        cell.font = { name: "Calibri", size: 10, bold: c === 3 || c === colRata, color: { argb: "FF0F172A" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillBg } };
+        cell.border = gayaBorderTipis_();
+        cell.alignment = { vertical: "middle", horizontal: c === 3 ? "left" : "center" };
+      }
+      r.height = 20;
+    });
+
+    const lastRow = firstRow + siswaList.length - 1;
+    if (siswaList.length > 0 && kolomFinal.length > 0) {
+      tambahConditionalKktp_(
+        ws,
+        colToLetter_(colStartMapel) + firstRow + ":" + colToLetter_(colRata) + lastRow,
+        opsi.kktp
+      );
+    }
+
+    const widths = [6, 15, 32, 7];
+    kolomFinal.forEach(function (k) { widths.push(Math.max(12, Math.min(20, k.label.length + 3))); });
+    if (kolomFinal.length > 0) widths.push(12, 12, 13, 15);
+    ws.columns = widths.map(function (w) { return { width: w }; });
+    terapkanCetakLandscape_(ws);
+  }
+
+  // Rekap Nilai Akhir berbobot (LM + SAS) dalam Paket Lengkap Mode Mapel
+  function bangunSheetRekapAkhirMapel_(wb, opsi, kolomFinal) {
+    const ws = wb.addWorksheet("Rekap_Akhir_Mapel", {
+      views: [{ state: "frozen", xSplit: 4, ySplit: 5, showGridLines: true }]
+    });
+
+    const kolomLm = kolomFinal.filter(function (k) { return !isKolomSas_(k); });
+    const kolomSas = kolomFinal.filter(function (k) { return isKolomSas_(k); });
+    const siswaList = dataMatriksAktif.matriks;
+
+    const colStartLm = 5;
+    const colEndLm = colStartLm + kolomLm.length - 1;
+    let colCursor = colStartLm + kolomLm.length;
+    const colRataLm = kolomLm.length > 0 ? colCursor++ : null;
+
+    let colStartSas = null;
+    let colEndSas = null;
+    let colRataSas = null;
+    if (kolomSas.length > 0) {
+      colStartSas = colCursor;
+      colEndSas = colCursor + kolomSas.length - 1;
+      colCursor += kolomSas.length;
+      if (kolomSas.length > 1) colRataSas = colCursor++;
+    }
+
+    const colNilaiAkhir = (kolomLm.length > 0 || kolomSas.length > 0) ? colCursor++ : null;
+    const colKet = colNilaiAkhir !== null ? colCursor++ : null;
+    const totalCols = Math.max(4, colCursor - 1);
+
+    const namaMapel = mapelLabelDariUi_();
+    const kelasRdm = formatKelasRdm_(dataMatriksAktif.kelas);
+    tambahHeaderJudul_(
+      ws,
+      totalCols,
+      "REKAP NILAI AKHIR - " + namaMapel.toUpperCase() + " " + kelasRdm,
+      opsi.madrasah + (dataMatriksAktif.ta ? " • TA " + dataMatriksAktif.ta : "") +
+      " • Bobot LM " + opsi.bobotLm + "% / SAS " + opsi.bobotSas + "% • KKTP " + opsi.kktp
+    );
+
+    ws.mergeCells(4, 1, 5, 1); ws.getCell(4, 1).value = "No";
+    ws.mergeCells(4, 2, 5, 2); ws.getCell(4, 2).value = "NISN";
+    ws.mergeCells(4, 3, 5, 3); ws.getCell(4, 3).value = "Nama";
+    ws.mergeCells(4, 4, 5, 4); ws.getCell(4, 4).value = "L/P";
+
+    if (kolomLm.length > 0) {
+      if (kolomLm.length > 1) ws.mergeCells(4, colStartLm, 4, colEndLm);
+      ws.getCell(4, colStartLm).value = "Sumatif LM";
+      kolomLm.forEach(function (k, kIdx) {
+        const sub = ws.getCell(5, colStartLm + kIdx);
+        sub.value = kIdx + 1;
+        sub.note = k.label;
+      });
+    }
+    if (colRataLm !== null) {
+      ws.mergeCells(4, colRataLm, 5, colRataLm);
+      ws.getCell(4, colRataLm).value = "Rata-rata LM";
+    }
+    if (colStartSas !== null) {
+      if (kolomSas.length === 1) {
+        ws.mergeCells(4, colStartSas, 5, colStartSas);
+        const cSas = ws.getCell(4, colStartSas);
+        cSas.value = "SAS";
+        cSas.note = kolomSas[0].label;
+      } else {
+        ws.mergeCells(4, colStartSas, 4, colEndSas);
+        ws.getCell(4, colStartSas).value = "SAS";
+        kolomSas.forEach(function (k, sIdx) {
+          const sub = ws.getCell(5, colStartSas + sIdx);
+          sub.value = sIdx + 1;
+          sub.note = k.label;
+        });
+      }
+    }
+    if (colRataSas !== null) {
+      ws.mergeCells(4, colRataSas, 5, colRataSas);
+      ws.getCell(4, colRataSas).value = "Rata-rata SAS";
+    }
+    if (colNilaiAkhir !== null) {
+      ws.mergeCells(4, colNilaiAkhir, 5, colNilaiAkhir);
+      ws.getCell(4, colNilaiAkhir).value = "Nilai Akhir";
+    }
+    if (colKet !== null) {
+      ws.mergeCells(4, colKet, 5, colKet);
+      ws.getCell(4, colKet).value = "Keterangan";
+    }
+
+    terapkanGayaHeaderDuaBaris_(ws, totalCols);
+
+    const wLm = (opsi.bobotLm / 100).toFixed(2);
+    const wSas = (opsi.bobotSas / 100).toFixed(2);
+    const firstRow = 6;
+
+    siswaList.forEach(function (s, idx) {
+      const rowNum = firstRow + idx;
+      const r = ws.getRow(rowNum);
+      const fillBg = idx % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF";
+
+      r.getCell(1).value = idx + 1;
+      r.getCell(2).value = bersihkanNisn_(s.nisn);
+      r.getCell(2).numFmt = "@";
+      r.getCell(3).value = s.nama || "";
+      r.getCell(4).value = ambilGenderSiswa_(s);
+
+      kolomLm.forEach(function (k, kIdx) {
+        const val = k.kosong ? null : angkaAtauNull_(s.nilai ? s.nilai[k.key] : null);
+        const cell = r.getCell(colStartLm + kIdx);
+        cell.value = val !== null ? Math.round(val) : null;
+        cell.numFmt = "0";
+      });
+
+      if (colRataLm !== null) {
+        const rngLm = colToLetter_(colStartLm) + rowNum + ":" + colToLetter_(colEndLm) + rowNum;
+        const cRLm = r.getCell(colRataLm);
+        cRLm.value = { formula: 'IFERROR(ROUND(AVERAGE(' + rngLm + '),1),"")' };
+        cRLm.numFmt = "0.0";
+      }
+
+      if (colStartSas !== null) {
+        kolomSas.forEach(function (k, sIdx) {
+          const val = k.kosong ? null : angkaAtauNull_(s.nilai ? s.nilai[k.key] : null);
+          const cell = r.getCell(colStartSas + sIdx);
+          cell.value = val !== null ? Math.round(val) : null;
+          cell.numFmt = "0";
+        });
+      }
+
+      if (colRataSas !== null) {
+        const rngSas = colToLetter_(colStartSas) + rowNum + ":" + colToLetter_(colEndSas) + rowNum;
+        const cRSas = r.getCell(colRataSas);
+        cRSas.value = { formula: 'IFERROR(ROUND(AVERAGE(' + rngSas + '),1),"")' };
+        cRSas.numFmt = "0.0";
+      }
+
+      if (colNilaiAkhir !== null) {
+        const refLm = colRataLm !== null ? colToLetter_(colRataLm) + rowNum : null;
+        const refSas = colRataSas !== null
+          ? colToLetter_(colRataSas) + rowNum
+          : (colStartSas !== null ? colToLetter_(colStartSas) + rowNum : null);
+
+        const cNa = r.getCell(colNilaiAkhir);
+        if (refLm && refSas) {
+          cNa.value = {
+            formula:
+              'IF(AND(ISNUMBER(' + refLm + '),ISNUMBER(' + refSas + ')),ROUND(' +
+              refLm + "*" + wLm + "+" + refSas + "*" + wSas + ",0),IF(ISNUMBER(" +
+              refLm + "),ROUND(" + refLm + ",0),IF(ISNUMBER(" + refSas + "),ROUND(" + refSas + ',0),"")))'
+          };
+        } else if (refLm) {
+          cNa.value = { formula: "IF(ISNUMBER(" + refLm + "),ROUND(" + refLm + ',0),"")' };
+        } else if (refSas) {
+          cNa.value = { formula: "IF(ISNUMBER(" + refSas + "),ROUND(" + refSas + ',0),"")' };
+        }
+        cNa.numFmt = "0";
+
+        const refNa = colToLetter_(colNilaiAkhir) + rowNum;
+        r.getCell(colKet).value = {
+          formula: "IF(ISNUMBER(" + refNa + "),IF(" + refNa + ">=" + opsi.kktp + ',"Tuntas","Remedial"),"")'
+        };
+      }
+
+      for (let c = 1; c <= totalCols; c++) {
+        const cell = r.getCell(c);
+        cell.font = { name: "Calibri", size: 10, bold: c === colNilaiAkhir, color: { argb: "FF0F172A" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: c === colNilaiAkhir ? "FFECFDF5" : fillBg } };
+        cell.border = gayaBorderTipis_();
+        cell.alignment = { vertical: "middle", horizontal: c === 3 ? "left" : "center" };
+      }
+      r.height = 20;
+    });
+
+    const lastRow = firstRow + siswaList.length - 1;
+    if (siswaList.length > 0 && colNilaiAkhir !== null) {
+      tambahConditionalKktp_(ws, "E" + firstRow + ":" + colToLetter_(colNilaiAkhir) + lastRow, opsi.kktp);
+    }
+
+    const widths = [6, 15, 32, 7];
+    kolomLm.forEach(function () { widths.push(9); });
+    if (colRataLm !== null) widths.push(13);
+    kolomSas.forEach(function () { widths.push(9); });
+    if (colRataSas !== null) widths.push(13);
+    if (colNilaiAkhir !== null) widths.push(12, 13);
+    ws.columns = widths.map(function (w) { return { width: w }; });
     terapkanCetakLandscape_(ws);
   }
 
   function bangunSheetMatriks_(wb, opsi, kolomFinal) {
     const ws = wb.addWorksheet("Matriks_RDM", {
-      views: [{ state: "frozen", xSplit: 3, ySplit: 4, showGridLines: true }]
+      views: [{ state: "frozen", xSplit: 4, ySplit: 4, showGridLines: true }]
     });
 
     const siswaList = dataMatriksAktif.matriks;
@@ -511,15 +1111,16 @@
     const colEndNilai = colStartNilai + kolomFinal.length - 1;
     const colRata = kolomFinal.length > 0 ? colEndNilai + 1 : 5;
     const colKet = colRata + 1;
+    const kelasRdm = formatKelasRdm_(dataMatriksAktif.kelas);
 
     tambahHeaderJudul_(
       ws,
       colKet,
-      "MATRIKS NILAI " + (dataMatriksAktif.mode === "wali" ? "WALI KELAS" : "MATA PELAJARAN") + " - " + (dataMatriksAktif.kelas || ""),
-      opsi.madrasah + " • TA " + (dataMatriksAktif.ta || "-") + " • KKTP " + opsi.kktp + " • " + labelAturanSkor_(dataMatriksAktif.aturan)
+      "MATRIKS NILAI " + (dataMatriksAktif.mode === "wali" ? "WALI KELAS" : mapelLabelDariUi_().toUpperCase()) + " - " + kelasRdm,
+      opsi.madrasah + (dataMatriksAktif.ta ? " • TA " + dataMatriksAktif.ta : "") + " • KKTP " + opsi.kktp + " • " + labelAturanSkor_(dataMatriksAktif.aturan)
     );
 
-    const header = ["No", "NISN", "Nama Siswa", "Kelas"]
+    const header = ["No", "NISN", "Nama", "L/P"]
       .concat(kolomFinal.map(function (c) { return c.label; }))
       .concat(["Rata-rata", "Status"]);
 
@@ -541,15 +1142,14 @@
       const fillBg = idx % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF";
 
       r.getCell(1).value = idx + 1;
-      const nisnCell = r.getCell(2);
-      nisnCell.value = String(s.nisn || "");
-      nisnCell.numFmt = "@";
+      r.getCell(2).value = bersihkanNisn_(s.nisn);
+      r.getCell(2).numFmt = "@";
       r.getCell(3).value = s.nama || "";
-      r.getCell(4).value = s.kelas || dataMatriksAktif.kelas || "";
+      r.getCell(4).value = ambilGenderSiswa_(s);
 
       kolomFinal.forEach(function (k, kIdx) {
-        const cell = r.getCell(colStartNilai + kIdx);
         const val = k.kosong ? null : angkaAtauNull_(s.nilai ? s.nilai[k.key] : null);
+        const cell = r.getCell(colStartNilai + kIdx);
         cell.value = val;
         cell.numFmt = "0.##";
       });
@@ -557,32 +1157,23 @@
       const cellRata = r.getCell(colRata);
       if (kolomFinal.length > 0) {
         const range = colToLetter_(colStartNilai) + rowNum + ":" + colToLetter_(colEndNilai) + rowNum;
-        cellRata.value = { formula: 'IFERROR(ROUND(AVERAGE(' + range + '),1),"")' };
+        cellRata.value = { formula: "IFERROR(ROUND(AVERAGE(" + range + '),1),"")' };
         cellRata.numFmt = "0.0";
       } else {
         cellRata.value = null;
       }
 
-      const cellKet = r.getCell(colKet);
       const refRata = colToLetter_(colRata) + rowNum;
-      cellKet.value = {
-        formula: 'IF(ISNUMBER(' + refRata + '),IF(' + refRata + ">=" + opsi.kktp + ',"Tuntas","Remedial"),"")'
+      r.getCell(colKet).value = {
+        formula: "IF(ISNUMBER(" + refRata + "),IF(" + refRata + ">=" + opsi.kktp + ',"Tuntas","Remedial"),"")'
       };
 
       for (let c = 1; c <= colKet; c++) {
         const cell = r.getCell(c);
-        cell.font = {
-          name: "Calibri",
-          size: 10,
-          bold: c === colRata || c === 3,
-          color: { argb: "FF0F172A" }
-        };
+        cell.font = { name: "Calibri", size: 10, bold: c === colRata || c === 3, color: { argb: "FF0F172A" } };
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillBg } };
         cell.border = gayaBorderTipis_();
-        cell.alignment = {
-          vertical: "middle",
-          horizontal: c === 3 ? "left" : "center"
-        };
+        cell.alignment = { vertical: "middle", horizontal: c === 3 ? "left" : "center" };
       }
       r.height = 20;
     });
@@ -612,7 +1203,7 @@
           } else if (st.fn === "REM") {
             cell.value = { formula: 'COUNTIF(' + range + ',"<' + opsi.kktp + '")' };
           } else {
-            cell.value = { formula: 'IFERROR(ROUND(' + st.fn + '(' + range + '),1),"")' };
+            cell.value = { formula: "IFERROR(ROUND(" + st.fn + "(" + range + '),1),"")' };
           }
           cell.numFmt = st.fmt;
         }
@@ -627,257 +1218,12 @@
         r.height = 19;
       });
 
-      const refNilai = colToLetter_(colStartNilai) + firstRow + ":" + colToLetter_(colRata) + lastRow;
-      tambahConditionalKktp_(ws, refNilai, opsi.kktp);
+      tambahConditionalKktp_(ws, colToLetter_(colStartNilai) + firstRow + ":" + colToLetter_(colRata) + lastRow, opsi.kktp);
     }
 
-    if (siswaList.length > 0) {
-      const refStatus = colToLetter_(colKet) + firstRow + ":" + colToLetter_(colKet) + lastRow;
-      ws.addConditionalFormatting({
-        ref: refStatus,
-        rules: [
-          {
-            type: "cellIs",
-            operator: "equal",
-            formulae: ['"Tuntas"'],
-            style: {
-              fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFDCFCE7" } },
-              font: { color: { argb: "FF166534" }, bold: true }
-            }
-          },
-          {
-            type: "cellIs",
-            operator: "equal",
-            formulae: ['"Remedial"'],
-            style: {
-              fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFFEF3C7" } },
-              font: { color: { argb: "FF92400E" }, bold: true }
-            }
-          }
-        ]
-      });
-    }
-
-    const widths = [6, 15, 30, 11];
-    kolomFinal.forEach(function (k) {
-      widths.push(Math.max(12, Math.min(20, k.label.length + 3)));
-    });
+    const widths = [6, 15, 32, 7];
+    kolomFinal.forEach(function (k) { widths.push(Math.max(11, Math.min(20, k.label.length + 3))); });
     widths.push(12, 12);
-    ws.columns = widths.map(function (w) { return { width: w }; });
-    terapkanCetakLandscape_(ws);
-  }
-
-  function bangunSheetImporRdm_(wb, opsi, kolomFinal) {
-    const isWali = dataMatriksAktif.mode === "wali";
-    const namaSheet = isWali ? "Rekap_Wali_RDM" : "Impor_RDM_Sumatif";
-    const ws = wb.addWorksheet(namaSheet, {
-      views: [{ state: "frozen", xSplit: 3, ySplit: 4, showGridLines: true }]
-    });
-
-    const siswaList = dataMatriksAktif.matriks;
-
-    if (isWali) {
-      const colStart = 4;
-      const colEnd = colStart + kolomFinal.length - 1;
-      const colRata = kolomFinal.length > 0 ? colEnd + 1 : 4;
-      const colJml = colRata + 1;
-      const colRem = colJml + 1;
-      const colKet = colRem + 1;
-
-      tambahHeaderJudul_(
-        ws,
-        colKet,
-        "REKAPITULASI NILAI RAPOR (RDM) - " + (dataMatriksAktif.kelas || ""),
-        opsi.madrasah + " • TA " + (dataMatriksAktif.ta || "-") + " • KKTP " + opsi.kktp
-      );
-
-      const header = ["No", "NISN", "Nama Siswa"]
-        .concat(kolomFinal.map(function (c) { return c.label; }))
-        .concat(["Rata-rata", "Mapel Terisi", "Mapel < KKTP", "Status"]);
-
-      const hRow = ws.getRow(4);
-      header.forEach(function (teks, idx) {
-        const cell = hRow.getCell(idx + 1);
-        cell.value = teks;
-        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
-        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0B6E4F" } };
-        cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
-        cell.border = gayaBorderHeader_();
-      });
-      hRow.height = 30;
-
-      const firstRow = 5;
-      siswaList.forEach(function (s, idx) {
-        const rowNum = firstRow + idx;
-        const r = ws.getRow(rowNum);
-        const fillBg = idx % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF";
-
-        r.getCell(1).value = idx + 1;
-        r.getCell(2).value = String(s.nisn || "");
-        r.getCell(2).numFmt = "@";
-        r.getCell(3).value = s.nama || "";
-
-        kolomFinal.forEach(function (k, kIdx) {
-          const val = k.kosong ? null : angkaAtauNull_(s.nilai ? s.nilai[k.key] : null);
-          const cell = r.getCell(colStart + kIdx);
-          cell.value = val;
-          cell.numFmt = "0";
-        });
-
-        const range = kolomFinal.length > 0
-          ? colToLetter_(colStart) + rowNum + ":" + colToLetter_(colEnd) + rowNum
-          : "";
-        r.getCell(colRata).value = range ? { formula: 'IFERROR(ROUND(AVERAGE(' + range + '),1),"")' } : null;
-        r.getCell(colRata).numFmt = "0.0";
-        r.getCell(colJml).value = range ? { formula: 'COUNT(' + range + ')' } : 0;
-        r.getCell(colRem).value = range ? { formula: 'COUNTIF(' + range + ',"<' + opsi.kktp + '")' } : 0;
-        const refR = colToLetter_(colRata) + rowNum;
-        r.getCell(colKet).value = {
-          formula: 'IF(ISNUMBER(' + refR + '),IF(' + refR + ">=" + opsi.kktp + ',"Tuntas","Perlu Remedial"),"")'
-        };
-
-        for (let c = 1; c <= colKet; c++) {
-          const cell = r.getCell(c);
-          cell.font = { name: "Calibri", size: 10, bold: c === 3 || c === colRata, color: { argb: "FF0F172A" } };
-          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillBg } };
-          cell.border = gayaBorderTipis_();
-          cell.alignment = { vertical: "middle", horizontal: c === 3 ? "left" : "center" };
-        }
-        r.height = 20;
-      });
-
-      const lastRow = firstRow + siswaList.length - 1;
-      if (siswaList.length > 0 && kolomFinal.length > 0) {
-        tambahConditionalKktp_(ws, colToLetter_(colStart) + firstRow + ":" + colToLetter_(colRata) + lastRow, opsi.kktp);
-      }
-
-      const widths = [6, 15, 30];
-      kolomFinal.forEach(function (k) { widths.push(Math.max(12, Math.min(20, k.label.length + 3))); });
-      widths.push(12, 12, 13, 15);
-      ws.columns = widths.map(function (w) { return { width: w }; });
-      terapkanCetakLandscape_(ws);
-      return;
-    }
-
-    // Mode Mapel: pisahkan Sumatif LM dan SAS sesuai format kerja RDM
-    const kolomLm = kolomFinal.filter(function (k) { return k.kategori_rdm !== "SAS"; });
-    const kolomSas = kolomFinal.filter(function (k) { return k.kategori_rdm === "SAS"; });
-    const urutKolom = kolomLm.concat(kolomSas);
-
-    const colStartLm = 4;
-    const colEndLm = colStartLm + kolomLm.length - 1;
-    const colStartSas = colStartLm + kolomLm.length;
-    const colEndSas = colStartSas + kolomSas.length - 1;
-
-    const colRataLm = 4 + urutKolom.length;
-    const colRataSas = colRataLm + 1;
-    const colNilaiAkhir = colRataSas + 1;
-    const colKet = colNilaiAkhir + 1;
-
-    const wLm = (opsi.bobotLm / 100).toFixed(2);
-    const wSas = (opsi.bobotSas / 100).toFixed(2);
-
-    tambahHeaderJudul_(
-      ws,
-      colKet,
-      "TEMPLATE IMPOR NILAI RDM (SUMATIF LM & SAS) - " + (dataMatriksAktif.kelas || ""),
-      opsi.madrasah + " • TA " + (dataMatriksAktif.ta || "-") + " • Bobot LM " + opsi.bobotLm + "% / SAS " + opsi.bobotSas + "% • KKTP " + opsi.kktp
-    );
-
-    const header = ["No", "NISN", "Nama Siswa"]
-      .concat(urutKolom.map(function (c) { return c.label; }))
-      .concat(["Rata-rata LM", "Nilai SAS", "Nilai Akhir", "Keterangan"]);
-
-    const hRow = ws.getRow(4);
-    header.forEach(function (teks, idx) {
-      const cell = hRow.getCell(idx + 1);
-      cell.value = teks;
-      cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
-      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0B6E4F" } };
-      cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
-      cell.border = gayaBorderHeader_();
-    });
-    hRow.height = 30;
-
-    const firstRow = 5;
-    siswaList.forEach(function (s, idx) {
-      const rowNum = firstRow + idx;
-      const r = ws.getRow(rowNum);
-      const fillBg = idx % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF";
-
-      r.getCell(1).value = idx + 1;
-      r.getCell(2).value = String(s.nisn || "");
-      r.getCell(2).numFmt = "@";
-      r.getCell(3).value = s.nama || "";
-
-      urutKolom.forEach(function (k, kIdx) {
-        const val = k.kosong ? null : angkaAtauNull_(s.nilai ? s.nilai[k.key] : null);
-        const cell = r.getCell(colStartLm + kIdx);
-        cell.value = val;
-        cell.numFmt = "0";
-      });
-
-      const cellLm = r.getCell(colRataLm);
-      if (kolomLm.length > 0) {
-        const rngLm = colToLetter_(colStartLm) + rowNum + ":" + colToLetter_(colEndLm) + rowNum;
-        cellLm.value = { formula: 'IFERROR(ROUND(AVERAGE(' + rngLm + '),1),"")' };
-        cellLm.numFmt = "0.0";
-      } else {
-        cellLm.value = null;
-      }
-
-      const cellSas = r.getCell(colRataSas);
-      if (kolomSas.length > 0) {
-        const rngSas = colToLetter_(colStartSas) + rowNum + ":" + colToLetter_(colEndSas) + rowNum;
-        cellSas.value = { formula: 'IFERROR(ROUND(AVERAGE(' + rngSas + '),1),"")' };
-        cellSas.numFmt = "0.0";
-      } else {
-        cellSas.value = null;
-      }
-
-      const refLm = colToLetter_(colRataLm) + rowNum;
-      const refSas = colToLetter_(colRataSas) + rowNum;
-      const cellNa = r.getCell(colNilaiAkhir);
-      cellNa.value = {
-        formula:
-          'IF(AND(ISNUMBER(' + refLm + '),ISNUMBER(' + refSas + ')),ROUND(' +
-          refLm + '*' + wLm + '+' + refSas + '*' + wSas + ',0),IF(ISNUMBER(' +
-          refLm + '),ROUND(' + refLm + ',0),IF(ISNUMBER(' + refSas + '),ROUND(' + refSas + ',0),"")))'
-      };
-      cellNa.numFmt = "0";
-
-      const refNa = colToLetter_(colNilaiAkhir) + rowNum;
-      r.getCell(colKet).value = {
-        formula: 'IF(ISNUMBER(' + refNa + '),IF(' + refNa + ">=" + opsi.kktp + ',"Tuntas","Remedial"),"")'
-      };
-
-      for (let c = 1; c <= colKet; c++) {
-        const cell = r.getCell(c);
-        cell.font = {
-          name: "Calibri",
-          size: 10,
-          bold: c === 3 || c === colNilaiAkhir,
-          color: { argb: "FF0F172A" }
-        };
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: c === colNilaiAkhir ? "FFECFDF5" : fillBg }
-        };
-        cell.border = gayaBorderTipis_();
-        cell.alignment = { vertical: "middle", horizontal: c === 3 ? "left" : "center" };
-      }
-      r.height = 20;
-    });
-
-    const lastRow = firstRow + siswaList.length - 1;
-    if (siswaList.length > 0 && urutKolom.length > 0) {
-      tambahConditionalKktp_(ws, colToLetter_(colStartLm) + firstRow + ":" + colToLetter_(colNilaiAkhir) + lastRow, opsi.kktp);
-    }
-
-    const widths = [6, 15, 30];
-    urutKolom.forEach(function (k) { widths.push(Math.max(11, Math.min(18, k.label.length + 3))); });
-    widths.push(13, 12, 13, 13);
     ws.columns = widths.map(function (w) { return { width: w }; });
     terapkanCetakLandscape_(ws);
   }
@@ -887,9 +1233,9 @@
       views: [{ state: "frozen", ySplit: 4, showGridLines: true }]
     });
 
-    const targetKelasKey = normalisasiKelasUi_(dataMatriksAktif.kelas);
+    const targetKelasKey = normKelas_(dataMatriksAktif.kelas);
     const rows = (Array.isArray(dataRekapAktif) ? dataRekapAktif : []).filter(function (r) {
-      return !targetKelasKey || normalisasiKelasUi_(r.kelas_siswa) === targetKelasKey;
+      return !targetKelasKey || normKelas_(r.kelas_siswa) === targetKelasKey;
     });
 
     const header = [
@@ -901,7 +1247,7 @@
     tambahHeaderJudul_(
       ws,
       header.length,
-      "RIWAYAT KIRIMAN NILAI (JEJAK AUDIT) - " + (dataMatriksAktif.kelas || "Semua Kelas"),
+      "RIWAYAT KIRIMAN NILAI (JEJAK AUDIT) - " + formatKelasRdm_(dataMatriksAktif.kelas),
       opsi.madrasah + " • Total Baris: " + rows.length
     );
 
@@ -929,7 +1275,7 @@
         const fillBg = idx % 2 === 1 ? "FFF8FAFC" : "FFFFFFFF";
         const vals = [
           rData.waktu || "",
-          String(rData.nisn || ""),
+          bersihkanNisn_(rData.nisn),
           rData.nama_siswa || "",
           rData.kelas_siswa || "",
           rData.judul_kuis || "",
@@ -977,6 +1323,7 @@
     const bobotLm = Math.max(0, Math.min(100, Number(document.getElementById("rdmExBobotLm").value) || 0));
     const bobotSas = 100 - bobotLm;
     const templateKosong = document.getElementById("rdmExTemplateKosong").checked;
+    const isWali = dataMatriksAktif.mode === "wali";
 
     const opsi = { madrasah, paket, kktp, bobotLm, bobotSas, templateKosong };
 
@@ -992,15 +1339,34 @@
       wb.created = new Date();
       wb.calcProperties.fullCalcOnLoad = true;
 
-      if (paket === "lengkap") {
-        bangunSheetIdentitas_(wb, opsi, kolomFinal);
-        bangunSheetMatriks_(wb, opsi, kolomFinal);
-        bangunSheetImporRdm_(wb, opsi, kolomFinal);
-        bangunSheetRiwayat_(wb, opsi);
-      } else if (paket === "rdm_saja") {
-        bangunSheetImporRdm_(wb, opsi, kolomFinal);
+      if (isWali) {
+        if (paket === "lengkap") {
+          bangunSheetIdentitas_(wb, opsi, kolomFinal);
+          bangunSheetRekapWali_(wb, opsi, kolomFinal);
+          bangunSheetMatriks_(wb, opsi, kolomFinal);
+          bangunSheetRiwayat_(wb, opsi);
+        } else if (paket === "matriks_saja") {
+          bangunSheetMatriks_(wb, opsi, kolomFinal);
+        } else {
+          bangunSheetRekapWali_(wb, opsi, kolomFinal);
+        }
       } else {
-        bangunSheetMatriks_(wb, opsi, kolomFinal);
+        if (paket === "rdm_lm_sas") {
+          bangunSheetSumatifLm_(wb, opsi, kolomFinal);
+          bangunSheetNilaiSas_(wb, opsi, kolomFinal);
+        } else if (paket === "rdm_lm_saja") {
+          bangunSheetSumatifLm_(wb, opsi, kolomFinal);
+        } else if (paket === "rdm_sas_saja") {
+          bangunSheetNilaiSas_(wb, opsi, kolomFinal);
+        } else if (paket === "lengkap") {
+          bangunSheetIdentitas_(wb, opsi, kolomFinal);
+          bangunSheetSumatifLm_(wb, opsi, kolomFinal);
+          bangunSheetNilaiSas_(wb, opsi, kolomFinal);
+          bangunSheetRekapAkhirMapel_(wb, opsi, kolomFinal);
+          bangunSheetRiwayat_(wb, opsi);
+        } else {
+          bangunSheetMatriks_(wb, opsi, kolomFinal);
+        }
       }
 
       const buffer = await wb.xlsx.writeBuffer();
@@ -1009,8 +1375,10 @@
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
+      const labelTarget = isWali ? "wali-kelas" : mapelLabelDariUi_();
+      const tagPaket = isWali ? "leger" : paket.replace(/^rdm_/, "");
       const namaFile = bersihkanNamaFile_(
-        "rdm-" + (dataMatriksAktif.kelas || "kelas") + "-" + dataMatriksAktif.mode + "-" + (dataMatriksAktif.ta || "ta")
+        "rdm-" + tagPaket + "-" + labelTarget + "-" + formatKelasRdm_(dataMatriksAktif.kelas) + "-" + (dataMatriksAktif.ta || "ta")
       ) + ".xlsx";
       a.href = url;
       a.download = namaFile;
@@ -1050,15 +1418,14 @@
     }
 
     buatModalEkspor_();
-
-    const isWali = dataMatriksAktif.mode === "wali";
-    document.getElementById("rdmExBobotWrap").style.display = isWali ? "none" : "grid";
+    perbaruiInfoMode_();
     document.getElementById("rdmExError").style.display = "none";
 
+    const isWali = dataMatriksAktif.mode === "wali";
     const jmlKolom = Array.isArray(dataMatriksAktif.kolom) ? dataMatriksAktif.kolom.length : 0;
     document.getElementById("rdmExRingkas").textContent =
-      "Target ekspor: " + (dataMatriksAktif.kelas || "-") +
-      " • " + (isWali ? "Mode Wali Kelas" : "Mode Mapel") +
+      "Target ekspor: " + formatKelasRdm_(dataMatriksAktif.kelas) +
+      " • " + (isWali ? "Mode Wali Kelas" : "Mode Mapel (" + mapelLabelDariUi_() + ")") +
       " • " + dataMatriksAktif.matriks.length + " siswa" +
       " • " + jmlKolom + " kolom nilai terdeteksi" +
       (dataMatriksAktif.ta ? " • TA " + dataMatriksAktif.ta : "") + ".";
